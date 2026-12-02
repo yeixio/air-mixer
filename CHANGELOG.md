@@ -38,6 +38,10 @@ generated from its pull requests.
 
 ### Added
 
+- Home Assistant controls each speaker: its media player has a volume, a
+  source picker, on and off, and grouping (join makes other speakers play
+  the same source), and shows the track and cover its source is playing
+  and a playing state that follows the audio.
 - Now playing. Sources show the track they are playing: the title, artist,
   album and cover an iPhone or Mac sends over AirPlay, the song a radio
   station announces, the track a DLNA controller describes, and the title

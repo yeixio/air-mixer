@@ -48,8 +48,8 @@ announcements. New outputs appear automatically.
 
 | State | Meaning |
 |-------|---------|
-| `playing` | Something sent through the playback API is playing there |
-| `idle` | Nothing from the playback API is playing; music routed by Air-Mixer may be |
+| `playing` | Sound is going to the speaker: its source is playing, or something sent through the playback API is |
+| `idle` | Nothing is playing there; it may still have a source that is silent |
 | `off` | The output is disabled in Air-Mixer |
 | `unavailable` | Air-Mixer cannot be reached, or the output was deleted |
 
@@ -61,6 +61,22 @@ API; Air-Mixer's own routes keep playing.
 The players support **play media**, **announce**, **stop** and **browse
 media**, so they appear in the media browser and can be targeted by
 text-to-speech.
+
+Each output's media player is also a controller for that speaker:
+
+- **Volume** sets the speaker's own volume in Air-Mixer.
+- **Source** (`media_player.select_source`) picks which Air-Mixer source
+  the speaker plays, from the sources that are switched on.
+- **Turn off** and **turn on** disable and enable the output. What it was
+  set to play is kept.
+- **Grouping** (`media_player.join`) makes other Air-Mixer speakers play
+  what this one plays, and `media_player.unjoin` stops a speaker playing
+  it. Speakers that play the same source show as one group. Give the
+  leading speaker a source first.
+- **Now playing**: the title, artist, album and cover of the track, for
+  sources that report it (AirPlay, internet radio, DLNA, Matinee).
+
+The **All outputs** player only plays what Home Assistant sends it.
 
 ## Speech
 
@@ -190,8 +206,8 @@ script:
 
 ## Limitations
 
-- Air-Mixer does not yet control device volume, so the media players have
-  no volume control; set an announcement's `volume` instead.
+- There is no mute, pause or next track: Air-Mixer passes audio on and
+  can't tell the phone or station that sends it what to do.
 - Outputs are not sample-synchronised yet (see the roadmap), so the same
   announcement in two rooms can be slightly out of step.
 - Only MP3 and WAV are decoded.
