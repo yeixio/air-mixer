@@ -37,6 +37,8 @@ type Status struct {
 	Kind     string `json:"kind"` // "server" or "client"
 	State    string `json:"state"`
 	Error    string `json:"error,omitempty"`
+	// NowPlaying is what a server is playing, when it knows.
+	NowPlaying *NowPlaying `json:"now_playing,omitempty"`
 }
 
 // ErrUnknownAdapter is returned when removing an adapter that is not
@@ -322,6 +324,21 @@ func (m *Manager) take(id, kind string) (*adapter, error) {
 	return a, nil
 }
 
+// NowPlaying returns what the server id is playing; it is empty when the
+// server doesn't know or isn't registered.
+func (m *Manager) NowPlaying(id string) NowPlaying {
+	m.mu.Lock()
+	a := m.adapters[id]
+	m.mu.Unlock()
+	if a == nil {
+		return NowPlaying{}
+	}
+	if p, ok := a.server.(NowPlayer); ok {
+		return p.NowPlaying()
+	}
+	return NowPlaying{}
+}
+
 // Status returns every registered adapter, sorted by ID.
 func (m *Manager) Status() []Status {
 	m.mu.Lock()
@@ -348,6 +365,11 @@ func (m *Manager) Status() []Status {
 			// such as a receiver program that keeps exiting.
 			if err := e.Err(); err != nil {
 				st.Error = err.Error()
+			}
+		}
+		if p, ok := a.server.(NowPlayer); ok {
+			if n := p.NowPlaying(); !n.Empty() {
+				st.NowPlaying = &n
 			}
 		}
 		out = append(out, st)

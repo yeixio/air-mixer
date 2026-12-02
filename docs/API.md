@@ -454,6 +454,24 @@ Adapter states are `running` (servers), `connecting`, `connected` and
 `failed` (clients). A connecting client may carry the last connection
 error.
 
+A server that knows what it is playing has `now_playing`:
+
+```json
+{"id": "server-1", "name": "Living room", "protocol": "airplay", "kind": "server", "state": "running",
+ "now_playing": {"title": "Song", "artist": "Band", "album": "Record",
+                 "artwork": "/api/servers/server-1/artwork?v=5d41402a"}}
+```
+
+Every field is optional. `airplay` inputs give the track and cover the
+phone sends, `radio` inputs the song the station announces in its stream
+(split into artist and title at " - "), `dlna` inputs what the controller
+said about the track, and `matinee` inputs the item's title. `artwork` is
+a path on this server when the sender sent the cover itself (`GET
+/api/servers/{id}/artwork`, which answers 404 when there is none; the `v`
+changes with the cover), or the URL the sender named, which may only be
+reachable from your network. Spotify Connect and AirPlay 2 inputs don't
+report what they play yet.
+
 `GET /health` returns `{"status": "ok", "version": "..."}`, or 503 when
 the database is unavailable.
 

@@ -16,6 +16,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -66,7 +67,8 @@ type Server struct {
 	mu     sync.Mutex
 	cancel context.CancelFunc
 	done   chan struct{}
-	err    error // why the last attempt failed
+	err    error  // why the last attempt failed
+	title  string // the song the station last announced
 	frames atomic.Int64
 	rate   atomic.Int64
 }
@@ -175,6 +177,7 @@ func (s *Server) play(ctx context.Context) error {
 		return err
 	}
 	defer closeDec()
+	defer s.setTitle("")
 	s.mu.Lock()
 	s.err = nil
 	s.mu.Unlock()
@@ -240,6 +243,8 @@ func (s *Server) open(ctx context.Context, rawURL string, depth int) (decode.Dec
 		return nil, nil, fmt.Errorf("radio: %w", err)
 	}
 	req.Header.Set("User-Agent", "Air-Mixer")
+	// Ask the station to put song titles in the stream.
+	req.Header.Set("Icy-MetaData", "1")
 	resp, err := s.opts.HTTP.Do(req) //nolint:bodyclose // closed by the returned func
 	if err != nil {
 		return nil, nil, fmt.Errorf("radio: fetch %s: %w", redact(rawURL), err)
@@ -276,12 +281,97 @@ func (s *Server) open(ctx context.Context, rawURL string, depth int) (decode.Dec
 		}
 		return s.open(ctx, next, depth+1)
 	}
-	dec, err := decode.New(resp.Body, ct)
+	var body io.Reader = resp.Body
+	if n, err := strconv.Atoi(resp.Header.Get("Icy-Metaint")); err == nil && n > 0 {
+		body = &icyReader{r: resp.Body, interval: n, left: n, onTitle: s.setTitle}
+	}
+	dec, err := decode.New(body, ct)
 	if err != nil {
 		resp.Body.Close()
 		return nil, nil, fmt.Errorf("radio: %s: %w", redact(rawURL), err)
 	}
 	return dec, closer(dec, resp.Body), nil
+}
+
+func (s *Server) setTitle(title string) {
+	s.mu.Lock()
+	changed := s.title != title
+	s.title = title
+	s.mu.Unlock()
+	if changed && title != "" {
+		s.log.Debug("now playing", "title", title)
+	}
+}
+
+// NowPlaying returns the song the station announces in its stream, split
+// into artist and title where it has the usual "Artist - Title" form.
+func (s *Server) NowPlaying() protocols.NowPlaying {
+	s.mu.Lock()
+	title := s.title
+	s.mu.Unlock()
+	if artist, song, ok := strings.Cut(title, " - "); ok && strings.TrimSpace(artist) != "" && strings.TrimSpace(song) != "" {
+		return protocols.NowPlaying{Artist: strings.TrimSpace(artist), Title: strings.TrimSpace(song)}
+	}
+	return protocols.NowPlaying{Title: title}
+}
+
+// icyReader takes the metadata blocks out of a SHOUTcast or Icecast stream
+// that was asked for them: after every interval bytes of audio comes one
+// length byte, then 16 times that many bytes of text such as
+// StreamTitle='Artist - Title';.
+type icyReader struct {
+	r        io.Reader
+	interval int
+	left     int // audio bytes before the next block
+	onTitle  func(string)
+}
+
+func (i *icyReader) Read(p []byte) (int, error) {
+	if i.left == 0 {
+		var n [1]byte
+		if _, err := io.ReadFull(i.r, n[:]); err != nil {
+			return 0, err
+		}
+		if n[0] > 0 {
+			meta := make([]byte, int(n[0])*16)
+			if _, err := io.ReadFull(i.r, meta); err != nil {
+				return 0, err
+			}
+			if title, ok := icyTitle(string(meta)); ok {
+				i.onTitle(title)
+			}
+		}
+		i.left = i.interval
+	}
+	if len(p) > i.left {
+		p = p[:i.left]
+	}
+	n, err := i.r.Read(p)
+	i.left -= n
+	return n, err
+}
+
+// icyTitle returns the StreamTitle of a metadata block.
+func icyTitle(meta string) (string, bool) {
+	const key = "StreamTitle='"
+	a := strings.Index(meta, key)
+	if a < 0 {
+		return "", false
+	}
+	rest := meta[a+len(key):]
+	// The title may itself hold a quote; it ends at the last "';" before
+	// the next field, or at the block's end.
+	b := strings.Index(rest, "';")
+	if next := strings.Index(rest, "';Stream"); next >= 0 {
+		b = next
+	} else if last := strings.LastIndex(rest, "';"); last >= 0 {
+		b = last
+	}
+	if b < 0 {
+		return "", false
+	}
+	title := strings.ToValidUTF8(strings.TrimSpace(rest[:b]), "")
+	return title, true
 }
 
 func closer(dec decode.Decoder, body io.Closer) func() {

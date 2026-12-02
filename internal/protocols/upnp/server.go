@@ -4,8 +4,10 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha1" //nolint:gosec // only to derive a stable UUID from the input's id
+	"encoding/xml"
 	"errors"
 	"fmt"
+	"html"
 	"io"
 	"log/slog"
 	"net"
@@ -372,6 +374,56 @@ func (s *Server) actions() string {
 }
 
 var durationAttr = regexp.MustCompile(`duration="([0-9:.]+)"`)
+
+// NowPlaying returns the track the controller described when it set the
+// URL, while it plays or is paused.
+func (s *Server) NowPlaying() protocols.NowPlaying {
+	s.mu.Lock()
+	state, meta := s.state, s.meta
+	s.mu.Unlock()
+	if state != "PLAYING" && state != "PAUSED_PLAYBACK" && state != "TRANSITIONING" {
+		return protocols.NowPlaying{}
+	}
+	return didlNowPlaying(meta)
+}
+
+// didlNowPlaying reads the title, artist, album and cover from a track's
+// DIDL-Lite.
+func didlNowPlaying(meta string) protocols.NowPlaying {
+	var n protocols.NowPlaying
+	if !strings.Contains(meta, "<") && strings.Contains(meta, "&lt;") {
+		meta = html.UnescapeString(meta) // some controllers escape it twice
+	}
+	dec := xml.NewDecoder(strings.NewReader(meta))
+	dec.Strict = false
+	var field *string
+	for {
+		tok, err := dec.Token()
+		if err != nil {
+			return n
+		}
+		switch t := tok.(type) {
+		case xml.StartElement:
+			field = nil
+			switch t.Name.Local {
+			case "title":
+				field = &n.Title
+			case "artist", "creator":
+				field = &n.Artist
+			case "album":
+				field = &n.Album
+			case "albumArtURI":
+				field = &n.Artwork
+			}
+		case xml.CharData:
+			if field != nil && *field == "" {
+				*field = strings.TrimSpace(string(t))
+			}
+		case xml.EndElement:
+			field = nil
+		}
+	}
+}
 
 // trackDuration is the duration a track's DIDL-Lite gives, or 0.
 func trackDuration(meta string) string {

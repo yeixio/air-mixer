@@ -23,7 +23,7 @@ limiter in the mixer, and the receiver programs in a "full" Docker image.
 
 | Feature | Size | Notes |
 |---------|------|-------|
-| Now playing | M | Carry title, artist, album and artwork from each source (AirPlay, Spotify Connect, radio, DLNA, Matinee) to the speaker cards and the API, and on to Cast and DLNA speakers' displays. |
+| Now playing, the rest | S | AirPlay, radio, DLNA and Matinee sources now report their track. Still to do: pass it on to Cast and DLNA speakers' displays, and AirPlay 2 inputs (from shairport-sync's metadata pipe). |
 | Home Assistant as a full controller | M | Volume, mute, a source picker and grouping on each speaker entity, real playing state with track info, and push updates from the event stream. |
 | Scenes | M | Save "which source plays where, at what volume" under a name and recall it from the web UI, the API or Home Assistant. Includes named speaker groups. |
 | Timers and schedules | S | A sleep timer per speaker, and scenes that start at a set time. |

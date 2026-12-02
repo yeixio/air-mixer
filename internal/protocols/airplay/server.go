@@ -15,6 +15,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"syscall"
+	"unicode/utf8"
 
 	"github.com/libp2p/zeroconf/v2"
 
@@ -146,6 +147,8 @@ var txtRecord = []string{
 	"txtvers=1", "ch=2", "cn=0,1", "et=0,1", "sv=false", "da=true",
 	"sr=44100", "ss=16", "pw=false", "vn=65537", "tp=UDP", "vs=130.14",
 	"am=AirMixer", "sm=false", "ek=1",
+	// Metadata the sender may send: text, artwork and progress.
+	"md=0,1,2",
 }
 
 func (s *Server) advertise(port int) (*zeroconf.Server, error) {
@@ -266,6 +269,7 @@ type session struct {
 	udp       []*net.UDPConn
 	lastSeq   uint16
 	haveSeq   bool
+	playing   protocols.NowPlaying // from SET_PARAMETER
 	closeOnce sync.Once
 }
 
@@ -467,10 +471,53 @@ func (ss *session) setup(req *request) *response {
 	return resp
 }
 
-// setParameter handles volume changes. Other parameters (track metadata,
-// artwork, progress) are accepted and ignored.
+// NowPlaying returns the track the sender of the active session says it is
+// playing.
+func (s *Server) NowPlaying() protocols.NowPlaying {
+	s.mu.Lock()
+	ss := s.active
+	s.mu.Unlock()
+	if ss == nil {
+		return protocols.NowPlaying{}
+	}
+	ss.mu.Lock()
+	defer ss.mu.Unlock()
+	return ss.playing
+}
+
+// maxArtwork bounds the cover a sender can leave in memory.
+const maxArtwork = 4 << 20
+
+// setParameter handles volume changes, track metadata and artwork.
+// Progress is accepted and ignored.
 func (ss *session) setParameter(req *request) {
-	if !strings.HasPrefix(req.Header.Get("Content-Type"), "text/parameters") {
+	ct, _, _ := strings.Cut(strings.ToLower(req.Header.Get("Content-Type")), ";")
+	switch ct = strings.TrimSpace(ct); {
+	case ct == "application/x-dmap-tagged":
+		tags := dmapStrings(req.Body)
+		ss.mu.Lock()
+		// A new track's text arrives before its cover; keep the old cover
+		// only while the album is the same.
+		if tags["asal"] != ss.playing.Album {
+			ss.playing.Image, ss.playing.ImageType = nil, ""
+		}
+		ss.playing.Title, ss.playing.Artist, ss.playing.Album = tags["minm"], tags["asar"], tags["asal"]
+		ss.mu.Unlock()
+		return
+	case ct == "image/none":
+		ss.mu.Lock()
+		ss.playing.Image, ss.playing.ImageType = nil, ""
+		ss.mu.Unlock()
+		return
+	case strings.HasPrefix(ct, "image/"):
+		if len(req.Body) == 0 || len(req.Body) > maxArtwork {
+			return
+		}
+		ss.mu.Lock()
+		ss.playing.Image, ss.playing.ImageType = req.Body, ct
+		ss.mu.Unlock()
+		return
+	case !strings.HasPrefix(ct, "text/parameters"):
 		return
 	}
 	for _, line := range strings.Split(string(req.Body), "\n") {
@@ -485,6 +532,38 @@ func (ss *session) setParameter(req *request) {
 		ss.gain.Store(math.Float32bits(volumeGain(db)))
 		ss.log.Debug("volume changed", "db", db)
 	}
+}
+
+// dmapStrings returns the text items of a DMAP block, by their four-letter
+// code: "minm" the title, "asar" the artist, "asal" the album. Containers
+// are looked into.
+func dmapStrings(b []byte) map[string]string {
+	out := map[string]string{}
+	var walk func(b []byte, depth int)
+	walk = func(b []byte, depth int) {
+		for len(b) >= 8 {
+			code := string(b[:4])
+			n := int(binary.BigEndian.Uint32(b[4:8]))
+			b = b[8:]
+			if n < 0 || n > len(b) {
+				return
+			}
+			val := b[:n]
+			b = b[n:]
+			switch code {
+			case "mlit", "mdcl", "mlcl":
+				if depth < 4 {
+					walk(val, depth+1)
+				}
+			case "minm", "asar", "asal":
+				if utf8.Valid(val) {
+					out[code] = strings.TrimSpace(string(val))
+				}
+			}
+		}
+	}
+	walk(b, 0)
+	return out
 }
 
 // volumeGain converts AirPlay volume (-30 dB to 0 dB, -144 for mute) to a

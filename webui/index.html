@@ -1445,6 +1445,57 @@
         .badge.mixing::before { animation: pulse-soft 2s ease-in-out infinite; }
 
         .speaker-note,
+        /* What a source is playing: a small cover, the title, and the
+           artist and album under it. */
+        .now-playing {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+            min-width: 0;
+        }
+
+        .speaker-body .now-playing {
+            margin-top: 0;
+        }
+
+        .now-playing[hidden] {
+            display: none;
+        }
+
+        .now-playing img {
+            width: 40px;
+            height: 40px;
+            flex: none;
+            border-radius: 6px;
+            object-fit: cover;
+            background: var(--border);
+        }
+
+        .now-playing img[hidden] {
+            display: none;
+        }
+
+        .now-playing-text {
+            min-width: 0;
+            font-size: 13px;
+        }
+
+        .now-playing-title,
+        .now-playing-by {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .now-playing-title {
+            font-weight: 600;
+        }
+
+        .now-playing-by {
+            color: var(--muted);
+        }
+
         .source-note {
             font-size: 13px;
             color: var(--muted);
@@ -2588,6 +2639,38 @@
             return { state: 'idle' };
         }
 
+        // ---- Now playing ----
+
+        // The parts of the now-playing row inside a card.
+        function nowPlayingEls(root) {
+            const els = {
+                row: root.querySelector('.now-playing'),
+                cover: root.querySelector('.now-playing img'),
+                title: root.querySelector('.now-playing-title'),
+                by: root.querySelector('.now-playing-by'),
+            };
+            // A cover that can't be loaded (a URL only the sender can reach)
+            // just isn't shown.
+            els.cover.onerror = () => { els.cover.hidden = true; };
+            return els;
+        }
+
+        // Shows what a source says it is playing, or hides the row.
+        function showNowPlaying(els, now) {
+            const by = now ? [now.artist, now.album].filter(Boolean).join(' · ') : '';
+            els.row.hidden = !(now && (now.title || by));
+            if (els.row.hidden) return;
+            els.title.textContent = now.title || '';
+            els.title.title = now.title || '';
+            els.by.textContent = by;
+            const art = /^(\/api\/|https?:\/\/)/.test(now.artwork || '') ? now.artwork : '';
+            if (els.cover.dataset.src !== art) {
+                els.cover.dataset.src = art;
+                els.cover.hidden = !art;
+                if (art) els.cover.src = art; else els.cover.removeAttribute('src');
+            }
+        }
+
         function sourceState(s) {
             const routes = live.routes.filter(r => r.enabled && !r.transient && r.source_name === s.name);
             const on = [...new Set(routes.flatMap(r => r.dest_names || []))].map(cleanDeviceName);
@@ -2677,6 +2760,10 @@
                 <div class="speaker-body">
                     <label for="speaker-source-${n}" data-i18n="clients.source"></label>
                     <select id="speaker-source-${n}"></select>
+                    <div class="now-playing" hidden>
+                        <img alt="" hidden>
+                        <div class="now-playing-text"><div class="now-playing-title"></div><div class="now-playing-by"></div></div>
+                    </div>
                     <p class="speaker-note mix" hidden></p>
                     <p class="speaker-note announce" data-i18n="clients.announcement" hidden></p>
                     <p class="speaker-note warn" hidden></p>
@@ -2703,6 +2790,7 @@
                 mix: card.querySelector('.speaker-note.mix'),
                 announce: card.querySelector('.speaker-note.announce'),
                 warn: card.querySelector('.speaker-note.warn'),
+                now: nowPlayingEls(card),
                 slider: card.querySelector('input[type="range"]'),
                 out: card.querySelector('output'),
             };
@@ -2741,6 +2829,9 @@
             if (!card._pending) fillSourceSelect(el.picker, sources[0] || '');
             el.mix.hidden = sources.length < 2;
             el.mix.textContent = sources.length > 1 ? t('clients.alsoMixing', { names: joinNames(sources.slice(1)) }) : '';
+            // The track, when the speaker plays one source that names it.
+            const src = c.enabled && sources.length === 1 && live.servers.find(s => s.name === sources[0] && s.enabled);
+            showNowPlaying(el.now, src && (live.adapters[src.id] || {}).now_playing);
             el.announce.hidden = !st.announcement;
             el.warn.hidden = !st.error;
             el.warn.textContent = st.error || '';
@@ -2852,6 +2943,10 @@
                     <div class="source-main"><div class="source-name"></div><div class="source-sub"></div></div>
                     <span class="badge"></span>
                 </div>
+                <div class="now-playing" hidden>
+                    <img alt="" hidden>
+                    <div class="now-playing-text"><div class="now-playing-title"></div><div class="now-playing-by"></div></div>
+                </div>
                 <p class="source-note warn" hidden></p>
                 <div class="source-actions">
                     <label class="toggle-switch"><input type="checkbox" data-i18n-aria-label="common.on"><span class="toggle-slider"></span></label>
@@ -2867,6 +2962,7 @@
                 sub: item.querySelector('.source-sub'),
                 badge: item.querySelector('.badge'),
                 warn: item.querySelector('.source-note.warn'),
+                now: nowPlayingEls(item),
             };
             toggle.onchange = () => setEnabled('servers', id, toggle.checked);
             editBtn.onclick = () => showEditServerModal(id);
@@ -2887,6 +2983,7 @@
             el.warn.hidden = !st.error;
             el.warn.textContent = st.error || '';
             el.warn.title = st.error || '';
+            showNowPlaying(el.now, s.enabled && (live.adapters[s.id] || {}).now_playing);
         }
 
         // ---- Routes (Advanced) ----
