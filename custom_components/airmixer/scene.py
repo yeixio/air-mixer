@@ -58,8 +58,13 @@ class AirMixerScene(CoordinatorEntity[AirMixerCoordinator], Scene):
         super().__init__(coordinator)
         self.scene_id = scene_id
         self._attr_unique_id = f"{coordinator.config_entry.entry_id}_{scene_id}"
+        # The server's device, named here too: whichever platform is set up
+        # first creates it.
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, coordinator.config_entry.entry_id)},
+            name="Air-Mixer",
+            manufacturer="Air-Mixer",
+            model="Air-Mixer server",
         )
 
     @property
