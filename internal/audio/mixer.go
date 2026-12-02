@@ -20,18 +20,22 @@ var ErrInvalidVolume = errors.New("audio: volume must be between 0 and 1")
 // input and emits as many samples as every input has ready. If an input falls
 // more than maxLag samples behind the others it is treated as silent for the
 // gap, so one stalled source never blocks the rest. With a single input the
-// mixer passes buffers through unchanged apart from volume. When an input's
+// mixer passes buffers through unchanged apart from volume. When several
+// inputs together go over full scale, a Limiter turns the mix down for a
+// moment instead of clipping it. When an input's
 // channel closes, the samples it already delivered are still played.
 //
 // All inputs must share one sample format, and every buffer must hold whole
 // frames.
 type Mixer struct {
 	maxLag int
-	ramp   int // samples a full-scale volume change takes; 0 is immediate
-	out    chan []float32
-	events chan mixerEvent
-	done   chan struct{}
-	exited chan struct{}
+	// limiter keeps the sum of several inputs from clipping.
+	limiter *Limiter
+	ramp    int // samples a full-scale volume change takes; 0 is immediate
+	out     chan []float32
+	events  chan mixerEvent
+	done    chan struct{}
+	exited  chan struct{}
 
 	mu     sync.Mutex
 	inputs map[string]*mixerInput
@@ -53,16 +57,22 @@ type mixerEvent struct {
 	eof     bool
 }
 
+// limiterRelease is how long the mixer's limiter takes to bring the level
+// back after a peak, in samples of internal audio (a quarter second).
+const limiterRelease = 44100 * 2 / 4
+
 // NewMixer starts a mixer. maxLag is in samples (not frames); a quarter
 // second of internal audio is a reasonable value.
 func NewMixer(maxLag int) *Mixer {
 	m := &Mixer{
 		maxLag: maxLag,
-		out:    make(chan []float32, 16),
-		events: make(chan mixerEvent),
-		done:   make(chan struct{}),
-		exited: make(chan struct{}),
-		inputs: make(map[string]*mixerInput),
+		// A quarter second, the same stretch maxLag is usually set to.
+		limiter: NewLimiter(limiterRelease),
+		out:     make(chan []float32, 16),
+		events:  make(chan mixerEvent),
+		done:    make(chan struct{}),
+		exited:  make(chan struct{}),
+		inputs:  make(map[string]*mixerInput),
 	}
 	go m.loop()
 	return m
@@ -267,10 +277,9 @@ func (m *Mixer) handle(ev mixerEvent) []float32 {
 			delete(m.inputs, id)
 		}
 	}
-	if mixed > 1 {
-		for i, s := range out {
-			out[i] = Clamp(s)
-		}
+	// One input at a volume of 1 or less cannot go over; several can.
+	if mixed > 1 || m.limiter.Active() {
+		m.limiter.Process(out)
 	}
 	return out
 }
