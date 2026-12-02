@@ -9,9 +9,13 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
+	"hash/crc32"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"runtime/debug"
+	"strings"
 	"time"
 
 	"github.com/yeixio/air-mixer/i18n"
@@ -80,6 +84,7 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("GET /api/servers", a.listServers)
 	mux.HandleFunc("POST /api/servers", a.createServer)
 	mux.HandleFunc("GET /api/servers/{id}", a.getServer)
+	mux.HandleFunc("GET /api/servers/{id}/artwork", a.artwork)
 	mux.HandleFunc("PUT /api/servers/{id}", a.updateServer)
 	mux.HandleFunc("DELETE /api/servers/{id}", a.deleteServer)
 
@@ -229,7 +234,45 @@ type statusResponse struct {
 }
 
 func (a *API) status(w http.ResponseWriter, r *http.Request) {
-	writeJSON(w, http.StatusOK, statusResponse{Status: a.svc.Status(), Version: a.version, Timestamp: time.Now().Unix()})
+	writeJSON(w, http.StatusOK, a.liveStatus())
+}
+
+// liveStatus is the status as the API gives it: a cover a sender sent is
+// named by the path that serves it, which changes when the cover does.
+func (a *API) liveStatus() statusResponse {
+	st := a.svc.Status()
+	for i := range st.Adapters {
+		if n := st.Adapters[i].NowPlaying; n != nil && len(n.Image) > 0 {
+			n.Artwork = fmt.Sprintf("/api/servers/%s/artwork?v=%08x", url.PathEscape(st.Adapters[i].ID), crc32.ChecksumIEEE(n.Image))
+		}
+	}
+	return statusResponse{Status: st, Version: a.version, Timestamp: time.Now().Unix()}
+}
+
+// artwork serves the cover of what a server is playing.
+func (a *API) artwork(w http.ResponseWriter, r *http.Request) {
+	n := a.svc.NowPlaying(r.PathValue("id"))
+	if len(n.Image) == 0 {
+		http.NotFound(w, r)
+		return
+	}
+	ct := n.ImageType
+	if ct != "image/jpeg" && ct != "image/png" {
+		// Whatever a sender calls it, only ever serve it as an image.
+		ct = http.DetectContentType(n.Image)
+		if !strings.HasPrefix(ct, "image/") {
+			http.NotFound(w, r)
+			return
+		}
+	}
+	w.Header().Set("Content-Type", ct)
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	if r.URL.Query().Get("v") != "" {
+		w.Header().Set("Cache-Control", "private, max-age=86400, immutable")
+	} else {
+		w.Header().Set("Cache-Control", "no-cache")
+	}
+	w.Write(n.Image) //nolint:errcheck,gosec // the client went away
 }
 
 const (

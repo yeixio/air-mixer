@@ -594,3 +594,13 @@ func readWAVHeader(r io.Reader) (wavFormat, error) {
 		}
 	}
 }
+
+// NowPlaying returns the title of the item Matinee is playing here.
+func (s *Source) NowPlaying() protocols.NowPlaying {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.current == nil {
+		return protocols.NowPlaying{}
+	}
+	return protocols.NowPlaying{Title: s.current.item.Title}
+}

@@ -48,6 +48,33 @@ type Client interface {
 	Connected() bool
 }
 
+// NowPlaying is what a source is playing, as far as its sender says.
+type NowPlaying struct {
+	Title  string `json:"title,omitempty"`
+	Artist string `json:"artist,omitempty"`
+	Album  string `json:"album,omitempty"`
+	// Artwork is where the cover is: a URL the sender gave, or, once the
+	// API has filled it in, the path that serves Image.
+	Artwork string `json:"artwork,omitempty"`
+	// Image is the cover itself when the sender sent one, and ImageType
+	// its media type.
+	Image     []byte `json:"-"`
+	ImageType string `json:"-"`
+}
+
+// Empty reports whether there is nothing to show.
+func (n NowPlaying) Empty() bool {
+	return n.Title == "" && n.Artist == "" && n.Album == "" && n.Artwork == "" && len(n.Image) == 0
+}
+
+// NowPlayer is a Server that knows what it is playing: the track an
+// iPhone sends with its audio, or the song a radio station announces.
+type NowPlayer interface {
+	// NowPlaying returns what is playing. It is empty when nothing is, or
+	// when the sender doesn't say. The Image must not be modified.
+	NowPlaying() NowPlaying
+}
+
 // VolumeSetter is a Client whose device has a volume of its own that
 // Air-Mixer can set, such as an AirPlay speaker. The Manager sends a
 // speaker's volume there instead of scaling its audio, which keeps the full

@@ -173,7 +173,7 @@ func (a *API) snapshot(r *http.Request) []event {
 		steady[i] = rt
 	}
 	add("routes", routes, steady)
-	st := statusResponse{Status: a.svc.Status(), Version: a.version, Timestamp: time.Now().Unix()}
+	st := a.liveStatus()
 	add("status", st, st.Status)
 	if a.player != nil {
 		items := a.player.List()

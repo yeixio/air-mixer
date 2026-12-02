@@ -25,6 +25,7 @@ CLIENTS = [
         "protocol": "airplay",
         "address": "10.0.0.5:5000",
         "enabled": True,
+        "volume": 0.4,
     },
     {
         "id": "client-d",
@@ -42,11 +43,30 @@ CLIENTS = [
     },
 ]
 
+SERVERS = [
+    {"id": "server-r", "name": "Jazz FM", "protocol": "radio", "enabled": True},
+    {"id": "server-a", "name": "AirPlay", "protocol": "airplay", "enabled": True},
+    {"id": "server-o", "name": "Old", "protocol": "radio", "enabled": False},
+]
+
 STATUS = {
     "router_running": True,
     "routes_active": 1,
     "version": "1.2.3",
     "adapters": [
+        {
+            "id": "server-r",
+            "name": "Jazz FM",
+            "protocol": "radio",
+            "kind": "server",
+            "state": "running",
+            "now_playing": {
+                "title": "So What",
+                "artist": "Miles Davis",
+                "album": "Kind of Blue",
+                "artwork": "/api/servers/server-r/artwork?v=1",
+            },
+        },
         {
             "id": "client-k",
             "name": "Kitchen",
@@ -78,10 +98,32 @@ def playback() -> list[dict[str, Any]]:
 
 
 @pytest.fixture
+def routes() -> list[dict[str, Any]]:
+    """The routes the mock server reports; tests may append to it."""
+    return []
+
+
+@pytest.fixture
 def server(
-    aioclient_mock: AiohttpClientMocker, playback: list[dict[str, Any]]
+    aioclient_mock: AiohttpClientMocker,
+    playback: list[dict[str, Any]],
+    routes: list[dict[str, Any]],
 ) -> AiohttpClientMocker:
     """Mock an Air-Mixer server."""
+    aioclient_mock.get(f"{BASE}/api/servers", json=SERVERS)
+
+    async def list_routes(method, url, data):
+        from pytest_homeassistant_custom_component.test_util.aiohttp import (
+            AiohttpClientMockResponse,
+        )
+
+        return AiohttpClientMockResponse(method, url, json=routes)
+
+    aioclient_mock.get(f"{BASE}/api/routes", side_effect=list_routes)
+    for client in CLIENTS:
+        aioclient_mock.put(f"{BASE}/api/clients/{client['id']}/volume", json=client)
+        aioclient_mock.put(f"{BASE}/api/clients/{client['id']}/source", json=[])
+        aioclient_mock.put(f"{BASE}/api/clients/{client['id']}", json=client)
     aioclient_mock.get(f"{BASE}/health", json={"status": "ok", "version": "1.2.3"})
     aioclient_mock.get(f"{BASE}/api/clients", json=CLIENTS)
     aioclient_mock.get(f"{BASE}/api/status", json=STATUS)

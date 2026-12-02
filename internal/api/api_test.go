@@ -51,7 +51,19 @@ func (factory) Server(v *db.Server) (protocols.Server, error) {
 	if v.Protocol != "fake" {
 		return nil, &service.InvalidError{Reason: "unsupported protocol"}
 	}
+	if v.Name == "Playing" {
+		return playingServer{nopServer{v.ID, v.Name}}, nil
+	}
 	return nopServer{v.ID, v.Name}, nil
+}
+
+// playingServer knows what it is playing, and has a cover.
+type playingServer struct{ nopServer }
+
+var cover = []byte("\x89PNG\r\n\x1a\n cover")
+
+func (playingServer) NowPlaying() protocols.NowPlaying {
+	return protocols.NowPlaying{Title: "Song", Artist: "Band", Image: cover, ImageType: "image/png"}
 }
 
 func (factory) Client(v *db.Client) (protocols.Client, error) {
@@ -373,4 +385,37 @@ func TestSpeakerSourceAndVolume(t *testing.T) {
 	a.expect("PUT", "/api/clients/client-1/volume", `{"volume":2}`, 400, nil)
 	a.expect("PUT", "/api/clients/client-1/volume", `{}`, 400, nil)
 	a.expect("PUT", "/api/clients/missing/volume", `{"volume":0.5}`, 404, nil)
+}
+
+func TestNowPlaying(t *testing.T) {
+	a := newTestAPI(t, nil)
+	a.expect("POST", "/api/servers", `{"id":"quiet","name":"Quiet","protocol":"fake"}`, 201, nil)
+	a.expect("POST", "/api/servers", `{"id":"s","name":"Playing","protocol":"fake"}`, 201, nil)
+	var st struct {
+		Adapters []protocols.Status `json:"adapters"`
+	}
+	a.expect("GET", "/api/status", "", 200, &st)
+	var playing *protocols.NowPlaying
+	for _, ad := range st.Adapters {
+		switch ad.ID {
+		case "s":
+			playing = ad.NowPlaying
+		case "quiet":
+			if ad.NowPlaying != nil {
+				t.Errorf("a server that doesn't know has now_playing %+v", ad.NowPlaying)
+			}
+		}
+	}
+	if playing == nil || playing.Title != "Song" || playing.Artist != "Band" || !strings.HasPrefix(playing.Artwork, "/api/servers/s/artwork?v=") {
+		t.Fatalf("now_playing = %+v", playing)
+	}
+	rec := a.do("GET", playing.Artwork, "", nil)
+	if rec.Code != 200 || rec.Header().Get("Content-Type") != "image/png" || !bytes.Equal(rec.Body.Bytes(), cover) {
+		t.Errorf("artwork: %d %q %q", rec.Code, rec.Header().Get("Content-Type"), rec.Body.Bytes())
+	}
+	if cc := rec.Header().Get("Cache-Control"); !strings.Contains(cc, "immutable") {
+		t.Errorf("versioned artwork Cache-Control = %q", cc)
+	}
+	a.expect("GET", "/api/servers/quiet/artwork", "", 404, nil)
+	a.expect("GET", "/api/servers/nope/artwork", "", 404, nil)
 }

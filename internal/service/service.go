@@ -534,5 +534,9 @@ func (s *Service) Status() Status {
 	}
 }
 
+// NowPlaying returns what the server id is playing, with its cover if the
+// sender sent one. It is empty when the server doesn't know.
+func (s *Service) NowPlaying(id string) protocols.NowPlaying { return s.manager.NowPlaying(id) }
+
 // Ping checks the database.
 func (s *Service) Ping(ctx context.Context) error { return s.db.Ping(ctx) }

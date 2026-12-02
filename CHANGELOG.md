@@ -38,6 +38,16 @@ generated from its pull requests.
 
 ### Added
 
+- Home Assistant controls each speaker: its media player has a volume, a
+  source picker, on and off, and grouping (join makes other speakers play
+  the same source), and shows the track and cover its source is playing
+  and a playing state that follows the audio.
+- Now playing. Sources show the track they are playing: the title, artist,
+  album and cover an iPhone or Mac sends over AirPlay, the song a radio
+  station announces, the track a DLNA controller describes, and the title
+  of a Matinee item. It is in the web UI on each source and on the speakers playing it, in `GET
+  /api/status` and the `status` event as `now_playing`, and the cover is
+  at `GET /api/servers/{id}/artwork`.
 - A "full" container image, tagged like the default one with `-full` on
   the end, that includes `librespot` and an AirPlay 2 build of
   `shairport-sync` with `nqptp`, so the Spotify Connect and AirPlay 2

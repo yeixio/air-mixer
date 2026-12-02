@@ -77,6 +77,46 @@ class AirMixerClient:
         """Return the configured outputs."""
         return await self._request("GET", "/api/clients") or []
 
+    async def servers(self) -> list[dict[str, Any]]:
+        """Return the configured sources."""
+        return await self._request("GET", "/api/servers") or []
+
+    async def routes(self) -> list[dict[str, Any]]:
+        """Return the routes: which source plays on which outputs."""
+        return await self._request("GET", "/api/routes") or []
+
+    async def set_volume(self, output_id: str, volume: float) -> None:
+        """Set an output's own volume, 0 to 1."""
+        await self._request(
+            "PUT", f"/api/clients/{output_id}/volume", json={"volume": volume}
+        )
+
+    async def set_source(self, output_id: str, source: str) -> None:
+        """Make an output play one source, by name, or nothing with ""."""
+        await self._request(
+            "PUT", f"/api/clients/{output_id}/source", json={"source": source}
+        )
+
+    async def set_enabled(self, output_id: str, enabled: bool) -> None:
+        """Switch an output on or off."""
+        await self._request(
+            "PUT", f"/api/clients/{output_id}", json={"enabled": enabled}
+        )
+
+    async def image(self, path: str) -> tuple[bytes | None, str | None]:
+        """Fetch a cover from the server, signed in like every other call."""
+        try:
+            async with self._session.get(
+                self.base_url + path,
+                headers=self._headers,
+                timeout=aiohttp.ClientTimeout(total=10),
+            ) as resp:
+                if resp.status != 200:
+                    return None, None
+                return await resp.read(), resp.content_type
+        except (aiohttp.ClientError, TimeoutError):
+            return None, None
+
     async def status(self) -> dict[str, Any]:
         """Return the router and adapter status."""
         return await self._request("GET", "/api/status") or {}
