@@ -276,6 +276,17 @@
     "deleteMessage": "Was gerade spielt, ändert sich nicht.",
     "deleted": "Szene gelöscht",
     "deleteFailed": "Die Szene konnte nicht gelöscht werden",
-    "delete": "Szene {{name}} löschen"
+    "delete": "Szene {{name}} löschen",
+    "scheduleFor": "{{name}} planen",
+    "scheduleWhat": "Diese Szene schaltet sich zu einer festen Uhrzeit von selbst ein.",
+    "scheduleTime": "Uhrzeit",
+    "scheduleDays": "Tage",
+    "scheduleDaysHint": "Ohne Auswahl gilt jeder Tag.",
+    "scheduleClock": "Die Zeiten richten sich nach der Uhr des Geräts, auf dem Air-Mixer läuft. Dort ist es jetzt {{time}}.",
+    "scheduleRemove": "Zeitplan entfernen",
+    "scheduleSaved": "Zeitplan gespeichert",
+    "scheduleRemoved": "Zeitplan entfernt",
+    "scheduleFailed": "Der Zeitplan konnte nicht gespeichert werden",
+    "scheduledAt": "Schaltet sich um {{time}} ein"
   }
 }

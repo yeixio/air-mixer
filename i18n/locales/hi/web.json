@@ -276,6 +276,17 @@
     "deleteMessage": "जो चल रहा है वह नहीं बदलेगा।",
     "deleted": "सीन हटाया गया",
     "deleteFailed": "सीन हटाया नहीं जा सका",
-    "delete": "सीन {{name}} हटाएँ"
+    "delete": "सीन {{name}} हटाएँ",
+    "scheduleFor": "{{name}} शेड्यूल करें",
+    "scheduleWhat": "यह सीन तय समय पर अपने आप चालू हो जाएगा।",
+    "scheduleTime": "समय",
+    "scheduleDays": "दिन",
+    "scheduleDaysHint": "कोई दिन न चुनने पर यह हर दिन चलेगा।",
+    "scheduleClock": "समय उस डिवाइस की घड़ी के अनुसार हैं जिस पर Air-Mixer चलता है। अभी वहाँ {{time}} बजे हैं।",
+    "scheduleRemove": "शेड्यूल हटाएँ",
+    "scheduleSaved": "शेड्यूल सहेजा गया",
+    "scheduleRemoved": "शेड्यूल हटाया गया",
+    "scheduleFailed": "शेड्यूल सहेजा नहीं जा सका",
+    "scheduledAt": "{{time}} बजे चालू होगा"
   }
 }

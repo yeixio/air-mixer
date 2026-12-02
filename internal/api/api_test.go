@@ -93,6 +93,7 @@ type testAPI struct {
 	t       *testing.T
 	handler http.Handler
 	store   *db.DB
+	svc     *service.Service
 }
 
 func newTestAPI(t *testing.T, disc Discoverer) *testAPI {
@@ -110,8 +111,9 @@ func newTestAPI(t *testing.T, disc Discoverer) *testAPI {
 	}
 	p := playback.New(r, playback.Options{Logger: quiet})
 	t.Cleanup(p.Close)
-	h := New(Options{Service: service.New(store, r, m, factory{}, quiet), Discovery: disc, Player: p, Logger: quiet, Version: "test"})
-	return &testAPI{t: t, handler: h, store: store}
+	svc := service.New(store, r, m, factory{}, quiet)
+	h := New(Options{Service: svc, Discovery: disc, Player: p, Logger: quiet, Version: "test"})
+	return &testAPI{t: t, handler: h, store: store, svc: svc}
 }
 
 // do sends a request and decodes a JSON response into out, if given.

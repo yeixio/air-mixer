@@ -278,6 +278,17 @@
     "deleteMessage": "To, co teraz gra, się nie zmieni.",
     "deleted": "Scena usunięta",
     "deleteFailed": "Nie udało się usunąć sceny",
-    "delete": "Usuń scenę {{name}}"
+    "delete": "Usuń scenę {{name}}",
+    "scheduleFor": "Zaplanuj: {{name}}",
+    "scheduleWhat": "Ta scena włączy się sama o ustalonej godzinie.",
+    "scheduleTime": "Godzina",
+    "scheduleDays": "Dni",
+    "scheduleDaysHint": "Jeśli nie wybierzesz żadnego, działa codziennie.",
+    "scheduleClock": "Godziny są zgodne z zegarem urządzenia, na którym działa Air-Mixer. Teraz wskazuje {{time}}.",
+    "scheduleRemove": "Usuń harmonogram",
+    "scheduleSaved": "Harmonogram zapisany",
+    "scheduleRemoved": "Harmonogram usunięty",
+    "scheduleFailed": "Nie udało się zapisać harmonogramu",
+    "scheduledAt": "Włączy się o {{time}}"
   }
 }

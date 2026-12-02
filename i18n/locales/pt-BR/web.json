@@ -277,6 +277,17 @@
     "deleteMessage": "O que está tocando não muda.",
     "deleted": "Cena excluída",
     "deleteFailed": "Não foi possível excluir a cena",
-    "delete": "Excluir a cena {{name}}"
+    "delete": "Excluir a cena {{name}}",
+    "scheduleFor": "Programar {{name}}",
+    "scheduleWhat": "Esta cena liga sozinha em um horário fixo.",
+    "scheduleTime": "Horário",
+    "scheduleDays": "Dias",
+    "scheduleDaysHint": "Se nenhum for escolhido, vale para todos os dias.",
+    "scheduleClock": "Os horários seguem o relógio do dispositivo onde o Air-Mixer roda, que agora marca {{time}}.",
+    "scheduleRemove": "Remover programação",
+    "scheduleSaved": "Programação salva",
+    "scheduleRemoved": "Programação removida",
+    "scheduleFailed": "Não foi possível salvar a programação",
+    "scheduledAt": "Liga às {{time}}"
   }
 }

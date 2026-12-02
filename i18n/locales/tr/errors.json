@@ -52,5 +52,6 @@
   "session_required": "Bunu değiştirmek için parolayla oturum açın; API belirteciyle yapılamaz",
   "scene_name_taken": "\"{{name}}\" adında bir sahne zaten var",
   "scene_empty": "Sahneye kaydedilecek hoparlör yok",
-  "sleep_range": "minutes 0 ile {{max}} arasında olmalıdır; 0 uyku zamanlayıcısını kapatır"
+  "sleep_range": "minutes 0 ile {{max}} arasında olmalıdır; 0 uyku zamanlayıcısını kapatır",
+  "schedule_invalid": "time 07:30 gibi bir saat, days ise 0 (Pazar) ile 6 (Cumartesi) arasında sayılar olmalıdır"
 }

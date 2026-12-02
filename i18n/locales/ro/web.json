@@ -277,6 +277,17 @@
     "deleteMessage": "Ce se redă acum nu se schimbă.",
     "deleted": "Scenă ștearsă",
     "deleteFailed": "Scena nu a putut fi ștearsă",
-    "delete": "Șterge scena {{name}}"
+    "delete": "Șterge scena {{name}}",
+    "scheduleFor": "Programează {{name}}",
+    "scheduleWhat": "Această scenă pornește singură la o oră fixă.",
+    "scheduleTime": "Ora",
+    "scheduleDays": "Zile",
+    "scheduleDaysHint": "Dacă nu alegi niciuna, pornește în fiecare zi.",
+    "scheduleClock": "Orele urmează ceasul dispozitivului pe care rulează Air-Mixer, care arată acum {{time}}.",
+    "scheduleRemove": "Elimină programarea",
+    "scheduleSaved": "Programare salvată",
+    "scheduleRemoved": "Programare eliminată",
+    "scheduleFailed": "Programarea nu a putut fi salvată",
+    "scheduledAt": "Pornește la {{time}}"
   }
 }

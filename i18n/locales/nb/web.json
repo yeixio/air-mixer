@@ -276,6 +276,17 @@
     "deleteMessage": "Det som spilles endres ikke.",
     "deleted": "Scenen er slettet",
     "deleteFailed": "Kunne ikke slette scenen",
-    "delete": "Slett scenen {{name}}"
+    "delete": "Slett scenen {{name}}",
+    "scheduleFor": "Planlegg {{name}}",
+    "scheduleWhat": "La denne scenen slå seg på av seg selv til et fast tidspunkt.",
+    "scheduleTime": "Tidspunkt",
+    "scheduleDays": "Dager",
+    "scheduleDaysHint": "Velg ingen for hver dag.",
+    "scheduleClock": "Tidene følger klokken der Air-Mixer kjører. Den viser nå {{time}}.",
+    "scheduleRemove": "Fjern tidsplan",
+    "scheduleSaved": "Tidsplan lagret",
+    "scheduleRemoved": "Tidsplan fjernet",
+    "scheduleFailed": "Kunne ikke lagre tidsplanen",
+    "scheduledAt": "Slås på kl. {{time}}"
   }
 }

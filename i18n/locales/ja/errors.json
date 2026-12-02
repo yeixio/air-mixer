@@ -52,5 +52,6 @@
   "session_required": "これを変更するにはパスワードでサインインしてください。API トークンでは変更できません",
   "scene_name_taken": "「{{name}}」という名前のシーンがすでにあります",
   "scene_empty": "シーンに保存するスピーカーがありません",
-  "sleep_range": "minutes は 0 から {{max}} の間で指定してください。0 でスリープタイマーをオフにします"
+  "sleep_range": "minutes は 0 から {{max}} の間で指定してください。0 でスリープタイマーをオフにします",
+  "schedule_invalid": "time は 07:30 のような時刻、days は 0（日曜）から 6（土曜）の数値で指定してください"
 }

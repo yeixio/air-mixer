@@ -277,6 +277,17 @@
     "deleteMessage": "Lo que está sonando no cambia.",
     "deleted": "Escena eliminada",
     "deleteFailed": "No se pudo eliminar la escena",
-    "delete": "Eliminar la escena {{name}}"
+    "delete": "Eliminar la escena {{name}}",
+    "scheduleFor": "Programar {{name}}",
+    "scheduleWhat": "Esta escena se activa sola a una hora fija.",
+    "scheduleTime": "Hora",
+    "scheduleDays": "Días",
+    "scheduleDaysHint": "Si no eliges ninguno, se activa todos los días.",
+    "scheduleClock": "Las horas siguen el reloj del equipo donde funciona Air-Mixer, que ahora marca las {{time}}.",
+    "scheduleRemove": "Quitar programación",
+    "scheduleSaved": "Programación guardada",
+    "scheduleRemoved": "Programación quitada",
+    "scheduleFailed": "No se pudo guardar la programación",
+    "scheduledAt": "Se activa a las {{time}}"
   }
 }

@@ -52,5 +52,6 @@
   "session_required": "Logga in med lösenordet för att ändra detta; det går inte med en API-token",
   "scene_name_taken": "Det finns redan en scen som heter \"{{name}}\"",
   "scene_empty": "Det finns inga högtalare att spara i scenen",
-  "sleep_range": "minutes måste vara mellan 0 och {{max}}; 0 stänger av insomningstimern"
+  "sleep_range": "minutes måste vara mellan 0 och {{max}}; 0 stänger av insomningstimern",
+  "schedule_invalid": "time måste vara ett klockslag som 07:30, och days måste vara tal från 0 (söndag) till 6 (lördag)"
 }

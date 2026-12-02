@@ -278,6 +278,17 @@
     "deleteMessage": "Те, що зараз грає, не зміниться.",
     "deleted": "Сцену видалено",
     "deleteFailed": "Не вдалося видалити сцену",
-    "delete": "Видалити сцену {{name}}"
+    "delete": "Видалити сцену {{name}}",
+    "scheduleFor": "Розклад: {{name}}",
+    "scheduleWhat": "Ця сцена вмикатиметься сама у визначений час.",
+    "scheduleTime": "Час",
+    "scheduleDays": "Дні",
+    "scheduleDaysHint": "Якщо не вибрати жодного, сцена вмикається щодня.",
+    "scheduleClock": "Час рахується за годинником пристрою, на якому працює Air-Mixer. Зараз на ньому {{time}}.",
+    "scheduleRemove": "Видалити розклад",
+    "scheduleSaved": "Розклад збережено",
+    "scheduleRemoved": "Розклад видалено",
+    "scheduleFailed": "Не вдалося зберегти розклад",
+    "scheduledAt": "Увімкнеться о {{time}}"
   }
 }

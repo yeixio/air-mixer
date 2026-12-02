@@ -52,5 +52,6 @@
   "session_required": "Zaloguj się hasłem, aby to zmienić; token API na to nie pozwala",
   "scene_name_taken": "Scena o nazwie „{{name}}” już istnieje",
   "scene_empty": "Nie ma głośników do zapisania w scenie",
-  "sleep_range": "minutes musi mieścić się między 0 a {{max}}; 0 wyłącza wyłącznik czasowy"
+  "sleep_range": "minutes musi mieścić się między 0 a {{max}}; 0 wyłącza wyłącznik czasowy",
+  "schedule_invalid": "time musi być godziną, np. 07:30, a days liczbami od 0 (niedziela) do 6 (sobota)"
 }

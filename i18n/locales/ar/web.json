@@ -280,6 +280,17 @@
     "deleteMessage": "ما يُشغَّل الآن لا يتغير.",
     "deleted": "تم حذف المشهد",
     "deleteFailed": "تعذّر حذف المشهد",
-    "delete": "حذف المشهد {{name}}"
+    "delete": "حذف المشهد {{name}}",
+    "scheduleFor": "جدولة {{name}}",
+    "scheduleWhat": "شغّل هذا المشهد تلقائيًا في وقت محدد.",
+    "scheduleTime": "الوقت",
+    "scheduleDays": "الأيام",
+    "scheduleDaysHint": "لا تختر أي يوم ليعمل كل يوم.",
+    "scheduleClock": "الأوقات تتبع ساعة الجهاز الذي يعمل عليه Air-Mixer، وهي الآن {{time}}.",
+    "scheduleRemove": "إزالة الجدولة",
+    "scheduleSaved": "تم حفظ الجدولة",
+    "scheduleRemoved": "تمت إزالة الجدولة",
+    "scheduleFailed": "تعذّر حفظ الجدولة",
+    "scheduledAt": "يعمل الساعة {{time}}"
   }
 }

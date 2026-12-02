@@ -276,6 +276,17 @@
     "deleteMessage": "آنچه در حال پخش است تغییر نمی‌کند.",
     "deleted": "صحنه حذف شد",
     "deleteFailed": "صحنه حذف نشد",
-    "delete": "حذف صحنه {{name}}"
+    "delete": "حذف صحنه {{name}}",
+    "scheduleFor": "زمان‌بندی {{name}}",
+    "scheduleWhat": "این صحنه در زمان مشخص خودبه‌خود روشن می‌شود.",
+    "scheduleTime": "زمان",
+    "scheduleDays": "روزها",
+    "scheduleDaysHint": "اگر روزی انتخاب نکنید، هر روز اجرا می‌شود.",
+    "scheduleClock": "زمان‌ها بر اساس ساعت دستگاهی است که Air-Mixer روی آن اجرا می‌شود و اکنون {{time}} است.",
+    "scheduleRemove": "حذف زمان‌بندی",
+    "scheduleSaved": "زمان‌بندی ذخیره شد",
+    "scheduleRemoved": "زمان‌بندی حذف شد",
+    "scheduleFailed": "زمان‌بندی ذخیره نشد",
+    "scheduledAt": "ساعت {{time}} روشن می‌شود"
   }
 }

@@ -17,6 +17,13 @@ var migrations = []func(context.Context, *sql.Tx) error{
 	migrateAuthTokens,
 	migrateScenes,
 	migrateClientSleep,
+	migrateSceneSchedule,
+}
+
+// migrateSceneSchedule adds the time of day a scene turns itself on.
+func migrateSceneSchedule(ctx context.Context, tx *sql.Tx) error {
+	_, err := tx.ExecContext(ctx, `ALTER TABLE scenes ADD COLUMN schedule TEXT NOT NULL DEFAULT ''`)
+	return err
 }
 
 // migrateClientSleep adds the time a speaker's sleep timer runs out.

@@ -52,5 +52,6 @@
   "session_required": "Melden Sie sich mit dem Passwort an, um dies zu ändern; mit einem API-Token geht das nicht",
   "scene_name_taken": "Es gibt schon eine Szene namens „{{name}}“",
   "scene_empty": "Es gibt keine Lautsprecher, die in der Szene gespeichert werden könnten",
-  "sleep_range": "minutes muss zwischen 0 und {{max}} liegen; 0 schaltet den Schlaf-Timer aus"
+  "sleep_range": "minutes muss zwischen 0 und {{max}} liegen; 0 schaltet den Schlaf-Timer aus",
+  "schedule_invalid": "time muss eine Uhrzeit wie 07:30 sein, und days müssen Zahlen von 0 (Sonntag) bis 6 (Samstag) sein"
 }

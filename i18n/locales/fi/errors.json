@@ -52,5 +52,6 @@
   "session_required": "Kirjaudu salasanalla muuttaaksesi tätä; API-tunnuksella se ei onnistu",
   "scene_name_taken": "Tilanne nimeltä \"{{name}}\" on jo olemassa",
   "scene_empty": "Ei kaiuttimia tallennettavaksi tilanteeseen",
-  "sleep_range": "minutes-arvon on oltava välillä 0–{{max}}; 0 poistaa uniajastimen käytöstä"
+  "sleep_range": "minutes-arvon on oltava välillä 0–{{max}}; 0 poistaa uniajastimen käytöstä",
+  "schedule_invalid": "time-arvon on oltava kellonaika, kuten 07:30, ja days-arvojen numeroita 0 (sunnuntai) – 6 (lauantai)"
 }

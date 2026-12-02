@@ -275,6 +275,17 @@
     "deleteMessage": "재생 중인 것은 바뀌지 않습니다.",
     "deleted": "장면이 삭제되었습니다",
     "deleteFailed": "장면을 삭제하지 못했습니다",
-    "delete": "{{name}} 장면 삭제"
+    "delete": "{{name}} 장면 삭제",
+    "scheduleFor": "{{name}} 예약",
+    "scheduleWhat": "정해진 시간에 이 장면이 자동으로 켜집니다.",
+    "scheduleTime": "시간",
+    "scheduleDays": "요일",
+    "scheduleDaysHint": "선택하지 않으면 매일 실행됩니다.",
+    "scheduleClock": "시간은 Air-Mixer가 실행되는 기기의 시계를 따릅니다. 지금은 {{time}}입니다.",
+    "scheduleRemove": "예약 삭제",
+    "scheduleSaved": "예약을 저장했습니다",
+    "scheduleRemoved": "예약을 삭제했습니다",
+    "scheduleFailed": "예약을 저장하지 못했습니다",
+    "scheduledAt": "{{time}}에 켜짐"
   }
 }

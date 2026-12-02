@@ -90,9 +90,10 @@ func (s *Service) loadSleep(clients []*db.Client) {
 	}
 }
 
-// StopTimers stops every sleep timer without changing what is stored, for
-// shutting down.
+// StopTimers stops every sleep timer and the scene schedules without
+// changing what is stored, for shutting down.
 func (s *Service) StopTimers() {
+	s.stopSchedules()
 	s.sleepMu.Lock()
 	defer s.sleepMu.Unlock()
 	s.sleepStopped = true

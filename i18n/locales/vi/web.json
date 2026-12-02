@@ -275,6 +275,17 @@
     "deleteMessage": "Những gì đang phát sẽ không thay đổi.",
     "deleted": "Đã xóa cảnh",
     "deleteFailed": "Không thể xóa cảnh",
-    "delete": "Xóa cảnh {{name}}"
+    "delete": "Xóa cảnh {{name}}",
+    "scheduleFor": "Hẹn lịch cho {{name}}",
+    "scheduleWhat": "Cảnh này tự bật vào giờ đã định.",
+    "scheduleTime": "Giờ",
+    "scheduleDays": "Ngày",
+    "scheduleDaysHint": "Không chọn ngày nào nghĩa là mọi ngày.",
+    "scheduleClock": "Giờ tính theo đồng hồ của thiết bị đang chạy Air-Mixer, hiện là {{time}}.",
+    "scheduleRemove": "Xóa lịch",
+    "scheduleSaved": "Đã lưu lịch",
+    "scheduleRemoved": "Đã xóa lịch",
+    "scheduleFailed": "Không thể lưu lịch",
+    "scheduledAt": "Bật lúc {{time}}"
   }
 }

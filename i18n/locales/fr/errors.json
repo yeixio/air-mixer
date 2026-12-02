@@ -52,5 +52,6 @@
   "session_required": "Connectez-vous avec le mot de passe pour modifier ceci ; un jeton d'API ne le permet pas",
   "scene_name_taken": "Il existe déjà une scène appelée « {{name}} »",
   "scene_empty": "Aucune enceinte à enregistrer dans la scène",
-  "sleep_range": "minutes doit être compris entre 0 et {{max}} ; 0 désactive la minuterie de sommeil"
+  "sleep_range": "minutes doit être compris entre 0 et {{max}} ; 0 désactive la minuterie de sommeil",
+  "schedule_invalid": "time doit être une heure de la journée comme 07:30, et days des nombres de 0 (dimanche) à 6 (samedi)"
 }

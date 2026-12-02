@@ -277,6 +277,17 @@
     "deleteMessage": "Ciò che è in riproduzione non cambia.",
     "deleted": "Scena eliminata",
     "deleteFailed": "Impossibile eliminare la scena",
-    "delete": "Elimina la scena {{name}}"
+    "delete": "Elimina la scena {{name}}",
+    "scheduleFor": "Programma {{name}}",
+    "scheduleWhat": "Questa scena si attiva da sola a un orario fisso.",
+    "scheduleTime": "Orario",
+    "scheduleDays": "Giorni",
+    "scheduleDaysHint": "Se non ne scegli nessuno, vale ogni giorno.",
+    "scheduleClock": "Gli orari seguono l'orologio del dispositivo su cui gira Air-Mixer, che ora segna le {{time}}.",
+    "scheduleRemove": "Rimuovi programmazione",
+    "scheduleSaved": "Programmazione salvata",
+    "scheduleRemoved": "Programmazione rimossa",
+    "scheduleFailed": "Impossibile salvare la programmazione",
+    "scheduledAt": "Si attiva alle {{time}}"
   }
 }

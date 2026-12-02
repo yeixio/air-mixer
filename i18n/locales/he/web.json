@@ -277,6 +277,17 @@
     "deleteMessage": "מה שמתנגן עכשיו לא משתנה.",
     "deleted": "הסצנה נמחקה",
     "deleteFailed": "לא ניתן היה למחוק את הסצנה",
-    "delete": "מחיקת הסצנה {{name}}"
+    "delete": "מחיקת הסצנה {{name}}",
+    "scheduleFor": "תזמון {{name}}",
+    "scheduleWhat": "הסצנה הזו תופעל מעצמה בשעה קבועה.",
+    "scheduleTime": "שעה",
+    "scheduleDays": "ימים",
+    "scheduleDaysHint": "בלי לבחור ימים, היא תופעל בכל יום.",
+    "scheduleClock": "השעות הן לפי השעון במכשיר שבו Air-Mixer פועל, שמראה עכשיו {{time}}.",
+    "scheduleRemove": "הסרת התזמון",
+    "scheduleSaved": "התזמון נשמר",
+    "scheduleRemoved": "התזמון הוסר",
+    "scheduleFailed": "לא ניתן היה לשמור את התזמון",
+    "scheduledAt": "תופעל בשעה {{time}}"
   }
 }

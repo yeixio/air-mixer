@@ -275,6 +275,17 @@
     "deleteMessage": "正在播放的內容不會改變。",
     "deleted": "場景已刪除",
     "deleteFailed": "無法刪除場景",
-    "delete": "刪除場景 {{name}}"
+    "delete": "刪除場景 {{name}}",
+    "scheduleFor": "為「{{name}}」設定排程",
+    "scheduleWhat": "讓這個場景在固定時間自動開啟。",
+    "scheduleTime": "時間",
+    "scheduleDays": "日期",
+    "scheduleDaysHint": "不選則每天執行。",
+    "scheduleClock": "時間以執行 Air-Mixer 的裝置時鐘為準,現在是 {{time}}。",
+    "scheduleRemove": "移除排程",
+    "scheduleSaved": "排程已儲存",
+    "scheduleRemoved": "排程已移除",
+    "scheduleFailed": "無法儲存排程",
+    "scheduledAt": "{{time}} 開啟"
   }
 }

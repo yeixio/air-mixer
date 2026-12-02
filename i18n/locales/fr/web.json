@@ -277,6 +277,17 @@
     "deleteMessage": "Ce qui est en cours de lecture ne change pas.",
     "deleted": "Scène supprimée",
     "deleteFailed": "Impossible de supprimer la scène",
-    "delete": "Supprimer la scène {{name}}"
+    "delete": "Supprimer la scène {{name}}",
+    "scheduleFor": "Programmer {{name}}",
+    "scheduleWhat": "Cette scène s'active toute seule à heure fixe.",
+    "scheduleTime": "Heure",
+    "scheduleDays": "Jours",
+    "scheduleDaysHint": "Sans aucun jour choisi, elle s'active tous les jours.",
+    "scheduleClock": "Les heures suivent l'horloge de l'appareil où tourne Air-Mixer, qui indique {{time}}.",
+    "scheduleRemove": "Supprimer la programmation",
+    "scheduleSaved": "Programmation enregistrée",
+    "scheduleRemoved": "Programmation supprimée",
+    "scheduleFailed": "Impossible d'enregistrer la programmation",
+    "scheduledAt": "S'active à {{time}}"
   }
 }
