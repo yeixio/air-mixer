@@ -8,8 +8,27 @@ generated from its pull requests.
 
 ## [Unreleased]
 
+### Changed
+
+- A speaker's volume is now sent to AirPlay and AirPlay 2 speakers, the
+  way an iPhone does it, instead of scaling the audio: the speaker itself
+  turns up or down. Other speakers are scaled as before.
+- When several sources play on one speaker and their sum is too loud, a
+  limiter turns the mix down for a moment instead of clipping it.
+
+### Removed
+
+- The AirPlay pairing dialog in the web UI and `POST
+  /api/clients/{id}/pair`, which only ever answered 501.
+
 ### Fixed
 
+- An AirPlay speaker that is switched off or leaves the network is now
+  noticed within seconds and picked up again when it returns. Before, the
+  output kept reporting "connected" and stayed silent.
+- AirPlay speakers are released after a minute of silence, so they can
+  sleep and other apps can play on them, and are taken again when sound
+  starts.
 - Speaker discovery no longer lists Air-Mixer's own sources (its AirPlay
   and DLNA inputs, from this or any other Air-Mixer instance, and
   shairport-sync inputs on the same host) as speakers.
