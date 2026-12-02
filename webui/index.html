@@ -1538,6 +1538,18 @@
             font-variant-numeric: tabular-nums;
         }
 
+        /* The sleep timer: a small picker under the volume. */
+        .speaker-body select.sleep {
+            height: 34px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .speaker-body select.sleep.set {
+            color: var(--text);
+            font-weight: 600;
+        }
+
         .card-actions,
         .source-actions {
             display: flex;
@@ -2868,6 +2880,7 @@
                         <input type="range" min="0" max="100" step="1" data-i18n-aria-label="clients.volume">
                         <output></output>
                     </div>
+                    <select class="sleep" data-i18n-aria-label="clients.sleep"></select>
                 </div>
                 <div class="card-actions">
                     <label class="toggle-switch"><input type="checkbox" data-i18n-aria-label="common.on"><span class="toggle-slider"></span></label>
@@ -2884,6 +2897,7 @@
                 kind: card.querySelector('.speaker-kind'),
                 badge: card.querySelector('.badge'),
                 picker: card.querySelector('select'),
+                sleep: card.querySelector('select.sleep'),
                 mix: card.querySelector('.speaker-note.mix'),
                 announce: card.querySelector('.speaker-note.announce'),
                 warn: card.querySelector('.speaker-note.warn'),
@@ -2899,6 +2913,7 @@
                 renderGroupBar();
             };
             el.picker.onchange = () => setSpeakerSource(card, id, el.picker.value);
+            el.sleep.onchange = () => { if (el.sleep.value !== 'keep') setSpeakerSleep(id, Number(el.sleep.value)); };
             el.slider.oninput = () => { el.out.textContent = formatPercent(Number(el.slider.value)); };
             el.slider.onchange = () => setSpeakerVolume(id, Number(el.slider.value) / 100);
             toggle.onchange = () => setEnabled('clients', id, toggle.checked);
@@ -2933,12 +2948,58 @@
             el.warn.hidden = !st.error;
             el.warn.textContent = st.error || '';
             el.warn.title = st.error || '';
+            fillSleepSelect(el.sleep, c);
             if (document.activeElement !== el.slider) {
                 const v = Math.round((c.volume ?? 1) * 100);
                 el.slider.value = v;
                 el.out.textContent = formatPercent(v);
             }
         }
+
+        // ---- Sleep timer ----
+
+        const SLEEP_MINUTES = [15, 30, 45, 60, 90, 120];
+
+        function formatMinutes(n) {
+            try {
+                return new Intl.NumberFormat(language, { style: 'unit', unit: 'minute', unitDisplay: 'short' }).format(n);
+            } catch {
+                return `${n} min`;
+            }
+        }
+
+        // The picker reads "Sleep timer" while there is none, and how long
+        // is left while one runs.
+        function fillSleepSelect(select, c) {
+            const left = c.sleep_at ? Math.max(1, Math.ceil((new Date(c.sleep_at) - Date.now()) / 60000)) : 0;
+            const sig = `${language}|${left}|${c.enabled}`;
+            select.disabled = !c.enabled;
+            select.classList.toggle('set', left > 0);
+            if (select.dataset.sig === sig || document.activeElement === select) return;
+            select.dataset.sig = sig;
+            const option = (value, text) => Object.assign(document.createElement('option'), { value, textContent: text });
+            const options = left
+                ? [option('keep', t('clients.sleepLeft', { time: formatMinutes(left) })), option('0', t('state.off'))]
+                : [option('0', t('clients.sleep'))];
+            select.replaceChildren(...options, ...SLEEP_MINUTES.map(m => option(String(m), formatMinutes(m))));
+            select.value = left ? 'keep' : '0';
+        }
+
+        async function setSpeakerSleep(id, minutes) {
+            try {
+                const res = await fetch(`${API_BASE}/clients/${encodeURIComponent(id)}/sleep`, {
+                    method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify({ minutes })
+                });
+                if (!res.ok) throw await readError(res);
+            } catch (err) {
+                showNotification('error', t('clients.sleepFailed'), apiError(err));
+            }
+            document.activeElement?.blur?.();
+            await refresh();
+        }
+
+        // The time left changes without any event from the server.
+        setInterval(() => { if (live.clients.some(c => c.sleep_at)) renderSpeakers(); }, 20000);
 
         async function putSource(id, source) {
             const res = await fetch(`${API_BASE}/clients/${encodeURIComponent(id)}/source`, {

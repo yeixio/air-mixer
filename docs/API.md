@@ -240,6 +240,7 @@ these two calls are what each speaker's card uses.
 |--------|------|------|-|
 | PUT | `/api/clients/{id}/volume` | `{"volume": 0.6}` | Sets the speaker's own volume, 0 to 1; returns the client |
 | PUT | `/api/clients/{id}/source` | `{"source": "Jazz FM"}` | Makes the speaker play one source, by the server's name, or nothing with `""`; returns the routes as they now are |
+| PUT | `/api/clients/{id}/sleep` | `{"minutes": 30}` | Starts the speaker's sleep timer, up to 1440 minutes, or cancels it with `0`; returns the client |
 
 A speaker's `volume` applies on top of each route's own volume, and
 changes without reconnecting the speaker. AirPlay and AirPlay 2 speakers
@@ -247,6 +248,12 @@ are told their volume, as an iPhone does, so the speaker itself turns up
 or down (0 mutes it, and the rest covers AirPlay's 30 dB range). For
 other speakers Air-Mixer scales the audio it sends. New clients start at
 1; `POST` and `PUT /api/clients` ignore the field.
+
+While a sleep timer runs, the client has `sleep_at`, the time it runs
+out. The speaker then stops playing, exactly as if its source were set
+to `""`, and stays switched on. Timers are stored, so they survive a
+restart; one that ran out while Air-Mixer was down runs out when it
+starts.
 
 Picking a source edits the stored routes, so the routes table always
 shows what plays where. The speaker leaves every enabled route from

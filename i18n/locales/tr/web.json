@@ -113,7 +113,10 @@
     "groupPlay": "Hepsinde çal",
     "groupClear": "Temizle",
     "sourceFailed": "Hoparlörün çaldığı şey değiştirilemedi",
-    "volumeFailed": "Ses düzeyi değiştirilemedi"
+    "volumeFailed": "Ses düzeyi değiştirilemedi",
+    "sleep": "Uyku zamanlayıcısı",
+    "sleepLeft": "{{time}} sonra durur",
+    "sleepFailed": "Uyku zamanlayıcısı ayarlanamadı"
   },
   "routes": {
     "title": "Yollar",

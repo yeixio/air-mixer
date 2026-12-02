@@ -113,7 +113,10 @@
     "groupPlay": "Spela på alla",
     "groupClear": "Rensa",
     "sourceFailed": "Det gick inte att ändra vad högtalaren spelar",
-    "volumeFailed": "Det gick inte att ändra volymen"
+    "volumeFailed": "Det gick inte att ändra volymen",
+    "sleep": "Insomningstimer",
+    "sleepLeft": "Stannar om {{time}}",
+    "sleepFailed": "Det gick inte att ställa in insomningstimern"
   },
   "routes": {
     "title": "Rutter",

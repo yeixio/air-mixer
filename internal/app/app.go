@@ -82,6 +82,7 @@ func Run(ctx context.Context, opts Options) error {
 		}, log)
 	}
 	svc := service.New(store, r, manager, factory, log)
+	defer svc.StopTimers()
 	if err := svc.Load(ctx); err != nil {
 		return fmt.Errorf("load configuration: %w", err)
 	}

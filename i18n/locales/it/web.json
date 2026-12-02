@@ -113,7 +113,10 @@
     "groupPlay": "Riproduci su tutti",
     "groupClear": "Annulla",
     "sourceFailed": "Impossibile cambiare ciò che riproduce l'altoparlante",
-    "volumeFailed": "Impossibile cambiare il volume"
+    "volumeFailed": "Impossibile cambiare il volume",
+    "sleep": "Timer di spegnimento",
+    "sleepLeft": "Si ferma tra {{time}}",
+    "sleepFailed": "Impossibile impostare il timer di spegnimento"
   },
   "routes": {
     "title": "Percorsi",

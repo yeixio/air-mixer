@@ -113,7 +113,10 @@
     "groupPlay": "Auf allen abspielen",
     "groupClear": "Aufheben",
     "sourceFailed": "Was der Lautsprecher spielt, konnte nicht geändert werden",
-    "volumeFailed": "Die Lautstärke konnte nicht geändert werden"
+    "volumeFailed": "Die Lautstärke konnte nicht geändert werden",
+    "sleep": "Schlaf-Timer",
+    "sleepLeft": "Stoppt in {{time}}",
+    "sleepFailed": "Der Schlaf-Timer konnte nicht gestellt werden"
   },
   "routes": {
     "title": "Routen",

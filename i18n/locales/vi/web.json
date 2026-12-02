@@ -113,7 +113,10 @@
     "groupPlay": "Phát trên tất cả",
     "groupClear": "Bỏ chọn",
     "sourceFailed": "Không thể thay đổi nội dung loa phát",
-    "volumeFailed": "Không thể thay đổi âm lượng"
+    "volumeFailed": "Không thể thay đổi âm lượng",
+    "sleep": "Hẹn giờ ngủ",
+    "sleepLeft": "Dừng sau {{time}}",
+    "sleepFailed": "Không thể đặt hẹn giờ ngủ"
   },
   "routes": {
     "title": "Tuyến",

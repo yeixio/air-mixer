@@ -113,7 +113,10 @@
     "groupPlay": "Tocar em todos",
     "groupClear": "Limpar",
     "sourceFailed": "Não foi possível mudar o que o alto-falante toca",
-    "volumeFailed": "Não foi possível mudar o volume"
+    "volumeFailed": "Não foi possível mudar o volume",
+    "sleep": "Timer de desligamento",
+    "sleepLeft": "Para em {{time}}",
+    "sleepFailed": "Não foi possível definir o timer de desligamento"
   },
   "routes": {
     "title": "Rotas",

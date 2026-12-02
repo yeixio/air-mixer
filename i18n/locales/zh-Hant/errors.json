@@ -51,5 +51,6 @@
   "password_managed": "密碼是在 Air-Mixer 的設定檔中設定的，無法在此變更。",
   "session_required": "請使用密碼登入以變更此項目；API 權杖無法變更",
   "scene_name_taken": "已有名為「{{name}}」的場景",
-  "scene_empty": "沒有可儲存到場景的揚聲器"
+  "scene_empty": "沒有可儲存到場景的揚聲器",
+  "sleep_range": "minutes 必須在 0 到 {{max}} 之間;0 表示關閉睡眠定時"
 }

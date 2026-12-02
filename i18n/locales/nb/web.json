@@ -113,7 +113,10 @@
     "groupPlay": "Spill på alle",
     "groupClear": "Fjern",
     "sourceFailed": "Kunne ikke endre hva høyttaleren spiller",
-    "volumeFailed": "Kunne ikke endre volumet"
+    "volumeFailed": "Kunne ikke endre volumet",
+    "sleep": "Innsovningstimer",
+    "sleepLeft": "Stopper om {{time}}",
+    "sleepFailed": "Kunne ikke stille inn innsovningstimeren"
   },
   "routes": {
     "title": "Ruter",

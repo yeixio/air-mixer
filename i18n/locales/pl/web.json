@@ -113,7 +113,10 @@
     "groupPlay": "Odtwórz na wszystkich",
     "groupClear": "Wyczyść",
     "sourceFailed": "Nie udało się zmienić tego, co gra głośnik",
-    "volumeFailed": "Nie udało się zmienić głośności"
+    "volumeFailed": "Nie udało się zmienić głośności",
+    "sleep": "Wyłącznik czasowy",
+    "sleepLeft": "Zatrzyma się za {{time}}",
+    "sleepFailed": "Nie udało się ustawić wyłącznika czasowego"
   },
   "routes": {
     "title": "Trasy",

@@ -51,5 +51,6 @@
   "password_managed": "La contraseña está definida en la configuración de Air-Mixer y no se puede cambiar aquí.",
   "session_required": "Inicia sesión con la contraseña para cambiar esto; con un token de API no se puede",
   "scene_name_taken": "Ya hay una escena llamada \"{{name}}\"",
-  "scene_empty": "No hay altavoces que guardar en la escena"
+  "scene_empty": "No hay altavoces que guardar en la escena",
+  "sleep_range": "minutes debe estar entre 0 y {{max}}; 0 desactiva el temporizador de apagado"
 }

@@ -38,6 +38,9 @@ generated from its pull requests.
 
 ### Added
 
+- Sleep timers. Each speaker card has a timer, from 15 minutes to two
+  hours, after which the speaker stops playing (`PUT
+  /api/clients/{id}/sleep`). Timers survive a restart.
 - Scenes. Save which source each speaker plays, and how loud, under a
   name, and bring it back with one tap from the Speakers page, with `POST
   /api/scenes/{id}/apply`, or from Home Assistant, where every scene is a

@@ -113,7 +113,10 @@
     "groupPlay": "Jouer sur toutes",
     "groupClear": "Effacer",
     "sourceFailed": "Impossible de changer ce que joue l'enceinte",
-    "volumeFailed": "Impossible de changer le volume"
+    "volumeFailed": "Impossible de changer le volume",
+    "sleep": "Minuterie de sommeil",
+    "sleepLeft": "S'arrête dans {{time}}",
+    "sleepFailed": "Impossible de régler la minuterie de sommeil"
   },
   "routes": {
     "title": "Routes",

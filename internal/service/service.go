@@ -39,6 +39,11 @@ type Service struct {
 	// routesMu serialises changes that read stored routes and write them
 	// back, such as picking a speaker's source or renaming a device.
 	routesMu sync.Mutex
+
+	// sleepers are the running sleep timers, by client ID.
+	sleepMu      sync.Mutex
+	sleepers     map[string]*sleeper
+	sleepStopped bool
 }
 
 // New returns a Service. Call Load to start what the database describes.
@@ -85,6 +90,7 @@ func (s *Service) Load(ctx context.Context) error {
 			s.log.Error("cannot load route", "id", v.ID, "err", err)
 		}
 	}
+	s.loadSleep(clients)
 	s.log.Info("configuration loaded", "servers", len(servers), "clients", len(clients), "routes", len(routes))
 	return nil
 }
@@ -295,6 +301,7 @@ func (s *Service) DeleteClient(ctx context.Context, id string) error {
 		return err
 	}
 	s.stopClient(id)
+	s.scheduleSleep(id, nil)
 	if err := s.db.DeleteClient(ctx, id); err != nil {
 		return err
 	}

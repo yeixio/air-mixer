@@ -113,7 +113,10 @@
     "groupPlay": "Play on all of them",
     "groupClear": "Clear",
     "sourceFailed": "Couldn't change what the speaker plays",
-    "volumeFailed": "Couldn't change the volume"
+    "volumeFailed": "Couldn't change the volume",
+    "sleep": "Sleep timer",
+    "sleepLeft": "Stops in {{time}}",
+    "sleepFailed": "Couldn't set the sleep timer"
   },
   "routes": {
     "title": "Routes",

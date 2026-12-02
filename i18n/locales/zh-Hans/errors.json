@@ -51,5 +51,6 @@
   "password_managed": "密码在 Air-Mixer 的配置中设置，无法在此处更改。",
   "session_required": "请使用密码登录以更改此项；API 令牌无法更改",
   "scene_name_taken": "已有名为“{{name}}”的场景",
-  "scene_empty": "没有可保存到场景的扬声器"
+  "scene_empty": "没有可保存到场景的扬声器",
+  "sleep_range": "minutes 必须在 0 到 {{max}} 之间;0 表示关闭睡眠定时"
 }

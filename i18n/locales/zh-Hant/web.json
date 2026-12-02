@@ -113,7 +113,10 @@
     "groupPlay": "在所有選取的喇叭上播放",
     "groupClear": "清除",
     "sourceFailed": "無法變更喇叭的播放內容",
-    "volumeFailed": "無法變更音量"
+    "volumeFailed": "無法變更音量",
+    "sleep": "睡眠定時",
+    "sleepLeft": "{{time}}後停止",
+    "sleepFailed": "無法設定睡眠定時"
   },
   "routes": {
     "title": "路由",

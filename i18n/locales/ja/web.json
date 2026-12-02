@@ -113,7 +113,10 @@
     "groupPlay": "すべてで再生",
     "groupClear": "クリア",
     "sourceFailed": "スピーカーの再生内容を変更できませんでした",
-    "volumeFailed": "音量を変更できませんでした"
+    "volumeFailed": "音量を変更できませんでした",
+    "sleep": "スリープタイマー",
+    "sleepLeft": "{{time}}後に停止",
+    "sleepFailed": "スリープタイマーを設定できませんでした"
   },
   "routes": {
     "title": "ルート",

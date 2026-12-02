@@ -2,6 +2,7 @@ package db
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -29,9 +30,12 @@ type Client struct {
 	// Volume is the speaker's own level, 0 to 1, applied on top of every
 	// route that plays on it. UpdateClient leaves it alone; SetClientVolume
 	// changes it.
-	Volume    float64   `json:"volume"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
+	Volume float64 `json:"volume"`
+	// SleepAt is when the speaker's sleep timer runs out and it stops
+	// playing; nil without a timer. SetClientSleep changes it.
+	SleepAt   *time.Time `json:"sleep_at,omitempty"`
+	CreatedAt time.Time  `json:"created_at"`
+	UpdatedAt time.Time  `json:"updated_at"`
 }
 
 // Route connects a server to clients, by name.
@@ -117,11 +121,15 @@ func (db *DB) DeleteServer(ctx context.Context, id string) error {
 
 // Clients
 
-const clientCols = `id, name, protocol, address, enabled, COALESCE(config, ''), volume, created_at, updated_at`
+const clientCols = `id, name, protocol, address, enabled, COALESCE(config, ''), volume, sleep_at, created_at, updated_at`
 
 func scanClient(s scanner) (*Client, error) {
 	v := &Client{}
-	err := s.Scan(&v.ID, &v.Name, &v.Protocol, &v.Address, &v.Enabled, &v.Config, &v.Volume, &v.CreatedAt, &v.UpdatedAt)
+	var sleep sql.NullTime
+	err := s.Scan(&v.ID, &v.Name, &v.Protocol, &v.Address, &v.Enabled, &v.Config, &v.Volume, &sleep, &v.CreatedAt, &v.UpdatedAt)
+	if sleep.Valid {
+		v.SleepAt = &sleep.Time
+	}
 	return v, err
 }
 
@@ -177,6 +185,16 @@ func (db *DB) UpdateClient(ctx context.Context, v *Client) error {
 func (db *DB) SetClientVolume(ctx context.Context, id string, volume float64) error {
 	return affectedOne(db.conn.ExecContext(ctx,
 		`UPDATE clients SET volume = ?, updated_at = ? WHERE id = ?`, volume, now(), id))
+}
+
+// SetClientSleep saves when a client's sleep timer runs out; nil clears it.
+func (db *DB) SetClientSleep(ctx context.Context, id string, at *time.Time) error {
+	var v any
+	if at != nil {
+		v = at.UTC()
+	}
+	return affectedOne(db.conn.ExecContext(ctx,
+		`UPDATE clients SET sleep_at = ?, updated_at = ? WHERE id = ?`, v, now(), id))
 }
 
 // DeleteClient removes a client.

@@ -113,7 +113,10 @@
     "groupPlay": "Soita kaikissa",
     "groupClear": "Tyhjennä",
     "sourceFailed": "Kaiuttimen ohjelman vaihtaminen ei onnistunut",
-    "volumeFailed": "Äänenvoimakkuuden muuttaminen ei onnistunut"
+    "volumeFailed": "Äänenvoimakkuuden muuttaminen ei onnistunut",
+    "sleep": "Uniajastin",
+    "sleepLeft": "Pysähtyy {{time}} kuluttua",
+    "sleepFailed": "Uniajastinta ei voitu asettaa"
   },
   "routes": {
     "title": "Reitit",

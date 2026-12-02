@@ -51,5 +51,6 @@
   "password_managed": "Hasło jest ustawione w konfiguracji Air-Mixer i nie można go tutaj zmienić.",
   "session_required": "Zaloguj się hasłem, aby to zmienić; token API na to nie pozwala",
   "scene_name_taken": "Scena o nazwie „{{name}}” już istnieje",
-  "scene_empty": "Nie ma głośników do zapisania w scenie"
+  "scene_empty": "Nie ma głośników do zapisania w scenie",
+  "sleep_range": "minutes musi mieścić się między 0 a {{max}}; 0 wyłącza wyłącznik czasowy"
 }

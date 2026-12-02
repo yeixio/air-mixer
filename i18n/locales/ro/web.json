@@ -113,7 +113,10 @@
     "groupPlay": "Redă pe toate",
     "groupClear": "Golește",
     "sourceFailed": "Nu s-a putut schimba ce redă difuzorul",
-    "volumeFailed": "Volumul nu a putut fi schimbat"
+    "volumeFailed": "Volumul nu a putut fi schimbat",
+    "sleep": "Temporizator de somn",
+    "sleepLeft": "Se oprește în {{time}}",
+    "sleepFailed": "Temporizatorul de somn nu a putut fi setat"
   },
   "routes": {
     "title": "Rute",

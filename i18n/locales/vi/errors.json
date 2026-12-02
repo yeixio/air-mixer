@@ -51,5 +51,6 @@
   "password_managed": "Mật khẩu được đặt trong cấu hình của Air-Mixer và không thể thay đổi tại đây.",
   "session_required": "Hãy đăng nhập bằng mật khẩu để thay đổi mục này; mã thông báo API không làm được",
   "scene_name_taken": "Đã có một cảnh tên là \"{{name}}\"",
-  "scene_empty": "Không có loa nào để lưu vào cảnh"
+  "scene_empty": "Không có loa nào để lưu vào cảnh",
+  "sleep_range": "minutes phải nằm trong khoảng từ 0 đến {{max}}; 0 sẽ tắt hẹn giờ ngủ"
 }

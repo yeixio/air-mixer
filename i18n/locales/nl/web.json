@@ -113,7 +113,10 @@
     "groupPlay": "Op allemaal afspelen",
     "groupClear": "Wissen",
     "sourceFailed": "Kon niet wijzigen wat de speaker afspeelt",
-    "volumeFailed": "Kon het volume niet wijzigen"
+    "volumeFailed": "Kon het volume niet wijzigen",
+    "sleep": "Slaaptimer",
+    "sleepLeft": "Stopt over {{time}}",
+    "sleepFailed": "De slaaptimer kon niet worden ingesteld"
   },
   "routes": {
     "title": "Routes",

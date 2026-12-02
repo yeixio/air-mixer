@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"net/http"
+	"time"
 
 	"github.com/yeixio/air-mixer/internal/db"
 	"github.com/yeixio/air-mixer/internal/service"
@@ -193,6 +194,27 @@ func (a *API) deleteClient(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// setClientSleep starts a speaker's sleep timer: {"minutes": 30}, or 0 to
+// cancel it.
+func (a *API) setClientSleep(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Minutes *float64 `json:"minutes"`
+	}
+	if !decode(w, r, &req) {
+		return
+	}
+	if req.Minutes == nil {
+		writeCode(w, http.StatusBadRequest, "sleep_range", map[string]any{"max": int(service.MaxSleep / time.Minute)})
+		return
+	}
+	v, err := a.svc.SetClientSleep(r.Context(), r.PathValue("id"), time.Duration(*req.Minutes*float64(time.Minute)))
+	if err != nil {
+		a.fail(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, v)
 }
 
 // setClientVolume sets a speaker's own volume: {"volume": 0.6}.
