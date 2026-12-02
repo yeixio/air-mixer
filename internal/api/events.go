@@ -160,6 +160,9 @@ func (a *API) snapshot(r *http.Request) []event {
 		}
 		out = append(out, event{name: name, data: d, key: k})
 	}
+	if scenes, err := a.svc.Scenes(r.Context()); err == nil {
+		add("scenes", scenes, nil)
+	}
 	if servers, err := a.svc.Servers(r.Context()); err == nil {
 		add("servers", servers, nil)
 	}

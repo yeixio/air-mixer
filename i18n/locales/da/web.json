@@ -254,5 +254,25 @@
     "noTokens": "Ingen tokens endnu",
     "revoke": "Tilbagekald",
     "tokenFailed": "Tokens kunne ikke ændres"
+  },
+  "scenes": {
+    "title": "Scener",
+    "what": "Indstil dine højttalere, som du vil have dem, og gem det som en scene, du kan hente frem med ét tryk.",
+    "save": "Gem scene",
+    "saveTitle": "Gem en scene",
+    "namePlaceholder": "Filmaften",
+    "hintAll": "Gemmer, hvad hver tændt højttaler spiller nu, og hvor højt.",
+    "hintSelected": "Gemmer kun de valgte højttalere: hvad de spiller nu, og hvor højt.",
+    "replaces": "Der findes allerede en scene med dette navn. Den erstattes, når du gemmer.",
+    "saved": "Scenen er gemt",
+    "saveFailed": "Scenen kunne ikke gemmes",
+    "applied": "Scene slået til: {{name}}",
+    "appliedPartly": "Nogle af dens højttalere eller kilder findes ikke længere og blev sprunget over.",
+    "applyFailed": "Scenen kunne ikke slås til",
+    "deleteTitle": "Slet denne scene?",
+    "deleteMessage": "Det, der spiller, ændres ikke.",
+    "deleted": "Scenen er slettet",
+    "deleteFailed": "Scenen kunne ikke slettes",
+    "delete": "Slet scenen {{name}}"
   }
 }

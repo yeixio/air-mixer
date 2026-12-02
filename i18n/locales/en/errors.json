@@ -49,5 +49,7 @@
   "too_many_attempts": "Too many wrong passwords. Try again in a minute.",
   "password_length": "A password needs at least {{min}} characters, and no more than 72",
   "password_managed": "The password is set in Air-Mixer's configuration and can't be changed here.",
-  "session_required": "Sign in with the password to change this; an API token can't"
+  "session_required": "Sign in with the password to change this; an API token can't",
+  "scene_name_taken": "There's already a scene called \"{{name}}\"",
+  "scene_empty": "There are no speakers to save in the scene"
 }

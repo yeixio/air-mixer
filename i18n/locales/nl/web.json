@@ -254,5 +254,25 @@
     "noTokens": "Nog geen tokens",
     "revoke": "Intrekken",
     "tokenFailed": "De tokens konden niet worden gewijzigd"
+  },
+  "scenes": {
+    "title": "Scènes",
+    "what": "Stel je speakers in zoals je ze wilt en bewaar dat als scène, zodat je het met één tik terughaalt.",
+    "save": "Scène bewaren",
+    "saveTitle": "Een scène bewaren",
+    "namePlaceholder": "Filmavond",
+    "hintAll": "Bewaart wat elke ingeschakelde speaker nu afspeelt, en hoe hard.",
+    "hintSelected": "Bewaart alleen de geselecteerde speakers: wat ze nu afspelen, en hoe hard.",
+    "replaces": "Er is al een scène met deze naam. Bewaren vervangt die.",
+    "saved": "Scène bewaard",
+    "saveFailed": "De scène kon niet worden bewaard",
+    "applied": "Scène aan: {{name}}",
+    "appliedPartly": "Sommige speakers of bronnen ervan bestaan niet meer en zijn overgeslagen.",
+    "applyFailed": "De scène kon niet worden aangezet",
+    "deleteTitle": "Deze scène verwijderen?",
+    "deleteMessage": "Wat er nu speelt verandert niet.",
+    "deleted": "Scène verwijderd",
+    "deleteFailed": "De scène kon niet worden verwijderd",
+    "delete": "Scène {{name}} verwijderen"
   }
 }

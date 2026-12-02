@@ -1595,6 +1595,75 @@
             background: color-mix(in srgb, var(--accent) 10%, transparent);
         }
 
+        /* Saved scenes: a chip each, and a button to save what plays now. */
+        .scene-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .scene-bar .scene-label {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-inline-end: 4px;
+        }
+
+        .scene-bar .scene-hint {
+            flex: 1;
+            min-width: 200px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .scene-chip {
+            display: inline-flex;
+            align-items: stretch;
+            height: 32px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: var(--surface);
+            overflow: hidden;
+        }
+
+        .scene-chip button {
+            border: none;
+            background: none;
+            color: inherit;
+            font: inherit;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .scene-chip .scene-apply {
+            padding: 0 4px 0 14px;
+            font-weight: 600;
+            max-width: 220px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .scene-chip .scene-delete {
+            padding: 0 10px 0 6px;
+            color: var(--muted);
+            font-size: 16px;
+            line-height: 1;
+        }
+
+        .scene-chip button:hover,
+        .scene-chip button:focus-visible {
+            background: color-mix(in srgb, var(--accent) 12%, transparent);
+        }
+
+        .scene-chip .scene-delete:hover {
+            color: var(--danger);
+        }
+
         .group-bar[hidden] {
             display: none;
         }
@@ -1740,6 +1809,11 @@
                             <button class="btn" onclick="showAddClientModal()" data-i18n="clients.add">Add Speaker</button>
                         </div>
                     </div>
+                    <div class="scene-bar" id="sceneBar" hidden>
+                        <span class="scene-label" data-i18n="scenes.title">Scenes</span>
+                        <span class="scene-hint" id="sceneHint" data-i18n="scenes.what" hidden>Set your speakers the way you like them, then save that as a scene to bring it back with one tap.</span>
+                        <button type="button" class="btn btn-secondary btn-small" onclick="showSceneModal()" data-i18n="scenes.save">Save scene</button>
+                    </div>
                     <div class="group-bar" id="groupBar" hidden>
                         <strong id="groupCount"></strong>
                         <select id="groupSource" data-i18n-aria-label="clients.source" aria-label="Source"></select>
@@ -1882,6 +1956,26 @@
                 <div id="loginError" class="login-error" role="alert"></div>
                 <div class="modal-actions">
                     <button type="submit" class="btn btn-block" data-i18n="auth.signIn">Sign in</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Save Scene Modal -->
+    <div id="sceneModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('sceneModal')" role="button" data-i18n-aria-label="common.close" aria-label="Close">&times;</span>
+            <h2 data-i18n="scenes.saveTitle">Save a scene</h2>
+            <div class="section-doc" id="sceneModalHint"></div>
+            <form onsubmit="saveScene(event)">
+                <div class="form-group">
+                    <label for="sceneName" data-i18n="common.name">Name</label>
+                    <input type="text" id="sceneName" maxlength="100" required autocomplete="off" list="sceneNames" data-i18n-placeholder="scenes.namePlaceholder" placeholder="Movie night" oninput="updateSceneModal()">
+                    <datalist id="sceneNames"></datalist>
+                </div>
+                <p class="source-note" id="sceneReplaces" data-i18n="scenes.replaces" hidden>There's already a scene with this name. Saving replaces it.</p>
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-block" data-i18n="scenes.save">Save scene</button>
                 </div>
             </form>
         </div>
@@ -2504,7 +2598,7 @@
 
         const POLL_MS = 3000;
         const JSON_HEADERS = { 'Content-Type': 'application/json' };
-        const live = { servers: [], clients: [], routes: [], adapters: {}, loaded: false, failed: false };
+        const live = { servers: [], clients: [], routes: [], scenes: [], adapters: {}, loaded: false, failed: false };
         let flowing = new Set();     // route ids with audio moving through them
         let pollTimer = null;
         let events = null;           // the open EventSource, if any
@@ -2526,8 +2620,9 @@
 
         async function loadAll() {
             try {
-                const [servers, clients, routes, status] = await Promise.all([
-                    fetchJSON('/servers'), fetchJSON('/clients'), fetchJSON('/routes'), fetchJSON('/status')]);
+                const [servers, clients, routes, status, scenes] = await Promise.all([
+                    fetchJSON('/servers'), fetchJSON('/clients'), fetchJSON('/routes'), fetchJSON('/status'), fetchJSON('/scenes')]);
+                live.scenes = Array.isArray(scenes) ? scenes : [];
                 live.servers = Array.isArray(servers) ? servers : [];
                 live.clients = Array.isArray(clients) ? clients : [];
                 live.routes = Array.isArray(routes) ? routes : [];
@@ -2579,6 +2674,7 @@
                 live.failed = false;
                 renderAll();
             });
+            on('scenes', d => { live.scenes = Array.isArray(d) ? d : []; });
             on('servers', d => { live.servers = Array.isArray(d) ? d : []; });
             on('clients', d => { live.clients = Array.isArray(d) ? d : []; });
             on('routes', d => {
@@ -2602,6 +2698,7 @@
 
         function renderAll() {
             renderSpeakers();
+            renderScenes();
             renderSources();
             renderGroupBar();
             renderRoutes();
@@ -2874,6 +2971,108 @@
         }
 
         // ---- Grouping: one source on every selected speaker ----
+
+        // ---- Scenes ----
+
+        let scenesSig = null;
+
+        function renderScenes() {
+            const bar = document.getElementById('sceneBar');
+            bar.hidden = !live.clients.length;
+            document.getElementById('sceneHint').hidden = live.scenes.length > 0;
+            const sig = JSON.stringify(live.scenes.map(s => [s.id, s.name])) + language;
+            if (sig === scenesSig) return;
+            scenesSig = sig;
+            bar.querySelectorAll('.scene-chip').forEach(el => el.remove());
+            const before = document.getElementById('sceneHint');
+            for (const scene of live.scenes) {
+                const chip = document.createElement('span');
+                chip.className = 'scene-chip';
+                const apply = document.createElement('button');
+                apply.type = 'button';
+                apply.className = 'scene-apply';
+                apply.textContent = scene.name;
+                apply.title = scene.name;
+                apply.onclick = () => applyScene(scene);
+                const del = document.createElement('button');
+                del.type = 'button';
+                del.className = 'scene-delete';
+                del.textContent = '\u00d7';
+                del.setAttribute('aria-label', t('scenes.delete', { name: scene.name }));
+                del.title = del.getAttribute('aria-label');
+                del.onclick = () => deleteScene(scene);
+                chip.append(apply, del);
+                bar.insertBefore(chip, before);
+            }
+        }
+
+        async function applyScene(scene) {
+            try {
+                const res = await fetch(`${API_BASE}/scenes/${encodeURIComponent(scene.id)}/apply`, { method: 'POST' });
+                if (!res.ok) throw await readError(res);
+                const out = await res.json();
+                const partly = (out.skipped || []).length > 0;
+                showNotification(partly ? 'warning' : 'success', t('scenes.applied', { name: scene.name }), partly ? t('scenes.appliedPartly') : '');
+            } catch (err) {
+                showNotification('error', t('scenes.applyFailed'), apiError(err));
+            }
+            await refresh();
+        }
+
+        async function deleteScene(scene) {
+            if (!await showConfirmNotification(t('scenes.deleteTitle'), t('scenes.deleteMessage'))) return;
+            try {
+                const res = await fetch(`${API_BASE}/scenes/${encodeURIComponent(scene.id)}`, { method: 'DELETE' });
+                if (!res.ok) throw await readError(res);
+                showNotification('success', t('scenes.deleted'), '');
+            } catch (err) {
+                showNotification('error', t('scenes.deleteFailed'), apiError(err));
+            }
+            await refresh();
+        }
+
+        function sceneNamed(name) {
+            const n = name.trim().toLowerCase();
+            return live.scenes.find(s => s.name.toLowerCase() === n);
+        }
+
+        function showSceneModal() {
+            const names = document.getElementById('sceneNames');
+            names.replaceChildren(...live.scenes.map(s => Object.assign(document.createElement('option'), { value: s.name })));
+            const hint = document.getElementById('sceneModalHint');
+            hint.dataset.i18n = selected.size ? 'scenes.hintSelected' : 'scenes.hintAll';
+            hint.textContent = t(hint.dataset.i18n);
+            const input = document.getElementById('sceneName');
+            input.value = '';
+            updateSceneModal();
+            document.getElementById('sceneModal').style.display = 'block';
+            input.focus();
+        }
+
+        function updateSceneModal() {
+            document.getElementById('sceneReplaces').hidden = !sceneNamed(document.getElementById('sceneName').value);
+        }
+
+        async function saveScene(event) {
+            event.preventDefault();
+            const name = document.getElementById('sceneName').value.trim();
+            const clients = live.clients.map(c => c.id).filter(id => selected.has(id));
+            const existing = sceneNamed(name);
+            try {
+                const res = existing
+                    ? await fetch(`${API_BASE}/scenes/${encodeURIComponent(existing.id)}`, {
+                        method: 'PUT', headers: JSON_HEADERS,
+                        body: JSON.stringify({ capture: true, clients: clients.length ? clients : live.clients.filter(c => c.enabled).map(c => c.id) }),
+                    })
+                    : await fetch(`${API_BASE}/scenes`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ name, clients }) });
+                if (!res.ok) throw await readError(res);
+                closeModal('sceneModal');
+                showNotification('success', t('scenes.saved'), '');
+            } catch (err) {
+                showNotification('error', t('scenes.saveFailed'), apiError(err));
+            }
+            await refresh();
+        }
 
         function renderGroupBar() {
             for (const id of [...selected]) {

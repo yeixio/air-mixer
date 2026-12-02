@@ -258,6 +258,62 @@ one route and play together. A speaker mixing several routes ends up in
 just the one. Renaming a server or client in its `PUT` carries the new
 name into the routes that use it.
 
+## Scenes
+
+A scene is a saved arrangement: which source each of its speakers plays,
+and how loud. Recalling one puts those speakers back that way and leaves
+every other speaker alone.
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/scenes` | List scenes, by name |
+| POST | `/api/scenes` | Save what plays now as a new scene; returns 201 |
+| GET | `/api/scenes/{id}` | Get one |
+| PUT | `/api/scenes/{id}` | Rename it, or save over it |
+| DELETE | `/api/scenes/{id}` | Delete it; what plays doesn't change. Returns 204 |
+| POST | `/api/scenes/{id}/apply` | Recall it |
+
+```bash
+curl -X POST http://localhost:9001/api/scenes -d '{"name": "Movie night"}'
+curl -X POST http://localhost:9001/api/scenes/Movie%20night/apply
+```
+
+`POST /api/scenes` takes a `name` (unique, whatever its case) and
+optionally `clients`, the IDs of the speakers to save; without it, every
+speaker that is switched on is saved. A speaker mixing several sources is
+saved with the first.
+
+```json
+{
+  "id": "scene-5b505d0c540cb223",
+  "name": "Movie night",
+  "speakers": [
+    {"client_id": "client-1", "server_id": "server-1", "volume": 0.6},
+    {"client_id": "client-2", "server_id": "", "volume": 1}
+  ],
+  "created_at": "2026-12-02T22:56:43Z",
+  "updated_at": "2026-12-02T22:56:43Z"
+}
+```
+
+An empty `server_id` means the speaker plays nothing in this scene.
+Speakers and sources are kept by ID, so renaming them doesn't break a
+scene. `PUT` takes a new `name`, and with `"capture": true` replaces what
+the scene holds with what its speakers (or `clients`) play now.
+
+`GET` and `apply` also accept the scene's name in place of its ID, which
+is handy in automations. `apply` sets each speaker's source and volume as
+`PUT /api/clients/{id}/source` and `/volume` do, and answers with how it
+went:
+
+```json
+{"scene": {"id": "scene-5b505d0c540cb223", "name": "Movie night", "speakers": []},
+ "applied": 1, "skipped": ["client-2"]}
+```
+
+`skipped` lists the speakers left alone because they, or their source,
+have been deleted since.
+
 ## Routes
 
 ```json
@@ -483,6 +539,7 @@ is named after a list and carries the same JSON as its `GET`:
 
 | Event | Same as |
 |-------|---------|
+| `scenes` | `GET /api/scenes` |
 | `servers` | `GET /api/servers` |
 | `clients` | `GET /api/clients` |
 | `routes` | `GET /api/routes` |

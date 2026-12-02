@@ -96,6 +96,13 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("PUT /api/clients/{id}/volume", a.setClientVolume)
 	mux.HandleFunc("PUT /api/clients/{id}/source", a.setClientSource)
 
+	mux.HandleFunc("GET /api/scenes", a.listScenes)
+	mux.HandleFunc("POST /api/scenes", a.createScene)
+	mux.HandleFunc("GET /api/scenes/{id}", a.getScene)
+	mux.HandleFunc("PUT /api/scenes/{id}", a.updateScene)
+	mux.HandleFunc("DELETE /api/scenes/{id}", a.deleteScene)
+	mux.HandleFunc("POST /api/scenes/{id}/apply", a.applyScene)
+
 	mux.HandleFunc("GET /api/routes", a.listRoutes)
 	mux.HandleFunc("POST /api/routes", a.createRoute)
 	mux.HandleFunc("GET /api/routes/{id}", a.getRoute)

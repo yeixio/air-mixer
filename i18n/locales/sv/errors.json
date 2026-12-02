@@ -49,5 +49,7 @@
   "too_many_attempts": "För många felaktiga lösenord. Försök igen om en minut.",
   "password_length": "Ett lösenord behöver minst {{min}} tecken och högst 72",
   "password_managed": "Lösenordet är angivet i Air-Mixers konfiguration och kan inte ändras här.",
-  "session_required": "Logga in med lösenordet för att ändra detta; det går inte med en API-token"
+  "session_required": "Logga in med lösenordet för att ändra detta; det går inte med en API-token",
+  "scene_name_taken": "Det finns redan en scen som heter \"{{name}}\"",
+  "scene_empty": "Det finns inga högtalare att spara i scenen"
 }

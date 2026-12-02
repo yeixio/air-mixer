@@ -254,5 +254,25 @@
     "noTokens": "Ingen tokener ennå",
     "revoke": "Tilbakekall",
     "tokenFailed": "Kunne ikke endre tokenene"
+  },
+  "scenes": {
+    "title": "Scener",
+    "what": "Still inn høyttalerne slik du liker dem, og lagre det som en scene du kan hente tilbake med ett trykk.",
+    "save": "Lagre scene",
+    "saveTitle": "Lagre en scene",
+    "namePlaceholder": "Filmkveld",
+    "hintAll": "Lagrer hva hver høyttaler som er på spiller nå, og hvor høyt.",
+    "hintSelected": "Lagrer bare de valgte høyttalerne: hva de spiller nå, og hvor høyt.",
+    "replaces": "Det finnes allerede en scene med dette navnet. Lagring erstatter den.",
+    "saved": "Scenen er lagret",
+    "saveFailed": "Kunne ikke lagre scenen",
+    "applied": "Scene på: {{name}}",
+    "appliedPartly": "Noen av høyttalerne eller kildene finnes ikke lenger og ble hoppet over.",
+    "applyFailed": "Kunne ikke slå på scenen",
+    "deleteTitle": "Slette denne scenen?",
+    "deleteMessage": "Det som spilles endres ikke.",
+    "deleted": "Scenen er slettet",
+    "deleteFailed": "Kunne ikke slette scenen",
+    "delete": "Slett scenen {{name}}"
   }
 }

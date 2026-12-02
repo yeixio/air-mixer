@@ -254,5 +254,25 @@
     "noTokens": "Henüz belirteç yok",
     "revoke": "İptal et",
     "tokenFailed": "Belirteçler değiştirilemedi"
+  },
+  "scenes": {
+    "title": "Sahneler",
+    "what": "Hoparlörlerinizi istediğiniz gibi ayarlayın, sonra bunu tek dokunuşla geri getirebileceğiniz bir sahne olarak kaydedin.",
+    "save": "Sahneyi kaydet",
+    "saveTitle": "Sahne kaydet",
+    "namePlaceholder": "Film gecesi",
+    "hintAll": "Açık olan her hoparlörün şu anda ne çaldığını ve ne kadar yüksek sesle çaldığını kaydeder.",
+    "hintSelected": "Yalnızca seçili hoparlörleri kaydeder: şu anda ne çaldıklarını ve ne kadar yüksek sesle çaldıklarını.",
+    "replaces": "Bu adda bir sahne zaten var. Kaydetmek onun yerini alır.",
+    "saved": "Sahne kaydedildi",
+    "saveFailed": "Sahne kaydedilemedi",
+    "applied": "Sahne açık: {{name}}",
+    "appliedPartly": "Bazı hoparlörleri veya kaynakları artık yok ve atlandı.",
+    "applyFailed": "Sahne açılamadı",
+    "deleteTitle": "Bu sahne silinsin mi?",
+    "deleteMessage": "Şu anda çalan şey değişmez.",
+    "deleted": "Sahne silindi",
+    "deleteFailed": "Sahne silinemedi",
+    "delete": "{{name}} sahnesini sil"
   }
 }

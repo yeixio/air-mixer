@@ -49,5 +49,7 @@
   "too_many_attempts": "Çok fazla yanlış parola. Bir dakika sonra yeniden deneyin.",
   "password_length": "Parola en az {{min}}, en fazla 72 karakter olmalıdır",
   "password_managed": "Parola Air-Mixer'ın yapılandırmasında belirlenmiş ve burada değiştirilemez.",
-  "session_required": "Bunu değiştirmek için parolayla oturum açın; API belirteciyle yapılamaz"
+  "session_required": "Bunu değiştirmek için parolayla oturum açın; API belirteciyle yapılamaz",
+  "scene_name_taken": "\"{{name}}\" adında bir sahne zaten var",
+  "scene_empty": "Sahneye kaydedilecek hoparlör yok"
 }

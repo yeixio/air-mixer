@@ -254,5 +254,25 @@
     "noTokens": "Noch keine Tokens",
     "revoke": "Widerrufen",
     "tokenFailed": "Die Tokens konnten nicht geändert werden"
+  },
+  "scenes": {
+    "title": "Szenen",
+    "what": "Stell deine Lautsprecher so ein, wie du sie magst, und speichere das als Szene, die du mit einem Tippen zurückholst.",
+    "save": "Szene speichern",
+    "saveTitle": "Eine Szene speichern",
+    "namePlaceholder": "Filmabend",
+    "hintAll": "Speichert, was jeder eingeschaltete Lautsprecher gerade spielt und wie laut.",
+    "hintSelected": "Speichert nur die ausgewählten Lautsprecher: was sie gerade spielen und wie laut.",
+    "replaces": "Es gibt schon eine Szene mit diesem Namen. Speichern ersetzt sie.",
+    "saved": "Szene gespeichert",
+    "saveFailed": "Die Szene konnte nicht gespeichert werden",
+    "applied": "Szene an: {{name}}",
+    "appliedPartly": "Einige ihrer Lautsprecher oder Quellen gibt es nicht mehr; sie wurden übersprungen.",
+    "applyFailed": "Die Szene konnte nicht eingeschaltet werden",
+    "deleteTitle": "Diese Szene löschen?",
+    "deleteMessage": "Was gerade spielt, ändert sich nicht.",
+    "deleted": "Szene gelöscht",
+    "deleteFailed": "Die Szene konnte nicht gelöscht werden",
+    "delete": "Szene {{name}} löschen"
   }
 }

@@ -67,11 +67,11 @@ func TestEvents(t *testing.T) {
 
 	// Every list arrives when the stream opens.
 	first := map[string]string{}
-	for range 5 {
+	for range 6 {
 		ev := next()
 		first[ev.name] = ev.data
 	}
-	for _, name := range []string{"servers", "clients", "routes", "status", "playback"} {
+	for _, name := range []string{"scenes", "servers", "clients", "routes", "status", "playback"} {
 		if first[name] == "" {
 			t.Errorf("no %s event on connect: %v", name, first)
 		}

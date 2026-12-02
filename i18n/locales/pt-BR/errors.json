@@ -49,5 +49,7 @@
   "too_many_attempts": "Muitas senhas incorretas. Tente de novo em um minuto.",
   "password_length": "Uma senha precisa de pelo menos {{min}} caracteres e no máximo 72",
   "password_managed": "A senha está definida na configuração do Air-Mixer e não pode ser alterada aqui.",
-  "session_required": "Entre com a senha para alterar isto; um token de API não pode"
+  "session_required": "Entre com a senha para alterar isto; um token de API não pode",
+  "scene_name_taken": "Já existe uma cena chamada \"{{name}}\"",
+  "scene_empty": "Não há caixas de som para salvar na cena"
 }

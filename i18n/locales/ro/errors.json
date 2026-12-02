@@ -49,5 +49,7 @@
   "too_many_attempts": "Prea multe parole greșite. Încercați din nou peste un minut.",
   "password_length": "O parolă trebuie să aibă cel puțin {{min}} caractere și cel mult 72",
   "password_managed": "Parola este setată în configurația Air-Mixer și nu poate fi schimbată aici.",
-  "session_required": "Autentificați-vă cu parola pentru a schimba acest lucru; cu un token API nu se poate"
+  "session_required": "Autentificați-vă cu parola pentru a schimba acest lucru; cu un token API nu se poate",
+  "scene_name_taken": "Există deja o scenă numită „{{name}}”",
+  "scene_empty": "Nu există boxe de salvat în scenă"
 }

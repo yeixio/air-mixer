@@ -253,5 +253,25 @@
     "noTokens": "暂无令牌",
     "revoke": "撤销",
     "tokenFailed": "无法更改令牌"
+  },
+  "scenes": {
+    "title": "场景",
+    "what": "把扬声器调成你喜欢的样子,然后存为场景,轻点一下即可恢复。",
+    "save": "保存场景",
+    "saveTitle": "保存场景",
+    "namePlaceholder": "电影之夜",
+    "hintAll": "保存每个已开启的扬声器现在播放的内容和音量。",
+    "hintSelected": "只保存所选的扬声器:它们现在播放的内容和音量。",
+    "replaces": "已有同名场景。保存将替换它。",
+    "saved": "场景已保存",
+    "saveFailed": "无法保存场景",
+    "applied": "场景已开启:{{name}}",
+    "appliedPartly": "其中一些扬声器或音源已不存在,已跳过。",
+    "applyFailed": "无法开启场景",
+    "deleteTitle": "删除此场景?",
+    "deleteMessage": "正在播放的内容不会改变。",
+    "deleted": "场景已删除",
+    "deleteFailed": "无法删除场景",
+    "delete": "删除场景 {{name}}"
   }
 }

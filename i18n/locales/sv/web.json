@@ -254,5 +254,25 @@
     "noTokens": "Inga token än",
     "revoke": "Återkalla",
     "tokenFailed": "Det gick inte att ändra token"
+  },
+  "scenes": {
+    "title": "Scener",
+    "what": "Ställ in högtalarna som du vill ha dem och spara det som en scen som du får tillbaka med ett tryck.",
+    "save": "Spara scen",
+    "saveTitle": "Spara en scen",
+    "namePlaceholder": "Filmkväll",
+    "hintAll": "Sparar vad varje påslagen högtalare spelar nu, och hur högt.",
+    "hintSelected": "Sparar bara de valda högtalarna: vad de spelar nu, och hur högt.",
+    "replaces": "Det finns redan en scen med det här namnet. Den ersätts när du sparar.",
+    "saved": "Scenen sparad",
+    "saveFailed": "Det gick inte att spara scenen",
+    "applied": "Scen på: {{name}}",
+    "appliedPartly": "Några av dess högtalare eller källor finns inte längre och hoppades över.",
+    "applyFailed": "Det gick inte att slå på scenen",
+    "deleteTitle": "Ta bort den här scenen?",
+    "deleteMessage": "Det som spelas ändras inte.",
+    "deleted": "Scenen borttagen",
+    "deleteFailed": "Det gick inte att ta bort scenen",
+    "delete": "Ta bort scenen {{name}}"
   }
 }

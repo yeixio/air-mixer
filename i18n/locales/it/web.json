@@ -255,5 +255,25 @@
     "noTokens": "Ancora nessun token",
     "revoke": "Revoca",
     "tokenFailed": "Impossibile modificare i token"
+  },
+  "scenes": {
+    "title": "Scene",
+    "what": "Imposta gli altoparlanti come preferisci, poi salva tutto come una scena da richiamare con un tocco.",
+    "save": "Salva scena",
+    "saveTitle": "Salva una scena",
+    "namePlaceholder": "Serata film",
+    "hintAll": "Salva ciò che ogni altoparlante acceso sta riproducendo ora, e a che volume.",
+    "hintSelected": "Salva solo gli altoparlanti selezionati: ciò che stanno riproducendo ora, e a che volume.",
+    "replaces": "Esiste già una scena con questo nome. Salvando la sostituisci.",
+    "saved": "Scena salvata",
+    "saveFailed": "Impossibile salvare la scena",
+    "applied": "Scena attiva: {{name}}",
+    "appliedPartly": "Alcuni dei suoi altoparlanti o sorgenti non esistono più e sono stati saltati.",
+    "applyFailed": "Impossibile attivare la scena",
+    "deleteTitle": "Eliminare questa scena?",
+    "deleteMessage": "Ciò che è in riproduzione non cambia.",
+    "deleted": "Scena eliminata",
+    "deleteFailed": "Impossibile eliminare la scena",
+    "delete": "Elimina la scena {{name}}"
   }
 }

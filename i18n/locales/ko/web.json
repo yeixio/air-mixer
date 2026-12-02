@@ -253,5 +253,25 @@
     "noTokens": "아직 토큰이 없습니다",
     "revoke": "취소",
     "tokenFailed": "토큰을 변경할 수 없습니다"
+  },
+  "scenes": {
+    "title": "장면",
+    "what": "스피커를 원하는 대로 맞춘 다음 장면으로 저장하면 한 번의 탭으로 다시 불러올 수 있습니다.",
+    "save": "장면 저장",
+    "saveTitle": "장면 저장",
+    "namePlaceholder": "영화의 밤",
+    "hintAll": "켜져 있는 각 스피커가 지금 재생하는 것과 음량을 저장합니다.",
+    "hintSelected": "선택한 스피커만 저장합니다: 지금 재생하는 것과 음량.",
+    "replaces": "같은 이름의 장면이 이미 있습니다. 저장하면 대체됩니다.",
+    "saved": "장면이 저장되었습니다",
+    "saveFailed": "장면을 저장하지 못했습니다",
+    "applied": "장면 켜짐: {{name}}",
+    "appliedPartly": "일부 스피커나 소스가 더 이상 없어 건너뛰었습니다.",
+    "applyFailed": "장면을 켜지 못했습니다",
+    "deleteTitle": "이 장면을 삭제할까요?",
+    "deleteMessage": "재생 중인 것은 바뀌지 않습니다.",
+    "deleted": "장면이 삭제되었습니다",
+    "deleteFailed": "장면을 삭제하지 못했습니다",
+    "delete": "{{name}} 장면 삭제"
   }
 }

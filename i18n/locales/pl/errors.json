@@ -49,5 +49,7 @@
   "too_many_attempts": "Zbyt wiele nieprawidłowych haseł. Spróbuj ponownie za minutę.",
   "password_length": "Hasło musi mieć co najmniej {{min}} znaków i nie więcej niż 72",
   "password_managed": "Hasło jest ustawione w konfiguracji Air-Mixer i nie można go tutaj zmienić.",
-  "session_required": "Zaloguj się hasłem, aby to zmienić; token API na to nie pozwala"
+  "session_required": "Zaloguj się hasłem, aby to zmienić; token API na to nie pozwala",
+  "scene_name_taken": "Scena o nazwie „{{name}}” już istnieje",
+  "scene_empty": "Nie ma głośników do zapisania w scenie"
 }

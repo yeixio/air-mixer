@@ -256,5 +256,25 @@
     "noTokens": "Brak tokenów",
     "revoke": "Unieważnij",
     "tokenFailed": "Nie udało się zmienić tokenów"
+  },
+  "scenes": {
+    "title": "Sceny",
+    "what": "Ustaw głośniki tak, jak lubisz, i zapisz to jako scenę, którą przywrócisz jednym dotknięciem.",
+    "save": "Zapisz scenę",
+    "saveTitle": "Zapisz scenę",
+    "namePlaceholder": "Wieczór filmowy",
+    "hintAll": "Zapisuje, co teraz gra każdy włączony głośnik i jak głośno.",
+    "hintSelected": "Zapisuje tylko wybrane głośniki: co teraz grają i jak głośno.",
+    "replaces": "Scena o tej nazwie już istnieje. Zapisanie ją zastąpi.",
+    "saved": "Scena zapisana",
+    "saveFailed": "Nie udało się zapisać sceny",
+    "applied": "Scena włączona: {{name}}",
+    "appliedPartly": "Niektóre jej głośniki lub źródła już nie istnieją i zostały pominięte.",
+    "applyFailed": "Nie udało się włączyć sceny",
+    "deleteTitle": "Usunąć tę scenę?",
+    "deleteMessage": "To, co teraz gra, się nie zmieni.",
+    "deleted": "Scena usunięta",
+    "deleteFailed": "Nie udało się usunąć sceny",
+    "delete": "Usuń scenę {{name}}"
   }
 }
