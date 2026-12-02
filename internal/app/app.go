@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/yeixio/air-mixer/internal/api"
+	"github.com/yeixio/air-mixer/internal/auth"
 	"github.com/yeixio/air-mixer/internal/config"
 	"github.com/yeixio/air-mixer/internal/db"
 	"github.com/yeixio/air-mixer/internal/discovery"
@@ -105,10 +106,17 @@ func Run(ctx context.Context, opts Options) error {
 		d.Exclude(ownInput(svc))
 		disc = d
 	}
+	signIn, err := auth.New(ctx, store, cfg.Server.Password)
+	if err != nil {
+		return fmt.Errorf("load sign-in: %w", err)
+	}
+	if !signIn.Required() {
+		log.Info("no password is set: anyone who can reach this address can use Air-Mixer (set one under Settings)")
+	}
 	srv := &http.Server{
 		Handler: api.New(api.Options{
 			Service: svc, Discovery: disc, Player: player, Logger: log, Version: opts.Version,
-			Streams: streams, Matinee: account,
+			Streams: streams, Matinee: account, Auth: signIn,
 		}),
 		ReadHeaderTimeout: 10 * time.Second,
 		IdleTimeout:       2 * time.Minute,

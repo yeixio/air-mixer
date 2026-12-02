@@ -6,21 +6,32 @@
         "description": "Enter the address of the Air-Mixer server. Home Assistant and Air-Mixer must be able to reach each other: Air-Mixer downloads the audio Home Assistant sends it.",
         "data": {
           "host": "Host",
-          "port": "Port"
+          "port": "Port",
+          "api_token": "API token"
         },
         "data_description": {
           "host": "Hostname or IP address of the Air-Mixer server.",
-          "port": "The web UI and API port, 9001 by default."
+          "port": "The web UI and API port, 9001 by default.",
+          "api_token": "Only if Air-Mixer has a password: create a token in its web page under Settings, Sign-in."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Air-Mixer needs an API token",
+        "description": "Air-Mixer now has a password, or the stored token no longer works. Create a token in Air-Mixer's web page under Settings, Sign-in, and paste it here.",
+        "data": {
+          "api_token": "API token"
         }
       }
     },
     "error": {
       "cannot_connect": "Failed to connect",
       "unhealthy": "Air-Mixer answered but reports a problem. Check its logs.",
-      "unknown": "Unexpected error"
+      "unknown": "Unexpected error",
+      "invalid_auth": "Air-Mixer has a password and this token doesn't work. Create one in its web page under Settings, Sign-in."
     },
     "abort": {
-      "already_configured": "Device is already configured"
+      "already_configured": "Device is already configured",
+      "reauth_successful": "The token works. Air-Mixer is connected again."
     }
   },
   "entity": {

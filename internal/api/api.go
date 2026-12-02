@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/yeixio/air-mixer/i18n"
+	"github.com/yeixio/air-mixer/internal/auth"
 	"github.com/yeixio/air-mixer/internal/discovery"
 	"github.com/yeixio/air-mixer/internal/protocols/httpstream"
 	"github.com/yeixio/air-mixer/internal/protocols/matinee"
@@ -40,6 +41,7 @@ type API struct {
 	version   string
 	streams   *httpstream.Registry
 	matinee   *matinee.Account
+	auth      *auth.Service
 	// flow says which routes have audio moving, for the route list.
 	flow flowTracker
 	// eventInterval overrides how often event streams look for changes;
@@ -59,6 +61,9 @@ type Options struct {
 	Streams *httpstream.Registry
 	// Matinee is the sign-in to Matinee. Nil turns /api/matinee off.
 	Matinee *matinee.Account
+	// Auth is the optional sign-in. Nil leaves the API open and turns
+	// /api/auth off.
+	Auth *auth.Service
 }
 
 // New returns the HTTP handler for the API and web UI.
@@ -68,7 +73,7 @@ func New(opts Options) http.Handler {
 	}
 	a := &API{
 		svc: opts.Service, discovery: opts.Discovery, player: opts.Player, log: opts.Logger.With("component", "api"), version: opts.Version,
-		streams: opts.Streams, matinee: opts.Matinee,
+		streams: opts.Streams, matinee: opts.Matinee, auth: opts.Auth,
 	}
 
 	mux := http.NewServeMux()
@@ -103,6 +108,7 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("GET /api/matinee/players", a.matineePlayers)
 
 	mux.HandleFunc("GET /api/protocols", a.listProtocols)
+	a.registerAuth(mux)
 	mux.HandleFunc("GET /api/status", a.status)
 	mux.HandleFunc("GET /api/events", a.events)
 	mux.HandleFunc("GET /api/discovery", a.discoverAll)
@@ -114,7 +120,7 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("GET /health", a.health)
 	mux.Handle("/", webui.Handler())
 
-	return a.middleware(mux)
+	return a.middleware(a.guard(mux))
 }
 
 // middleware adds panic recovery, request logging and common headers.

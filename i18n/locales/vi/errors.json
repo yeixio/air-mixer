@@ -43,5 +43,11 @@
   "bad_port": "address phải là cổng từ 1 đến 65535, như :7000",
   "source_unknown": "Không có nguồn nào tên \"{{source}}\"",
   "source_required": "cần có source: tên một nguồn, hoặc \"\" để không phát gì",
-  "volume_required": "cần có volume, từ 0 đến 1"
+  "volume_required": "cần có volume, từ 0 đến 1",
+  "unauthorized": "Đăng nhập để dùng Air-Mixer",
+  "wrong_password": "Sai mật khẩu",
+  "too_many_attempts": "Quá nhiều lần nhập sai mật khẩu. Hãy thử lại sau một phút.",
+  "password_length": "Mật khẩu cần ít nhất {{min}} ký tự và không quá 72",
+  "password_managed": "Mật khẩu được đặt trong cấu hình của Air-Mixer và không thể thay đổi tại đây.",
+  "session_required": "Hãy đăng nhập bằng mật khẩu để thay đổi mục này; mã thông báo API không làm được"
 }

@@ -13,9 +13,12 @@ aim to acknowledge reports within a week.
 
 ## Things to know
 
-- The web UI and REST API have **no authentication** yet. Bind
-  `server.host` to `127.0.0.1` or a trusted network, and do not expose port
-  9001 to the internet. Authentication is on the [roadmap](ROADMAP.md).
+- The web UI and REST API are **open until a password is set**, in the web
+  UI under Settings or with `server.password`. Set one before the port is
+  reachable by people you don't trust, and put a TLS proxy in front
+  before exposing it beyond your network: Air-Mixer itself serves plain
+  HTTP. Audio streams for speakers (`/api/clients/{id}/stream`) stay open,
+  since speakers cannot sign in. See [Sign-in](docs/API.md#sign-in).
 - The RSA private key in `internal/protocols/airplay/keys.go` is the AirPort
   Express key published in 2011. Every third-party AirPlay receiver uses
   it; it is public by design and not a leaked secret.

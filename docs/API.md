@@ -18,13 +18,56 @@ only `error`.
 | Status | Meaning |
 |--------|---------|
 | 400 | Invalid input or JSON |
+| 401 | A password is set and the request is not signed in |
+| 403 | Signed in, but not allowed (see Sign-in) |
 | 404 | No such item or endpoint |
 | 409 | An item with that ID already exists |
 | 413 | Request body over 1 MB |
-| 429 | Too many playbacks at once |
+| 429 | Too many playbacks at once, or too many wrong passwords |
 | 502 | Discovery failed, or a playback URL could not be fetched or decoded |
 
-There is no authentication yet, so keep the port on a trusted network.
+## Sign-in
+
+The API is open until a password is set, in the web UI under **Settings**
+or with `server.password` in the configuration (`AIRMIXER_SERVER_PASSWORD`).
+From then on every request under `/api` answers 401 `unauthorized` unless
+it carries one of:
+
+- the **session cookie** a browser gets from `POST /api/auth/login`, or
+- an **API token**, for other programs: `Authorization: Bearer amx_...`.
+
+```sh
+curl -H "Authorization: Bearer amx_k3..." http://localhost:9001/api/clients
+```
+
+| Method | Path | Body | Result |
+|--------|------|------|--------|
+| GET | `/api/auth` | | `{"required": true, "signed_in": false, "managed": false, "min_password": 8}` |
+| POST | `/api/auth/login` | `{"password": "..."}` | 204 and the session cookie; 401 `wrong_password`; 429 `too_many_attempts` after five wrong ones in a minute from one address |
+| POST | `/api/auth/logout` | | 204; ends the session |
+| PUT | `/api/auth/password` | `{"current": "...", "password": "..."}` | 204. Sets or changes the password (8 to 72 characters); `"password": ""` removes it and opens the API again. `current` is needed once one is set. Every other session is signed out |
+| GET | `/api/auth/tokens` | | The API tokens: `id`, `name`, `created_at`, `last_used_at` |
+| POST | `/api/auth/tokens` | `{"name": "Home Assistant"}` | 201 with the token in `token`. It is shown this once and cannot be read back |
+| DELETE | `/api/auth/tokens/{id}` | | 204; the token stops working |
+
+`managed` is true when the password comes from the configuration; it then
+cannot be changed through the API (403 `password_managed`). Only a browser
+signed in with the password can change the password and the tokens; a
+token gets 403 `session_required` there. Tokens can be made before a
+password is set, so other programs keep working when it is.
+
+These stay open with a password set: the web page and its files, `GET
+/health`, `GET /api/auth`, and the audio streams at `GET
+/api/clients/{id}/stream`, because the Chromecasts, Sonos players and
+Matinee players that fetch them cannot sign in. A stream carries only the
+audio that speaker is playing.
+
+Passwords are stored as bcrypt hashes and sessions and tokens as SHA-256
+hashes. Sessions last 30 days from their last use. The cookie is
+`HttpOnly` and `SameSite=Lax`, and requests that change something with it
+are refused when their `Origin` is another site. Air-Mixer serves plain
+HTTP; put it behind a TLS proxy before using a password across networks
+you don't trust.
 
 ## Servers (inputs)
 

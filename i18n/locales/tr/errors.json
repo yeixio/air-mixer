@@ -43,5 +43,11 @@
   "bad_port": "address 1 ile 65535 arasında bir bağlantı noktası olmalı, örneğin :7000",
   "source_unknown": "\"{{source}}\" adında bir kaynak yok",
   "source_required": "source gerekli: bir kaynağın adı ya da hiçbir şey çalmamak için \"\"",
-  "volume_required": "volume gerekli, 0 ile 1 arasında"
+  "volume_required": "volume gerekli, 0 ile 1 arasında",
+  "unauthorized": "Air-Mixer'ı kullanmak için oturum açın",
+  "wrong_password": "Yanlış parola",
+  "too_many_attempts": "Çok fazla yanlış parola. Bir dakika sonra yeniden deneyin.",
+  "password_length": "Parola en az {{min}}, en fazla 72 karakter olmalıdır",
+  "password_managed": "Parola Air-Mixer'ın yapılandırmasında belirlenmiş ve burada değiştirilemez.",
+  "session_required": "Bunu değiştirmek için parolayla oturum açın; API belirteciyle yapılamaz"
 }

@@ -15,13 +15,24 @@ class AirMixerConnectionError(AirMixerError):
     """Air-Mixer could not be reached."""
 
 
+class AirMixerAuthError(AirMixerError):
+    """Air-Mixer wants an API token, or refused the one it was given."""
+
+
 class AirMixerClient:
     """Talks to one Air-Mixer server."""
 
-    def __init__(self, session: aiohttp.ClientSession, host: str, port: int) -> None:
-        """Initialize the client."""
+    def __init__(
+        self,
+        session: aiohttp.ClientSession,
+        host: str,
+        port: int,
+        token: str | None = None,
+    ) -> None:
+        """Initialize the client. The token is only needed if a password is set."""
         self._session = session
         self.base_url = f"http://{host}:{port}"
+        self._headers = {"Authorization": f"Bearer {token}"} if token else None
 
     async def _request(
         self,
@@ -38,6 +49,7 @@ class AirMixerClient:
                 self.base_url + path,
                 json=json,
                 params=params,
+                headers=self._headers,
                 timeout=aiohttp.ClientTimeout(total=timeout),
             ) as resp:
                 if resp.status == 204:
@@ -46,8 +58,10 @@ class AirMixerClient:
                     body = await resp.json(content_type=None)
                 except ValueError:
                     body = None
+                message = body.get("error") if isinstance(body, dict) else None
+                if resp.status == 401:
+                    raise AirMixerAuthError(message or "an API token is needed")
                 if resp.status >= 400:
-                    message = body.get("error") if isinstance(body, dict) else None
                     raise AirMixerError(message or f"HTTP {resp.status}")
                 return body
         except (aiohttp.ClientError, TimeoutError) as err:

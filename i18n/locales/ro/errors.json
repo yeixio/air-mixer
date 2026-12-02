@@ -43,5 +43,11 @@
   "bad_port": "address trebuie să fie un port între 1 și 65535, de exemplu :7000",
   "source_unknown": "Nu există nicio sursă numită „{{source}}”",
   "source_required": "source este obligatoriu: numele unei surse sau \"\" ca să nu se redea nimic",
-  "volume_required": "volume este obligatoriu, de la 0 la 1"
+  "volume_required": "volume este obligatoriu, de la 0 la 1",
+  "unauthorized": "Autentificați-vă pentru a folosi Air-Mixer",
+  "wrong_password": "Parolă greșită",
+  "too_many_attempts": "Prea multe parole greșite. Încercați din nou peste un minut.",
+  "password_length": "O parolă trebuie să aibă cel puțin {{min}} caractere și cel mult 72",
+  "password_managed": "Parola este setată în configurația Air-Mixer și nu poate fi schimbată aici.",
+  "session_required": "Autentificați-vă cu parola pentru a schimba acest lucru; cu un token API nu se poate"
 }

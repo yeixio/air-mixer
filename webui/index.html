@@ -696,6 +696,46 @@
             margin-bottom: 0;
         }
 
+        .auth-form {
+            margin-top: 16px;
+        }
+
+        .subsection-title {
+            margin: 28px 0 0;
+            font-size: 16px;
+        }
+
+        .new-token {
+            margin-top: 12px;
+        }
+
+        .new-token code {
+            display: block;
+            margin-top: 8px;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+            user-select: all;
+        }
+
+        #tokensTable {
+            margin-top: 12px;
+        }
+
+        .token-date {
+            color: var(--muted);
+        }
+
+        .login-content {
+            max-width: 400px;
+        }
+
+        .login-error {
+            min-height: 20px;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--danger);
+        }
+
         .status-line {
             margin-top: 12px;
             font-size: 14px;
@@ -1120,6 +1160,7 @@
         .icon-input { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.9 19.1C1 15.2 1 8.8 4.9 4.9'/%3E%3Cpath d='M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5'/%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3Cpath d='M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5'/%3E%3Cpath d='M19.1 4.9C23 8.8 23 15.1 19.1 19'/%3E%3C/svg%3E"); }
         .icon-output { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='16' height='20' x='4' y='2' rx='2'/%3E%3Cpath d='M12 6h.01'/%3E%3Ccircle cx='12' cy='14' r='4'/%3E%3Cpath d='M12 14h.01'/%3E%3C/svg%3E"); }
         .icon-route { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 4h-7'/%3E%3Cpath d='M10 4H3'/%3E%3Cpath d='M21 12h-9'/%3E%3Cpath d='M8 12H3'/%3E%3Cpath d='M21 20h-5'/%3E%3Cpath d='M12 20H3'/%3E%3Cpath d='M14 2v4'/%3E%3Cpath d='M8 10v4'/%3E%3Cpath d='M16 18v4'/%3E%3C/svg%3E"); }
+        .icon-lock { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='11' x='3' y='11' rx='2' ry='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E"); }
         .icon-ticket { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z'/%3E%3Cpath d='M13 5v2'/%3E%3Cpath d='M13 17v2'/%3E%3Cpath d='M13 11v2'/%3E%3C/svg%3E"); }
         .icon-search { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E"); color: var(--accent); }
         .icon-edit { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21.2 6.8a1 1 0 0 0-4-4L3.8 16.2a2 2 0 0 0-.5.8l-1.3 4.4a.5.5 0 0 0 .6.6l4.4-1.3a2 2 0 0 0 .8-.5z'/%3E%3C/svg%3E"); color: var(--accent); }
@@ -1730,8 +1771,70 @@
                 </form>
                 <div id="matineeStatus" class="status-line"></div>
             </div>
+            <div class="section" id="authSection">
+                <div class="section-header">
+                    <div class="section-title">
+                        <h2><span class="icon-tile"><span class="icon icon-lock"></span></span> <span data-i18n="auth.title">Sign-in</span></h2>
+                        <div class="section-doc">
+                            <strong data-i18n="auth.whatTitle">Protect Air-Mixer with a password</strong><br>
+                            <span data-i18n="auth.what">Without a password, anyone who can reach this page can change what plays. Set one and this page asks for it, and other apps, such as Home Assistant, need an API token.</span>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-secondary" id="authSignOut" onclick="signOut()" style="display: none;" data-i18n="auth.signOut">Sign out</button>
+                </div>
+                <div id="authStatus" class="status-line"></div>
+                <form id="passwordForm" class="matinee-form auth-form" onsubmit="savePassword(event)">
+                    <div class="form-group" id="currentPasswordGroup" style="display: none;">
+                        <label for="currentPassword" data-i18n="auth.currentPassword">Current password</label>
+                        <input type="password" id="currentPassword" autocomplete="current-password">
+                    </div>
+                    <div class="form-group">
+                        <label for="newPassword" data-i18n="auth.newPassword">New password</label>
+                        <input type="password" id="newPassword" autocomplete="new-password" minlength="8" required>
+                    </div>
+                    <button type="submit" class="btn" id="passwordSave" data-i18n="auth.setPassword">Set password</button>
+                    <button type="button" class="btn btn-danger" id="passwordRemove" onclick="removePassword()" style="display: none;" data-i18n="auth.removePassword">Remove password</button>
+                </form>
+                <div id="tokensBlock">
+                    <h3 class="subsection-title" data-i18n="auth.tokens">API tokens</h3>
+                    <p class="status-line" data-i18n="auth.tokensHint">For Home Assistant and other apps that use the API. A token is shown once, when you create it.</p>
+                    <form id="tokenForm" class="matinee-form auth-form" onsubmit="createToken(event)">
+                        <div class="form-group">
+                            <label for="tokenName" data-i18n="common.name">Name</label>
+                            <input type="text" id="tokenName" placeholder="Home Assistant" maxlength="64" required>
+                        </div>
+                        <button type="submit" class="btn btn-secondary" data-i18n="auth.createToken">Create token</button>
+                    </form>
+                    <div id="newToken" class="notice new-token" style="display: none;">
+                        <span data-i18n="auth.tokenCreated">Copy this token now. It won't be shown again.</span>
+                        <code id="newTokenValue" dir="ltr"></code>
+                    </div>
+                    <div class="table-wrap">
+                        <table id="tokensTable">
+                            <tbody id="tokensBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
         </div>
     </main>
+
+    <!-- Sign-in, shown over the page when a password is needed -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content login-content">
+            <h2 data-i18n="auth.signInTitle">Sign in to Air-Mixer</h2>
+            <form id="loginForm" onsubmit="signIn(event)">
+                <div class="form-group">
+                    <label for="loginPassword" data-i18n="auth.password">Password</label>
+                    <input type="password" id="loginPassword" autocomplete="current-password" required>
+                </div>
+                <div id="loginError" class="login-error" role="alert"></div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-block" data-i18n="auth.signIn">Sign in</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <!-- Add or Edit Source Modal -->
     <div id="serverModal" class="modal">
@@ -2144,13 +2247,201 @@
         window.onload = async function() {
             await initLanguage();
             showView(location.hash.slice(1));
+            // With a password set, everything below waits for the sign-in.
+            if (!await loadAuth()) return;
+            await startApp();
+        };
+
+        async function startApp() {
             await loadProtocols();
             loadMatinee();
             await refresh();
             // A second look soon after, so what's playing shows quickly.
             setTimeout(refresh, 1000);
             startEvents();
+        }
+
+        // ---- Sign-in ----
+        //
+        // Sign-in is optional: it is on once a password is set, here or in
+        // the server's configuration. The session is a cookie, so the
+        // page's own requests need nothing added.
+
+        let authState = { required: false, signed_in: true, managed: false, min_password: 8 };
+        let appStarted = false;
+
+        // Any request answered 401 means the session ended: ask again.
+        const plainFetch = window.fetch.bind(window);
+        window.fetch = async (...args) => {
+            const res = await plainFetch(...args);
+            const url = typeof args[0] === 'string' ? args[0] : (args[0] && args[0].url) || '';
+            if (res.status === 401 && !url.includes('/auth/')) showLogin();
+            return res;
         };
+
+        // Reads the sign-in state and reports whether the page may load
+        // its data now. Otherwise the sign-in dialog is up.
+        async function loadAuth() {
+            try {
+                const res = await plainFetch(`${API_BASE}/auth`);
+                if (res.ok) authState = await res.json();
+            } catch (err) {
+                console.error('[Auth]', err);
+            }
+            renderAuth();
+            if (authState.required && !authState.signed_in) {
+                showLogin();
+                return false;
+            }
+            appStarted = true;
+            return true;
+        }
+
+        function showLogin() {
+            const modal = document.getElementById('loginModal');
+            if (modal.style.display === 'block') return;
+            if (events) {
+                events.close();
+                events = null;
+            }
+            stopPolling();
+            document.getElementById('loginError').textContent = '';
+            modal.style.display = 'block';
+            document.getElementById('loginPassword').focus();
+        }
+
+        async function signIn(e) {
+            e.preventDefault();
+            const input = document.getElementById('loginPassword');
+            const error = document.getElementById('loginError');
+            error.textContent = '';
+            let res;
+            try {
+                res = await plainFetch(`${API_BASE}/auth/login`, {
+                    method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ password: input.value })
+                });
+            } catch (err) {
+                error.textContent = t('auth.signInFailed');
+                return;
+            }
+            if (!res.ok) {
+                error.textContent = apiError(await readError(res), 'auth.signInFailed');
+                input.select();
+                return;
+            }
+            input.value = '';
+            document.getElementById('loginModal').style.display = 'none';
+            authState.signed_in = true;
+            renderAuth();
+            if (appStarted) {
+                loadMatinee();
+                await refresh();
+                startEvents();
+            } else {
+                appStarted = true;
+                await startApp();
+            }
+        }
+
+        async function signOut() {
+            await plainFetch(`${API_BASE}/auth/logout`, { method: 'POST' });
+            authState.signed_in = false;
+            showLogin();
+        }
+
+        function renderAuth() {
+            const st = authState;
+            const status = document.getElementById('authStatus');
+            status.textContent = t(st.managed ? 'auth.statusManaged' : st.required ? 'auth.statusOn' : 'auth.statusOff');
+            document.getElementById('authSignOut').style.display = st.required ? '' : 'none';
+            document.getElementById('passwordForm').style.display = st.managed ? 'none' : '';
+            document.getElementById('currentPasswordGroup').style.display = st.required ? '' : 'none';
+            document.getElementById('currentPassword').required = st.required;
+            document.getElementById('newPassword').minLength = st.min_password || 8;
+            document.getElementById('passwordSave').textContent = t(st.required ? 'auth.changePassword' : 'auth.setPassword');
+            document.getElementById('passwordRemove').style.display = st.required ? '' : 'none';
+            if (st.signed_in) loadTokens();
+        }
+
+        async function putPassword(current, password) {
+            const res = await fetch(`${API_BASE}/auth/password`, {
+                method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify({ current, password })
+            });
+            if (!res.ok) {
+                showNotification('error', t('auth.title'), apiError(await readError(res), 'auth.saveFailed'));
+                return false;
+            }
+            document.getElementById('passwordForm').reset();
+            await loadAuth();
+            return true;
+        }
+
+        async function savePassword(e) {
+            e.preventDefault();
+            const ok = await putPassword(document.getElementById('currentPassword').value, document.getElementById('newPassword').value);
+            if (ok) showNotification('success', t('auth.passwordSaved'), '');
+        }
+
+        async function removePassword() {
+            const current = document.getElementById('currentPassword');
+            if (!current.value) {
+                current.focus();
+                current.reportValidity();
+                return;
+            }
+            if (!await showConfirmNotification(t('auth.removePassword'), t('auth.removeConfirm'))) return;
+            if (await putPassword(current.value, '')) showNotification('success', t('auth.passwordRemoved'), '');
+        }
+
+        async function loadTokens() {
+            const body = document.getElementById('tokensBody');
+            let tokens = [];
+            try {
+                const res = await plainFetch(`${API_BASE}/auth/tokens`);
+                if (res.ok) tokens = await res.json();
+            } catch (err) {
+                return;
+            }
+            if (!tokens.length) {
+                body.innerHTML = `<tr><td class="empty">${escapeHtml(t('auth.noTokens'))}</td></tr>`;
+                return;
+            }
+            body.innerHTML = tokens.map(tok => `
+                <tr>
+                    <td>${escapeHtml(tok.name)}</td>
+                    <td class="token-date">${escapeHtml(new Date(tok.created_at).toLocaleDateString(document.documentElement.lang || undefined))}</td>
+                    <td class="actions"><button type="button" class="btn btn-danger btn-small" data-token="${escapeHtml(tok.id)}">${escapeHtml(t('auth.revoke'))}</button></td>
+                </tr>`).join('');
+            for (const btn of body.querySelectorAll('button[data-token]')) {
+                btn.onclick = () => revokeToken(btn.dataset.token);
+            }
+        }
+
+        async function createToken(e) {
+            e.preventDefault();
+            const name = document.getElementById('tokenName');
+            const res = await fetch(`${API_BASE}/auth/tokens`, {
+                method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ name: name.value })
+            });
+            if (!res.ok) {
+                showNotification('error', t('auth.tokens'), apiError(await readError(res), 'auth.tokenFailed'));
+                return;
+            }
+            const tok = await res.json();
+            name.value = '';
+            document.getElementById('newTokenValue').textContent = tok.token;
+            document.getElementById('newToken').style.display = '';
+            loadTokens();
+        }
+
+        async function revokeToken(id) {
+            const res = await fetch(`${API_BASE}/auth/tokens/${encodeURIComponent(id)}`, { method: 'DELETE' });
+            if (!res.ok && res.status !== 404) {
+                showNotification('error', t('auth.tokens'), apiError(await readError(res), 'auth.tokenFailed'));
+            }
+            document.getElementById('newToken').style.display = 'none';
+            loadTokens();
+        }
 
         // ---- Live state ----
         //
@@ -2165,6 +2456,7 @@
         const live = { servers: [], clients: [], routes: [], adapters: {}, loaded: false, failed: false };
         let flowing = new Set();     // route ids with audio moving through them
         let pollTimer = null;
+        let events = null;           // the open EventSource, if any
         const selected = new Set();  // speaker ids picked to group
         let refreshQueue = Promise.resolve();
 
@@ -2221,7 +2513,8 @@
                 startPolling();
                 return;
             }
-            const es = new EventSource(`${API_BASE}/events`);
+            if (events) events.close();
+            const es = events = new EventSource(`${API_BASE}/events`);
             es.onopen = stopPolling;
             es.onerror = startPolling;
             const on = (name, apply) => es.addEventListener(name, e => {
@@ -3180,10 +3473,7 @@
             try {
                 const res = await fetch(`${API_BASE}/matinee`);
                 if (!res.ok) {
-                    // Settings holds only Matinee for now: without it, hide the tab.
                     document.getElementById('matineeSection').style.display = 'none';
-                    document.getElementById('tab-settings').hidden = true;
-                    if (!document.getElementById('view-settings').hidden) showView('speakers');
                     return;
                 }
                 st = await res.json();
