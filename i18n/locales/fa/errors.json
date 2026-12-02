@@ -5,7 +5,6 @@
   "conflict": "موردی با این شناسه از قبل وجود دارد",
   "body_too_large": "درخواست خیلی بزرگ است",
   "invalid_json": "محتوای JSON نامعتبر است: {{detail}}",
-  "pairing_unsupported": "جفت‌سازی AirPlay 2 هنوز پشتیبانی نمی‌شود؛ ROADMAP.md را ببینید",
   "bad_timeout": "timeout باید مدتی بین 0 و 30s باشد، مثلاً 5s",
   "discovery_unsupported": "جست‌وجو برای پروتکل \"{{protocol}}\" پشتیبانی نمی‌شود",
   "name_required": "نام لازم است",

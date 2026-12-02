@@ -205,22 +205,6 @@
     "airplay2PortHint": "AirPlay 2'nin dinlediği bağlantı noktası, örneğin :7000. Her AirPlay girişine ayrı bir bağlantı noktası ver.",
     "airplay2AddressHint": "Alıcının Cihazları bul ile gelen adresi ve bağlantı noktası, örneğin 192.168.1.60:7000. Ağdaki herkesin parolasız çalmasına izin vermeli."
   },
-  "pairing": {
-    "title": "AirPlay eşleştirme",
-    "requiredTitle": "Eşleştirme gerekli",
-    "required": "Bu Apple TV kullanılmadan önce eşleştirilmeli. Ekranda gösterilen 4 haneli PIN'i girin.",
-    "prompt": "Apple TV'nizin gösterdiği PIN'i girin",
-    "pin": "PIN",
-    "pinHint": "(4 hane)",
-    "pinHelp": "Apple TV ekranınızdaki 4 haneli kod",
-    "submit": "Eşleştir",
-    "pairing": "Eşleştiriliyor…",
-    "badPin": "Apple TV'nizin gösterdiği 4 haneyi girin.",
-    "noClient": "Eşleştirilecek istemci yok. Yeniden ekleyin.",
-    "done": "Eşleştirildi",
-    "doneMessage": "Cihaz eşleştirildi ve kullanıma hazır.",
-    "failed": "Eşleştirme başarısız oldu"
-  },
   "matinee": {
     "title": "Matinee",
     "whatTitle": "Matinee hoparlörleri ve oynatıcıları",

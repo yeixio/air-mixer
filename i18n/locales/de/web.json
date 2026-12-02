@@ -205,22 +205,6 @@
     "airplay2PortHint": "Der Port, auf dem AirPlay 2 lauscht, etwa :7000. Gib jedem AirPlay-Eingang einen eigenen Port.",
     "airplay2AddressHint": "Adresse und Port des Empfängers, wie „Geräte finden“ sie liefert, etwa 192.168.1.60:7000. Er muss allen im Netzwerk das Abspielen ohne Passwort erlauben."
   },
-  "pairing": {
-    "title": "AirPlay-Kopplung",
-    "requiredTitle": "Kopplung nötig",
-    "required": "Dieses Apple TV muss gekoppelt werden, bevor es genutzt werden kann. Gib die 4-stellige PIN ein, die es auf dem Bildschirm zeigt.",
-    "prompt": "Gib die PIN ein, die dein Apple TV zeigt",
-    "pin": "PIN",
-    "pinHint": "(4 Ziffern)",
-    "pinHelp": "Der 4-stellige Code auf dem Bildschirm deines Apple TV",
-    "submit": "Koppeln",
-    "pairing": "Wird gekoppelt…",
-    "badPin": "Gib die 4 Ziffern ein, die dein Apple TV zeigt.",
-    "noClient": "Es gibt keinen Client zum Koppeln. Füge ihn erneut hinzu.",
-    "done": "Gekoppelt",
-    "doneMessage": "Das Gerät ist gekoppelt und bereit.",
-    "failed": "Kopplung fehlgeschlagen"
-  },
   "matinee": {
     "title": "Matinee",
     "whatTitle": "Matinee-Lautsprecher und -Player",

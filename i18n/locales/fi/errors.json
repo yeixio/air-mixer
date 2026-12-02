@@ -5,7 +5,6 @@
   "conflict": "Kohde tällä tunnuksella on jo olemassa",
   "body_too_large": "Pyyntö on liian suuri",
   "invalid_json": "Virheellinen JSON-sisältö: {{detail}}",
-  "pairing_unsupported": "AirPlay 2 -pariliitosta ei vielä tueta; katso ROADMAP.md",
   "bad_timeout": "timeout on oltava kesto väliltä 0–30s, esimerkiksi 5s",
   "discovery_unsupported": "Etsintää ei tueta protokollalle \"{{protocol}}\"",
   "name_required": "Nimi vaaditaan",

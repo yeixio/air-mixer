@@ -204,22 +204,6 @@
     "airplay2PortHint": "AirPlay 2 が待ち受けるポート（例：:7000）。AirPlay 入力ごとに別のポートにしてください。",
     "airplay2AddressHint": "「デバイスを探す」で得られるレシーバーのアドレスとポート（例：192.168.1.60:7000）。ネットワーク上の誰でもパスワードなしで再生できる設定にしてください。"
   },
-  "pairing": {
-    "title": "AirPlay のペアリング",
-    "requiredTitle": "ペアリングが必要です",
-    "required": "この Apple TV は使う前にペアリングが必要です。画面に表示される 4 桁の PIN を入力してください。",
-    "prompt": "Apple TV に表示された PIN を入力してください",
-    "pin": "PIN",
-    "pinHint": "(4 桁)",
-    "pinHelp": "Apple TV の画面に表示される 4 桁のコード",
-    "submit": "ペアリング",
-    "pairing": "ペアリング中…",
-    "badPin": "Apple TV に表示された 4 桁を入力してください。",
-    "noClient": "ペアリングするクライアントがありません。もう一度追加してください。",
-    "done": "ペアリング完了",
-    "doneMessage": "デバイスがペアリングされ、使えるようになりました。",
-    "failed": "ペアリングに失敗しました"
-  },
   "matinee": {
     "title": "Matinee",
     "whatTitle": "Matinee のスピーカーとプレーヤー",

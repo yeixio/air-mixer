@@ -5,7 +5,6 @@
   "conflict": "Det finns redan ett objekt med det här ID:t",
   "body_too_large": "Begäran är för stor",
   "invalid_json": "Ogiltigt JSON-innehåll: {{detail}}",
-  "pairing_unsupported": "AirPlay 2-parkoppling stöds inte än; se ROADMAP.md",
   "bad_timeout": "timeout måste vara en tid mellan 0 och 30s, till exempel 5s",
   "discovery_unsupported": "Sökning stöds inte för protokollet \"{{protocol}}\"",
   "name_required": "Namn krävs",

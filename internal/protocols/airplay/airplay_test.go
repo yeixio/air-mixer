@@ -603,3 +603,163 @@ func TestReceiverMACDistinct(t *testing.T) {
 		}
 	}
 }
+
+// connectTo connects a sender with opts to a new receiver.
+func connectTo(t *testing.T, opts ClientOptions) (*Server, *Client) {
+	t.Helper()
+	srv := startServer(t)
+	opts.ID, opts.Name, opts.Address, opts.Logger = "c", "Test", srv.Addr().String(), quiet
+	c := NewClient(opts)
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := c.Connect(ctx); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { c.Disconnect() })
+	return srv, c
+}
+
+// level sends a steady signal until the receiver delivers sound, and
+// returns the level it arrives at.
+func level(t *testing.T, srv *Server, c *Client, v float32) float32 {
+	t.Helper()
+	buf := make([]float32, framesPerPkt*audio.Channels)
+	for i := range buf {
+		buf[i] = v
+	}
+	deadline := time.After(5 * time.Second)
+	tick := time.NewTicker(framesPerPkt * time.Second / audio.SampleRate)
+	defer tick.Stop()
+	for {
+		select {
+		case <-tick.C:
+			if err := c.Send(protocols.Packet{Samples: buf, Format: audio.Internal}); err != nil && !errors.Is(err, protocols.ErrBufferFull) {
+				t.Fatal(err)
+			}
+		case p := <-srv.Audio():
+			if last := p.Samples[len(p.Samples)-1]; last != 0 {
+				return last
+			}
+		case <-deadline:
+			t.Fatal("no sound arrived")
+		}
+	}
+}
+
+func TestClientVolume(t *testing.T) {
+	if got := volumeDB(0); got != -144 {
+		t.Errorf("volumeDB(0) = %v", got)
+	}
+	if got := volumeDB(1); got != 0 {
+		t.Errorf("volumeDB(1) = %v", got)
+	}
+	if got := volumeDB(0.5); got != -15 {
+		t.Errorf("volumeDB(0.5) = %v", got)
+	}
+
+	// A volume set before connecting is sent once the session opens.
+	srv := startServer(t)
+	c := NewClient(ClientOptions{ID: "c", Name: "Test", Address: srv.Addr().String(), Logger: quiet})
+	if err := c.SetVolume(0.5); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := c.Connect(ctx); err != nil {
+		t.Fatal(err)
+	}
+	defer c.Disconnect()
+	want := 0.5 * volumeGain(-15)
+	if got := level(t, srv, c, 0.5); math.Abs(float64(got-want)) > 0.001 {
+		t.Errorf("level at half volume = %v, want %v", got, want)
+	}
+
+	// And a change while playing reaches the receiver.
+	if err := c.SetVolume(1); err != nil {
+		t.Fatal(err)
+	}
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		got := level(t, srv, c, 0.5)
+		if math.Abs(float64(got-0.5)) < 0.001 {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("level at full volume = %v, want 0.5", got)
+		}
+	}
+}
+
+func TestClientIdleRelease(t *testing.T) {
+	srv, c := connectTo(t, ClientOptions{IdleTimeout: 200 * time.Millisecond})
+	isLive := func() bool {
+		c.mu.Lock()
+		defer c.mu.Unlock()
+		return c.live
+	}
+	level(t, srv, c, 0.25)
+	if !isLive() {
+		t.Fatal("released while playing")
+	}
+
+	// Silence: the session closes, but the output stays connected.
+	deadline := time.Now().Add(5 * time.Second)
+	for isLive() {
+		if time.Now().After(deadline) {
+			t.Fatal("session still open after the idle timeout")
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	if !c.Connected() {
+		t.Fatal("output reports disconnected while released")
+	}
+	// Silent buffers do not wake it.
+	if err := c.Send(protocols.Packet{Samples: make([]float32, 64), Format: audio.Internal}); err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(50 * time.Millisecond)
+	if isLive() {
+		t.Fatal("silence reopened the session")
+	}
+
+	// Sound opens it again and plays.
+	deadline = time.Now().Add(5 * time.Second)
+	for !isLive() {
+		if time.Now().After(deadline) {
+			t.Fatal("sound did not reopen the session")
+		}
+		level(t, srv, c, 0.25) // may still be audio from before the release
+	}
+	if got := level(t, srv, c, 0.25); got != 0.25 {
+		t.Errorf("level after resuming = %v", got)
+	}
+}
+
+func TestClientNoticesDeadReceiver(t *testing.T) {
+	srv, c := connectTo(t, ClientOptions{KeepAlive: 50 * time.Millisecond, IdleTimeout: -1})
+	level(t, srv, c, 0.25)
+	if err := srv.Stop(); err != nil {
+		t.Fatal(err)
+	}
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		err := c.Send(protocols.Packet{Samples: make([]float32, 64), Format: audio.Internal})
+		if errors.Is(err, protocols.ErrConnectionLost) {
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("Send = %v after the receiver went away, want ErrConnectionLost", err)
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+}
+
+// A session survives its keep-alives.
+func TestClientKeepAlive(t *testing.T) {
+	srv, c := connectTo(t, ClientOptions{KeepAlive: 20 * time.Millisecond})
+	time.Sleep(200 * time.Millisecond)
+	if err := c.Send(protocols.Packet{Samples: make([]float32, 64), Format: audio.Internal}); err != nil {
+		t.Fatalf("Send after keep-alives = %v", err)
+	}
+	level(t, srv, c, 0.25)
+}

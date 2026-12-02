@@ -205,22 +205,6 @@
     "airplay2PortHint": "A port, amelyen az AirPlay 2 figyel, például :7000. Minden AirPlay-bemenet kapjon saját portot.",
     "airplay2AddressHint": "A vevő címe és portja, ahogy az Eszközök keresése megadja, például 192.168.1.60:7000. Engednie kell, hogy a hálózaton bárki jelszó nélkül játsszon le rajta."
   },
-  "pairing": {
-    "title": "AirPlay-párosítás",
-    "requiredTitle": "Párosítás szükséges",
-    "required": "Ezt az Apple TV-t használat előtt párosítani kell. Írd be a képernyőn látható 4 jegyű PIN-kódot.",
-    "prompt": "Írd be az Apple TV által mutatott PIN-kódot",
-    "pin": "PIN-kód",
-    "pinHint": "(4 számjegy)",
-    "pinHelp": "A 4 jegyű kód az Apple TV képernyőjén",
-    "submit": "Párosítás",
-    "pairing": "Párosítás…",
-    "badPin": "Írd be az Apple TV által mutatott 4 számjegyet.",
-    "noClient": "Nincs párosítandó kliens. Add hozzá újra.",
-    "done": "Párosítva",
-    "doneMessage": "Az eszköz párosítva van, és használatra kész.",
-    "failed": "A párosítás nem sikerült"
-  },
   "matinee": {
     "title": "Matinee",
     "whatTitle": "Matinee-hangszórók és -lejátszók",

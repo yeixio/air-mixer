@@ -22,7 +22,6 @@ only `error`.
 | 409 | An item with that ID already exists |
 | 413 | Request body over 1 MB |
 | 429 | Too many playbacks at once |
-| 501 | Not implemented (AirPlay 2 pairing) |
 | 502 | Discovery failed, or a playback URL could not be fetched or decoded |
 
 There is no authentication yet, so keep the port on a trusted network.
@@ -189,9 +188,6 @@ source = tcp://0.0.0.0:4953?name=Air-Mixer&mode=server
 and set `sample_rate` if the source names another rate with
 `sampleformat`.
 
-`POST /api/clients/{id}/pair` returns 501: AirPlay 2 pairing is not
-implemented yet.
-
 ### Speaker volume and source
 
 The web UI shows clients as **speakers** and servers as **sources**, and
@@ -202,9 +198,12 @@ these two calls are what each speaker's card uses.
 | PUT | `/api/clients/{id}/volume` | `{"volume": 0.6}` | Sets the speaker's own volume, 0 to 1; returns the client |
 | PUT | `/api/clients/{id}/source` | `{"source": "Jazz FM"}` | Makes the speaker play one source, by the server's name, or nothing with `""`; returns the routes as they now are |
 
-A speaker's `volume` scales every route that plays on it, on top of the
-route's own volume, and changes without reconnecting the speaker. New
-clients start at 1; `POST` and `PUT /api/clients` ignore the field.
+A speaker's `volume` applies on top of each route's own volume, and
+changes without reconnecting the speaker. AirPlay and AirPlay 2 speakers
+are told their volume, as an iPhone does, so the speaker itself turns up
+or down (0 mutes it, and the rest covers AirPlay's 30 dB range). For
+other speakers Air-Mixer scales the audio it sends. New clients start at
+1; `POST` and `PUT /api/clients` ignore the field.
 
 Picking a source edits the stored routes, so the routes table always
 shows what plays where. The speaker leaves every enabled route from

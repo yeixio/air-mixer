@@ -64,7 +64,13 @@ Classic AirPlay (RAOP), both directions.
   pre-buffers 100 ms, sends silence on underrun, sends a sync packet
   every second, keeps the last 1024 packets to answer retransmit requests,
   and answers timing requests. Devices that demand AirPlay 2 pairing are
-  reported with `ErrAirPlay2Required`.
+  reported with `ErrAirPlay2Required`. An `OPTIONS` request every ten
+  seconds checks the receiver is still there; two failures report
+  `ErrConnectionLost`. After a minute without sound the session is torn
+  down, so the speaker can sleep and other senders can use it, and it is
+  opened again when sound arrives; the output stays connected throughout.
+  The speaker's volume is sent with `SET_PARAMETER`
+  (`protocols.VolumeSetter`) when a session opens and when it changes.
 - **AirPlay 2 sender (`ClientOptions.AirPlay2`, experimental).** HomeKit
   transient pair-setup (`hap.go`: TLV8, SRP-6a over the 3072-bit group
   with SHA-512 and PIN 3939), then the RTSP connection is framed and

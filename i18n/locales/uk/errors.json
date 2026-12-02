@@ -5,7 +5,6 @@
   "conflict": "Елемент із таким ID уже існує",
   "body_too_large": "Запит завеликий",
   "invalid_json": "Недійсний вміст JSON: {{detail}}",
-  "pairing_unsupported": "Створення пари AirPlay 2 ще не підтримується; див. ROADMAP.md",
   "bad_timeout": "timeout має бути тривалістю від 0 до 30s, наприклад 5s",
   "discovery_unsupported": "Пошук не підтримується для протоколу «{{protocol}}»",
   "name_required": "Потрібна назва",

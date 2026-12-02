@@ -205,22 +205,6 @@
     "airplay2PortHint": "Porten AirPlay 2 lytter på, som :7000. Gi hver AirPlay-inngang sin egen port.",
     "airplay2AddressHint": "Mottakerens adresse og port, slik Finn enheter gir dem, som 192.168.1.60:7000. Den må la alle på nettverket spille uten passord."
   },
-  "pairing": {
-    "title": "AirPlay-sammenkobling",
-    "requiredTitle": "Sammenkobling kreves",
-    "required": "Denne Apple TV-en må kobles sammen før den kan brukes. Skriv inn den firesifrede PIN-koden som vises på skjermen.",
-    "prompt": "Skriv inn PIN-koden som Apple TV-en viser",
-    "pin": "PIN-kode",
-    "pinHint": "(4 sifre)",
-    "pinHelp": "Den firesifrede koden på skjermen til Apple TV-en",
-    "submit": "Koble sammen",
-    "pairing": "Kobler sammen …",
-    "badPin": "Skriv inn de 4 sifrene som Apple TV-en viser.",
-    "noClient": "Det finnes ingen klient å koble sammen. Legg den til på nytt.",
-    "done": "Koblet sammen",
-    "doneMessage": "Enheten er koblet sammen og klar til bruk.",
-    "failed": "Sammenkoblingen mislyktes"
-  },
   "matinee": {
     "title": "Matinee",
     "whatTitle": "Matinee-høyttalere og -spillere",

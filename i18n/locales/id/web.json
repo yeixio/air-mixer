@@ -204,22 +204,6 @@
     "airplay2PortHint": "Port yang didengarkan AirPlay 2, misalnya :7000. Beri setiap input AirPlay port sendiri.",
     "airplay2AddressHint": "Alamat dan port penerima, seperti yang diberikan Cari Perangkat, misalnya 192.168.1.60:7000. Penerima harus mengizinkan siapa pun di jaringan memutar tanpa kata sandi."
   },
-  "pairing": {
-    "title": "Pemasangan AirPlay",
-    "requiredTitle": "Perlu dipasangkan",
-    "required": "Apple TV ini perlu dipasangkan sebelum bisa digunakan. Masukkan PIN 4 digit yang ditampilkan di layar.",
-    "prompt": "Masukkan PIN yang ditampilkan Apple TV Anda",
-    "pin": "PIN",
-    "pinHint": "(4 digit)",
-    "pinHelp": "Kode 4 digit di layar Apple TV Anda",
-    "submit": "Pasangkan",
-    "pairing": "Memasangkan…",
-    "badPin": "Masukkan 4 digit yang ditampilkan Apple TV Anda.",
-    "noClient": "Tidak ada klien untuk dipasangkan. Tambahkan lagi.",
-    "done": "Terpasang",
-    "doneMessage": "Perangkat sudah terpasang dan siap digunakan.",
-    "failed": "Pemasangan gagal"
-  },
   "matinee": {
     "title": "Matinee",
     "whatTitle": "Speaker dan pemutar Matinee",

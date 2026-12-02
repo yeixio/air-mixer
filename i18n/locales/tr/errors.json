@@ -5,7 +5,6 @@
   "conflict": "Bu kimliğe sahip bir öge zaten var",
   "body_too_large": "İstek çok büyük",
   "invalid_json": "Geçersiz JSON içeriği: {{detail}}",
-  "pairing_unsupported": "AirPlay 2 eşleştirmesi henüz desteklenmiyor; bkz. ROADMAP.md",
   "bad_timeout": "timeout 0 ile 30s arasında bir süre olmalı, örneğin 5s",
   "discovery_unsupported": "\"{{protocol}}\" protokolü için arama desteklenmiyor",
   "name_required": "Ad gerekli",

@@ -204,22 +204,6 @@
     "airplay2PortHint": "AirPlay 2 監聽的連接埠，例如 :7000。每個 AirPlay 輸入使用不同的連接埠。",
     "airplay2AddressHint": "接收器的位址和連接埠（「尋找裝置」會提供），例如 192.168.1.60:7000。它必須允許網路上的任何人無須密碼即可播放。"
   },
-  "pairing": {
-    "title": "AirPlay 配對",
-    "requiredTitle": "需要配對",
-    "required": "這台 Apple TV 需要先配對才能使用。請輸入畫面上顯示的 4 位數 PIN 碼。",
-    "prompt": "輸入 Apple TV 上顯示的 PIN 碼",
-    "pin": "PIN 碼",
-    "pinHint": "（4 位數）",
-    "pinHelp": "Apple TV 畫面上顯示的 4 位數代碼",
-    "submit": "配對",
-    "pairing": "配對中…",
-    "badPin": "請輸入 Apple TV 上顯示的 4 位數字。",
-    "noClient": "沒有可配對的用戶端。請重新新增。",
-    "done": "已配對",
-    "doneMessage": "裝置已配對，可以使用了。",
-    "failed": "配對失敗"
-  },
   "matinee": {
     "title": "Matinee",
     "whatTitle": "Matinee 喇叭和播放器",

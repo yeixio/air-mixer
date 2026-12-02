@@ -5,7 +5,6 @@
   "conflict": "Item dengan ID ini sudah wujud",
   "body_too_large": "Permintaan terlalu besar",
   "invalid_json": "Kandungan JSON tidak sah: {{detail}}",
-  "pairing_unsupported": "Gandingan AirPlay 2 belum disokong; lihat ROADMAP.md",
   "bad_timeout": "timeout mesti tempoh antara 0 dan 30s, seperti 5s",
   "discovery_unsupported": "Pencarian tidak disokong untuk protokol \"{{protocol}}\"",
   "name_required": "Nama diperlukan",

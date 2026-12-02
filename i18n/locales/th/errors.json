@@ -5,7 +5,6 @@
   "conflict": "มีรายการที่ใช้ ID นี้อยู่แล้ว",
   "body_too_large": "คำขอมีขนาดใหญ่เกินไป",
   "invalid_json": "เนื้อหา JSON ไม่ถูกต้อง: {{detail}}",
-  "pairing_unsupported": "ยังไม่รองรับการจับคู่ AirPlay 2 ดู ROADMAP.md",
   "bad_timeout": "timeout ต้องเป็นระยะเวลาระหว่าง 0 ถึง 30s เช่น 5s",
   "discovery_unsupported": "ไม่รองรับการค้นหาสำหรับโปรโตคอล \"{{protocol}}\"",
   "name_required": "ต้องระบุชื่อ",

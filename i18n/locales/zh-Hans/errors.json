@@ -5,7 +5,6 @@
   "conflict": "已存在使用此 ID 的项目",
   "body_too_large": "请求过大",
   "invalid_json": "JSON 内容无效：{{detail}}",
-  "pairing_unsupported": "暂不支持 AirPlay 2 配对；请参阅 ROADMAP.md",
   "bad_timeout": "timeout 必须是 0 到 30s 之间的时长，例如 5s",
   "discovery_unsupported": "协议“{{protocol}}”不支持查找设备",
   "name_required": "名称为必填项",

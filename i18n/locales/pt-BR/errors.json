@@ -5,7 +5,6 @@
   "conflict": "Já existe um item com este ID",
   "body_too_large": "A requisição é grande demais",
   "invalid_json": "Corpo JSON inválido: {{detail}}",
-  "pairing_unsupported": "O pareamento AirPlay 2 ainda não é suportado; veja ROADMAP.md",
   "bad_timeout": "timeout deve ser uma duração entre 0 e 30s, como 5s",
   "discovery_unsupported": "A busca não é suportada para o protocolo \"{{protocol}}\"",
   "name_required": "O nome é obrigatório",

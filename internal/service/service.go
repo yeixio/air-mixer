@@ -108,7 +108,22 @@ func (s *Service) startClient(v *db.Client) error {
 	if err != nil {
 		return err
 	}
-	return s.manager.AddClient(c)
+	if err := s.manager.AddClient(c); err != nil {
+		return err
+	}
+	s.applyVolume(v.ID, v.Volume)
+	return nil
+}
+
+// applyVolume sets a speaker's volume where it works best: on the device
+// when its protocol has a volume (AirPlay), and otherwise by scaling the
+// audio sent to it.
+func (s *Service) applyVolume(id string, volume float64) {
+	if s.manager.SetClientVolume(id, float32(volume)) {
+		s.router.SetSinkVolume(id, 1)
+		return
+	}
+	s.router.SetSinkVolume(id, float32(volume))
 }
 
 func (s *Service) stopClient(id string) {
@@ -288,7 +303,8 @@ func (s *Service) DeleteClient(ctx context.Context, id string) error {
 }
 
 // SetClientVolume sets a speaker's own volume, 0 to 1, without
-// reconnecting it. It scales every route that plays on the speaker.
+// reconnecting it. AirPlay speakers are told their volume; for others it
+// scales every route that plays on the speaker.
 func (s *Service) SetClientVolume(ctx context.Context, id string, volume float64) error {
 	if volume < 0 || volume > 1 {
 		return invalidCode("route_volume_range", map[string]any{"volume": volume})
@@ -296,7 +312,7 @@ func (s *Service) SetClientVolume(ctx context.Context, id string, volume float64
 	if err := s.db.SetClientVolume(ctx, id, volume); err != nil {
 		return err
 	}
-	s.router.SetSinkVolume(id, float32(volume))
+	s.applyVolume(id, volume)
 	return nil
 }
 

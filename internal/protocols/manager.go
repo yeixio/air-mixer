@@ -277,6 +277,26 @@ func (m *Manager) pumpClient(ctx context.Context, c Client, in <-chan []float32)
 	}
 }
 
+// SetClientVolume sets a client's volume on its device, and reports whether
+// the device takes it. When it reports false, the client has no volume of
+// its own and the caller scales its audio instead.
+func (m *Manager) SetClientVolume(id string, volume float32) bool {
+	m.mu.Lock()
+	a := m.adapters[id]
+	m.mu.Unlock()
+	if a == nil || a.client == nil {
+		return false
+	}
+	vs, ok := a.client.(VolumeSetter)
+	if !ok {
+		return false
+	}
+	if err := vs.SetVolume(volume); err != nil {
+		m.log.Warn("set device volume", "id", id, "err", err)
+	}
+	return true
+}
+
 // RemoveClient disconnects a client and removes it from the router.
 func (m *Manager) RemoveClient(id string) error {
 	a, err := m.take(id, "client")

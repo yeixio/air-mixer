@@ -206,22 +206,6 @@
     "airplay2PortHint": "A porta em que o AirPlay 2 escuta, como :7000. Dê a cada entrada AirPlay uma porta própria.",
     "airplay2AddressHint": "O endereço e a porta do receptor, como Encontrar dispositivos mostra, como 192.168.1.60:7000. Ele precisa permitir que qualquer pessoa na rede toque, sem senha."
   },
-  "pairing": {
-    "title": "Pareamento AirPlay",
-    "requiredTitle": "Pareamento necessário",
-    "required": "Esta Apple TV precisa ser pareada antes de ser usada. Digite o PIN de 4 dígitos que aparece na tela.",
-    "prompt": "Digite o PIN que sua Apple TV mostra",
-    "pin": "PIN",
-    "pinHint": "(4 dígitos)",
-    "pinHelp": "O código de 4 dígitos na tela da sua Apple TV",
-    "submit": "Parear",
-    "pairing": "Pareando…",
-    "badPin": "Digite os 4 dígitos que sua Apple TV mostra.",
-    "noClient": "Não há cliente para parear. Adicione-o de novo.",
-    "done": "Pareado",
-    "doneMessage": "O dispositivo está pareado e pronto para usar.",
-    "failed": "O pareamento falhou"
-  },
   "matinee": {
     "title": "Matinee",
     "whatTitle": "Alto-falantes e players do Matinee",

@@ -205,22 +205,6 @@
     "airplay2PortHint": "De poort waarop AirPlay 2 luistert, zoals :7000. Geef elke AirPlay-invoer een eigen poort.",
     "airplay2AddressHint": "Het adres en de poort van de ontvanger, zoals Apparaten zoeken die geeft, zoals 192.168.1.60:7000. Iedereen op het netwerk moet er zonder wachtwoord op mogen afspelen."
   },
-  "pairing": {
-    "title": "AirPlay-koppeling",
-    "requiredTitle": "Koppelen nodig",
-    "required": "Deze Apple TV moet worden gekoppeld voordat je hem kunt gebruiken. Voer de 4-cijferige pincode in die op het scherm staat.",
-    "prompt": "Voer de pincode in die je Apple TV toont",
-    "pin": "Pincode",
-    "pinHint": "(4 cijfers)",
-    "pinHelp": "De 4-cijferige code op het scherm van je Apple TV",
-    "submit": "Koppelen",
-    "pairing": "Koppelen…",
-    "badPin": "Voer de 4 cijfers in die je Apple TV toont.",
-    "noClient": "Er is geen client om te koppelen. Voeg hem opnieuw toe.",
-    "done": "Gekoppeld",
-    "doneMessage": "Het apparaat is gekoppeld en klaar voor gebruik.",
-    "failed": "Koppelen mislukt"
-  },
   "matinee": {
     "title": "Matinee",
     "whatTitle": "Matinee-speakers en -spelers",

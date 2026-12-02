@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"log/slog"
+	"math"
 	"net"
 	"net/textproto"
 	"strconv"
@@ -42,6 +43,14 @@ const (
 	maxCatchUp = 32
 	// historySize is how many sent packets are kept for retransmission.
 	historySize = 1024
+	// defaultIdleTimeout is the silence after which the session is closed.
+	defaultIdleTimeout = time.Minute
+	// defaultKeepAlive is how often a classic session is checked.
+	defaultKeepAlive = 10 * time.Second
+	// requestTimeout bounds a request made while streaming.
+	requestTimeout = 5 * time.Second
+	// silent is the level below which a buffer counts as silence.
+	silent float32 = 1.0 / 32768
 )
 
 // ClientOptions configures an AirPlay sender.
@@ -60,7 +69,15 @@ type ClientOptions struct {
 	// audio, for HomePods, Apple TVs and other receivers that refuse
 	// classic AirPlay. Experimental.
 	AirPlay2 bool
-	Logger   *slog.Logger
+	// IdleTimeout is how long the output may be silent before its session
+	// is closed, so the speaker can sleep and other senders can use it.
+	// The session opens again when sound arrives. Defaults to a minute;
+	// negative keeps the session open.
+	IdleTimeout time.Duration
+	// KeepAlive is how often a classic AirPlay session is checked.
+	// Defaults to ten seconds. AirPlay 2 sessions send feedback instead.
+	KeepAlive time.Duration
+	Logger    *slog.Logger
 }
 
 // Client streams audio to an AirPlay (RAOP) receiver such as an AirPort
@@ -69,21 +86,32 @@ type Client struct {
 	opts ClientOptions
 	log  *slog.Logger
 
+	// sessMu serialises opening and closing the session with the receiver:
+	// Connect, Disconnect, the release after a silence and the resume.
+	sessMu    sync.Mutex
+	watchStop chan struct{}
+
 	mu        sync.Mutex
-	rtspMu    sync.Mutex // serialises requests on conn
-	connected bool
+	connected bool // between Connect and Disconnect
+	live      bool // a session is open; false while released for silence
+	resuming  bool
 	lost      atomic.Bool
-	conn      net.Conn
-	rtsp      *bufio.Reader
-	cseq      int
-	uri       string
-	session   string
-	headers   textproto.MIMEHeader
-	input     chan []float32
-	stop      chan struct{}
-	wg        sync.WaitGroup
-	udp       []*net.UDPConn
-	events    net.Conn
+	lastSound atomic.Int64  // UnixNano of the last buffer that held sound
+	volume    atomic.Uint32 // float32 bits of the device volume, 0 to 1
+	hasVolume atomic.Bool
+
+	rtspMu  sync.Mutex // serialises requests on conn, and guards it
+	conn    net.Conn
+	rtsp    *bufio.Reader
+	cseq    int
+	uri     string
+	session string
+	headers textproto.MIMEHeader
+	input   chan []float32
+	stop    chan struct{}
+	wg      sync.WaitGroup
+	udp     []*net.UDPConn
+	events  net.Conn
 
 	stream *stream
 }
@@ -95,6 +123,12 @@ func NewClient(opts ClientOptions) *Client {
 	}
 	if opts.Latency <= 0 {
 		opts.Latency = defaultLatency
+	}
+	if opts.IdleTimeout == 0 {
+		opts.IdleTimeout = defaultIdleTimeout
+	}
+	if opts.KeepAlive <= 0 {
+		opts.KeepAlive = defaultKeepAlive
 	}
 	component := "airplay-client"
 	if opts.AirPlay2 {
@@ -120,14 +154,32 @@ func (c *Client) Connected() bool {
 }
 
 // Connect performs the RTSP handshake and starts streaming. Until audio
-// arrives the receiver is sent silence.
-func (c *Client) Connect(ctx context.Context) (err error) {
+// arrives the receiver is sent silence, and after IdleTimeout of silence
+// the session is closed until sound comes back.
+func (c *Client) Connect(ctx context.Context) error {
+	c.sessMu.Lock()
+	defer c.sessMu.Unlock()
 	c.mu.Lock()
-	defer c.mu.Unlock()
-	if c.connected {
+	connected := c.connected
+	c.mu.Unlock()
+	if connected {
 		return nil
 	}
+	c.lost.Store(false)
+	if err := c.open(ctx); err != nil {
+		return err
+	}
+	c.watchStop = make(chan struct{})
+	c.mu.Lock()
+	c.connected = true
+	c.mu.Unlock()
+	go c.watch(c.watchStop)
+	return nil
+}
 
+// open runs the handshake and starts the session's goroutines. sessMu is
+// held.
+func (c *Client) open(ctx context.Context) (err error) {
 	addr := c.opts.Address
 	if _, _, err := net.SplitHostPort(addr); err != nil {
 		port := defaultPort
@@ -146,7 +198,9 @@ func (c *Client) Connect(ctx context.Context) (err error) {
 		deadline = time.Now().Add(handshakeTimeout)
 	}
 	conn.SetDeadline(deadline)
+	c.rtspMu.Lock()
 	c.conn, c.rtsp, c.cseq = conn, bufio.NewReader(conn), 0
+	c.rtspMu.Unlock()
 	defer func() {
 		if err != nil {
 			c.teardownLocked()
@@ -162,7 +216,6 @@ func (c *Client) Connect(ctx context.Context) (err error) {
 	c.headers.Set("Client-Instance", hex.EncodeToString(randBytes(8)))
 	c.headers.Set("DACP-ID", hex.EncodeToString(randBytes(8)))
 	c.headers.Set("Active-Remote", strconv.FormatUint(uint64(randUint32()), 10))
-	c.lost.Store(false)
 
 	if c.opts.AirPlay2 {
 		return c.connectAirPlay2(local, remote, sessionID, addr)
@@ -240,16 +293,173 @@ func (c *Client) Connect(ctx context.Context) (err error) {
 	}
 
 	conn.SetDeadline(time.Time{})
-	c.input = make(chan []float32, 64)
-	c.stop = make(chan struct{})
-	c.stream = st
-	c.wg.Add(3)
-	go func() { defer c.wg.Done(); st.run(c.input, c.stop) }()
-	go func() { defer c.wg.Done(); st.serveControl() }()
-	go func() { defer c.wg.Done(); st.serveTiming() }()
-	c.connected = true
+	c.start(st, func(stop <-chan struct{}) { c.keepAlive(stop, "OPTIONS", "*", c.opts.KeepAlive) })
 	c.log.Info("connected to AirPlay receiver", "addr", addr, "encrypted", st.cipher != nil)
 	return nil
+}
+
+// start runs the session's goroutines, lets Send queue audio and sets the
+// receiver's volume. keepAlive runs until its channel closes.
+func (c *Client) start(st *stream, keepAlive func(stop <-chan struct{})) {
+	input := make(chan []float32, 64)
+	stop := make(chan struct{})
+	c.stop, c.stream = stop, st
+	c.wg.Add(4)
+	go func() { defer c.wg.Done(); st.run(input, stop) }()
+	go func() { defer c.wg.Done(); st.serveControl() }()
+	go func() { defer c.wg.Done(); st.serveTiming() }()
+	go func() { defer c.wg.Done(); keepAlive(stop) }()
+	c.lastSound.Store(time.Now().UnixNano())
+	c.mu.Lock()
+	c.input, c.live = input, true
+	c.mu.Unlock()
+	if err := c.sendVolume(); err != nil {
+		c.log.Debug("set volume", "err", err)
+	}
+}
+
+// keepAlive sends a request every interval. Two failures in a row mark the
+// connection lost, so the Manager reconnects: a speaker that was switched
+// off or left the network is noticed and picked up again when it returns.
+func (c *Client) keepAlive(stop <-chan struct{}, method, uri string, every time.Duration) {
+	t := time.NewTicker(every)
+	defer t.Stop()
+	failures := 0
+	for {
+		select {
+		case <-stop:
+			return
+		case <-t.C:
+		}
+		resp, err := c.requestWithin(requestTimeout, method, uri, nil, nil)
+		if err == nil && resp.StatusCode == 200 {
+			failures = 0
+			continue
+		}
+		select {
+		case <-stop:
+			return
+		default:
+		}
+		failures++
+		c.log.Debug("keep-alive failed", "method", method, "err", err, "failures", failures)
+		if failures >= 2 {
+			c.log.Warn("AirPlay receiver stopped answering")
+			c.lost.Store(true)
+			return
+		}
+	}
+}
+
+// watch closes the session after IdleTimeout of silence.
+func (c *Client) watch(stop <-chan struct{}) {
+	idle := c.opts.IdleTimeout
+	if idle < 0 {
+		return
+	}
+	t := time.NewTicker(min(time.Second, max(idle/4, time.Millisecond)))
+	defer t.Stop()
+	quiet := func() bool { return time.Since(time.Unix(0, c.lastSound.Load())) > idle }
+	for {
+		select {
+		case <-stop:
+			return
+		case <-t.C:
+		}
+		if !quiet() {
+			continue
+		}
+		c.sessMu.Lock()
+		select {
+		case <-stop:
+			c.sessMu.Unlock()
+			return
+		default:
+		}
+		c.mu.Lock()
+		live := c.live
+		c.mu.Unlock()
+		if live && quiet() && !c.lost.Load() {
+			c.log.Info("silent for a while, releasing the AirPlay receiver")
+			c.closeSession()
+		}
+		c.sessMu.Unlock()
+	}
+}
+
+// resume opens the session again after a release, in the background.
+func (c *Client) resume() {
+	c.mu.Lock()
+	if c.resuming || c.live || !c.connected {
+		c.mu.Unlock()
+		return
+	}
+	c.resuming = true
+	c.mu.Unlock()
+	go func() {
+		defer func() {
+			c.mu.Lock()
+			c.resuming = false
+			c.mu.Unlock()
+		}()
+		c.sessMu.Lock()
+		defer c.sessMu.Unlock()
+		c.mu.Lock()
+		ok := c.connected && !c.live
+		c.mu.Unlock()
+		if !ok {
+			return
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), handshakeTimeout)
+		defer cancel()
+		if err := c.open(ctx); err != nil {
+			// Let the Manager reconnect with its backoff.
+			c.log.Warn("could not reopen the AirPlay session", "err", err)
+			c.lost.Store(true)
+		}
+	}()
+}
+
+// SetVolume sets the receiver's own volume, 0 to 1, now if a session is
+// open and whenever one opens.
+func (c *Client) SetVolume(v float32) error {
+	c.volume.Store(math.Float32bits(max(0, min(1, v))))
+	c.hasVolume.Store(true)
+	c.mu.Lock()
+	live := c.live
+	c.mu.Unlock()
+	if !live {
+		return nil
+	}
+	return c.sendVolume()
+}
+
+// sendVolume sends the stored volume, if one was set.
+func (c *Client) sendVolume() error {
+	if !c.hasVolume.Load() {
+		return nil
+	}
+	h := textproto.MIMEHeader{}
+	h.Set("Content-Type", "text/parameters")
+	body := fmt.Sprintf("volume: %.6f\r\n", volumeDB(math.Float32frombits(c.volume.Load())))
+	resp, err := c.requestWithin(requestTimeout, "SET_PARAMETER", c.uri, h, []byte(body))
+	if err != nil {
+		return err
+	}
+	if resp.StatusCode != 200 {
+		return fmt.Errorf("airplay: receiver answered %d %s to a volume change", resp.StatusCode, resp.Reason)
+	}
+	return nil
+}
+
+// volumeDB converts a volume of 0 to 1 to AirPlay's scale: -30 dB to 0 dB,
+// and -144 for mute. It is the inverse of what the volume slider on an
+// iPhone sends.
+func volumeDB(v float32) float64 {
+	if v <= 0 {
+		return -144
+	}
+	return -30 + 30*float64(min(1, v))
 }
 
 // options sends OPTIONS with an Apple-Challenge. Receivers that require
@@ -278,6 +488,23 @@ func (c *Client) roundTrip(method string, h textproto.MIMEHeader, body []byte) (
 func (c *Client) request(method, uri string, h textproto.MIMEHeader, body []byte) (*response, error) {
 	c.rtspMu.Lock()
 	defer c.rtspMu.Unlock()
+	return c.requestLocked(method, uri, h, body)
+}
+
+// requestWithin is request with a deadline of its own, for requests made
+// while streaming, when the connection has none.
+func (c *Client) requestWithin(d time.Duration, method, uri string, h textproto.MIMEHeader, body []byte) (*response, error) {
+	c.rtspMu.Lock()
+	defer c.rtspMu.Unlock()
+	if c.conn == nil {
+		return nil, protocols.ErrNotConnected
+	}
+	c.conn.SetDeadline(time.Now().Add(d))
+	defer c.conn.SetDeadline(time.Time{})
+	return c.requestLocked(method, uri, h, body)
+}
+
+func (c *Client) requestLocked(method, uri string, h textproto.MIMEHeader, body []byte) (*response, error) {
 	c.cseq++
 	req := &request{Method: method, URI: uri, Header: textproto.MIMEHeader{}, Body: body}
 	for k, v := range c.headers {
@@ -319,27 +546,46 @@ func (c *Client) expectOK(resp *response, err error) error {
 
 // Disconnect stops streaming and ends the session.
 func (c *Client) Disconnect() error {
+	c.sessMu.Lock()
+	defer c.sessMu.Unlock()
 	c.mu.Lock()
-	defer c.mu.Unlock()
-	if !c.connected {
+	connected := c.connected
+	c.connected = false
+	c.mu.Unlock()
+	if !connected {
 		return nil
 	}
-	close(c.stop)
-	c.conn.SetDeadline(time.Now().Add(2 * time.Second))
-	if _, err := c.roundTrip("TEARDOWN", nil, nil); err != nil {
-		c.log.Debug("TEARDOWN failed", "err", err)
-	}
-	c.teardownLocked()
-	c.wg.Wait()
-	c.connected = false
+	close(c.watchStop)
+	c.closeSession()
 	c.log.Info("disconnected from AirPlay receiver")
 	return nil
 }
 
+// closeSession ends the session with the receiver, if one is open. sessMu
+// is held.
+func (c *Client) closeSession() {
+	c.mu.Lock()
+	live := c.live
+	c.live, c.input = false, nil
+	c.mu.Unlock()
+	if !live {
+		return
+	}
+	close(c.stop)
+	if _, err := c.requestWithin(2*time.Second, "TEARDOWN", c.uri, nil, nil); err != nil {
+		c.log.Debug("TEARDOWN failed", "err", err)
+	}
+	c.teardownLocked()
+	c.wg.Wait()
+}
+
 func (c *Client) teardownLocked() {
+	c.rtspMu.Lock()
 	if c.conn != nil {
 		c.conn.Close()
 	}
+	c.session = ""
+	c.rtspMu.Unlock()
 	if c.events != nil {
 		c.events.Close()
 		c.events = nil
@@ -347,7 +593,7 @@ func (c *Client) teardownLocked() {
 	for _, u := range c.udp {
 		u.Close()
 	}
-	c.udp, c.session = nil, ""
+	c.udp = nil
 }
 
 // Send queues audio in the internal format.
@@ -356,13 +602,31 @@ func (c *Client) Send(p protocols.Packet) error {
 		return fmt.Errorf("airplay: expected %+v audio, got %+v", audio.Internal, p.Format)
 	}
 	c.mu.Lock()
-	connected, input := c.connected, c.input
+	connected, live, input := c.connected, c.live, c.input
 	c.mu.Unlock()
 	if !connected {
 		return protocols.ErrNotConnected
 	}
 	if c.lost.Load() {
 		return protocols.ErrConnectionLost
+	}
+	sound := false
+	for _, v := range p.Samples {
+		if v > silent || v < -silent {
+			sound = true
+			break
+		}
+	}
+	if sound {
+		c.lastSound.Store(time.Now().UnixNano())
+	}
+	if !live {
+		// Released after a silence: open the session again when there is
+		// something to play. Audio is dropped until it is open.
+		if sound {
+			c.resume()
+		}
+		return nil
 	}
 	select {
 	case input <- p.Samples:

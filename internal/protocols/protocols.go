@@ -48,6 +48,16 @@ type Client interface {
 	Connected() bool
 }
 
+// VolumeSetter is a Client whose device has a volume of its own that
+// Air-Mixer can set, such as an AirPlay speaker. The Manager sends a
+// speaker's volume there instead of scaling its audio, which keeps the full
+// resolution at low volume and shows on the device.
+type VolumeSetter interface {
+	// SetVolume sets the device's volume, 0 to 1. It may be called before
+	// Connect; the client then applies it when it connects.
+	SetVolume(volume float32) error
+}
+
 var (
 	// ErrBufferFull is returned by Client.Send when audio was dropped.
 	ErrBufferFull = errors.New("output buffer full")

@@ -339,3 +339,55 @@ func TestMixerDrainsWhenOnlyEndedInputsRemain(t *testing.T) {
 		time.Sleep(5 * time.Millisecond)
 	}
 }
+
+func TestLimiter(t *testing.T) {
+	l := NewLimiter(20000)
+	quiet := []float32{0.5, -0.25, 1, -1, 0}
+	got := append([]float32(nil), quiet...)
+	l.Process(got)
+	for i := range quiet {
+		if got[i] != quiet[i] {
+			t.Fatalf("quiet audio changed: %v", got)
+		}
+	}
+	if l.Active() {
+		t.Fatal("active without a peak")
+	}
+
+	// A sine at twice full scale stays inside [-1, 1] and keeps its shape:
+	// after the first peak the gain barely moves, so the output is still
+	// close to a sine at full scale rather than a square wave.
+	loud := make([]float32, 4000)
+	for i := range loud {
+		loud[i] = 2 * float32(math.Sin(float64(i)*2*math.Pi/100))
+	}
+	l.Process(loud)
+	if !l.Active() {
+		t.Fatal("not active after a peak")
+	}
+	flat := 0
+	for i, s := range loud {
+		if s > 1 || s < -1 {
+			t.Fatalf("sample %d is %v", i, s)
+		}
+		if i > 200 && (s > 0.999 || s < -0.999) {
+			flat++
+		}
+	}
+	if flat > len(loud)/10 {
+		t.Errorf("%d of %d samples sit at full scale; the limiter is clipping", flat, len(loud))
+	}
+
+	// The level comes back once the peak has passed.
+	tail := make([]float32, 80000)
+	for i := range tail {
+		tail[i] = 0.5
+	}
+	l.Process(tail)
+	if l.Active() || tail[len(tail)-1] != 0.5 {
+		t.Errorf("gain did not recover: active %v, last %v", l.Active(), tail[len(tail)-1])
+	}
+	if tail[0] >= 0.5 {
+		t.Errorf("gain jumped back at once: first %v", tail[0])
+	}
+}
