@@ -97,7 +97,7 @@ jobs:
             sleep 1
           done
           docker exec airmixer wget -q -O - http://127.0.0.1:9001/api/protocols > protocols.json
-          jq -e '[.[] | select(.name == "spotify" or .name == "airplay2") | .available] == [true, true]' protocols.json
+          jq -e '[.[] | select(.kind == "server" and (.name == "spotify" or .name == "airplay2")) | .available] == [true, true]' protocols.json
           docker exec airmixer sh -c 'pgrep nqptp && pgrep avahi-daemon && pgrep dbus-daemon'
           test "$(docker exec airmixer sh -c 'stat -c %U /proc/$(pgrep -o airmixer)')" = airmixer
       - name: An AirPlay 2 input starts shairport-sync
