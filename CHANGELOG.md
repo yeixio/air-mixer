@@ -38,6 +38,10 @@ generated from its pull requests.
 
 ### Added
 
+- A "full" container image, tagged like the default one with `-full` on
+  the end, that includes `librespot` and an AirPlay 2 build of
+  `shairport-sync` with `nqptp`, so the Spotify Connect and AirPlay 2
+  inputs work in Docker.
 - Optional sign-in. Set a password in the web UI under Settings, or with
   `server.password` (`AIRMIXER_SERVER_PASSWORD`), and the web UI and the
   API ask for it; other programs use API tokens made on the same page

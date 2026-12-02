@@ -205,6 +205,7 @@ has all of them with comments.
 | Value | Default | Meaning |
 |-------|---------|---------|
 | `image.repository` | `ghcr.io/yeixio/air-mixer` | Multi-arch image (amd64, arm64, armv7) |
+| `image.tag` | the chart's version | A tag ending in `-full`, such as `edge-full`, adds `librespot` for the Spotify Connect input. The AirPlay 2 input needs helpers that run as root, which the chart doesn't allow yet |
 | `controller.hostNetwork` | `true` | Needed to advertise AirPlay receivers and discover speakers over mDNS |
 | `controller.airplayPortRange` | 48 ports from `controller.airplayPort` (49152-49199) | TCP ports the controller's AirPlay inputs take, in order, as `first-last` |
 | `controller.setup` | `{}` | Servers, clients and routes for the controller, as in the config file's `setup` section |

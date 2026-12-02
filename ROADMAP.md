@@ -13,12 +13,11 @@ longer.
 | Feature | Size | Notes |
 |---------|------|-------|
 | First release | S | Tag v0.1.0. The release pipeline (binaries, checksums, images) is in place and has never run. |
-| Receivers in the Docker image | M | Ship `librespot` and an AirPlay 2 build of `shairport-sync` with `nqptp`, as a `-full` image, so the Spotify Connect and AirPlay 2 inputs work in containers. Alpine packages neither; AirPlay 2 also needs Avahi beside it. |
 | Receiver jitter buffer | M | Reorder late packets and request retransmission (the sender side already answers requests), instead of dropping anything out of order. Fixes clicks on busy Wi-Fi. |
 
 Done from this list: sign-in for the API and web UI, the event stream,
-device volume and health checks for AirPlay outputs, idle release, and a
-limiter in the mixer.
+device volume and health checks for AirPlay outputs, idle release, a
+limiter in the mixer, and the receiver programs in a "full" Docker image.
 
 ## Next: a real controller
 
