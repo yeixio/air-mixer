@@ -40,6 +40,11 @@ type API struct {
 	version   string
 	streams   *httpstream.Registry
 	matinee   *matinee.Account
+	// flow says which routes have audio moving, for the route list.
+	flow flowTracker
+	// eventInterval overrides how often event streams look for changes;
+	// tests shorten it.
+	eventInterval time.Duration
 }
 
 // Options configures the API.
@@ -99,6 +104,7 @@ func New(opts Options) http.Handler {
 
 	mux.HandleFunc("GET /api/protocols", a.listProtocols)
 	mux.HandleFunc("GET /api/status", a.status)
+	mux.HandleFunc("GET /api/events", a.events)
 	mux.HandleFunc("GET /api/discovery", a.discoverAll)
 	mux.HandleFunc("GET /api/discovery/{protocol}", a.discoverProtocol)
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) {

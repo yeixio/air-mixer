@@ -2149,20 +2149,22 @@
             await refresh();
             // A second look soon after, so what's playing shows quickly.
             setTimeout(refresh, 1000);
-            setInterval(refresh, POLL_MS);
+            startEvents();
         };
 
         // ---- Live state ----
         //
-        // The page keeps the API's lists and polls them, so speaker cards,
-        // sources and the routes table show what plays now. A route counts
-        // as playing while its sample counter grows between two polls.
+        // The page keeps the API's lists, so speaker cards, sources and the
+        // routes table show what plays now. The server pushes each list
+        // over /api/events when it changes; while that stream is down the
+        // page polls instead. A route counts as playing while the server
+        // says audio is flowing through it.
 
         const POLL_MS = 3000;
         const JSON_HEADERS = { 'Content-Type': 'application/json' };
         const live = { servers: [], clients: [], routes: [], adapters: {}, loaded: false, failed: false };
-        let lastSamples = new Map(); // route id -> samples_routed at the last poll
-        let flowing = new Set();     // route ids whose audio moved since the last poll
+        let flowing = new Set();     // route ids with audio moving through them
+        let pollTimer = null;
         const selected = new Set();  // speaker ids picked to group
         let refreshQueue = Promise.resolve();
 
@@ -2187,15 +2189,7 @@
                 live.clients = Array.isArray(clients) ? clients : [];
                 live.routes = Array.isArray(routes) ? routes : [];
                 live.adapters = Object.fromEntries((status.adapters || []).map(a => [a.id, a]));
-                const samples = new Map();
-                const moving = new Set();
-                for (const r of live.routes) {
-                    const n = r.samples_routed || 0;
-                    samples.set(r.id, n);
-                    if (r.active && lastSamples.has(r.id) && n > lastSamples.get(r.id)) moving.add(r.id);
-                }
-                lastSamples = samples;
-                flowing = moving;
+                flowing = new Set(live.routes.filter(r => r.flowing).map(r => r.id));
                 live.loaded = true;
                 live.failed = false;
                 renderStatus(status);
@@ -2208,6 +2202,49 @@
                 renderStatus(null);
             }
             renderAll();
+        }
+
+        function startPolling() {
+            if (!pollTimer) pollTimer = setInterval(refresh, POLL_MS);
+        }
+
+        function stopPolling() {
+            clearInterval(pollTimer);
+            pollTimer = null;
+        }
+
+        // Follows the server's event stream. The browser reconnects it by
+        // itself; the page polls in the meantime, and in browsers without
+        // EventSource.
+        function startEvents() {
+            if (!window.EventSource) {
+                startPolling();
+                return;
+            }
+            const es = new EventSource(`${API_BASE}/events`);
+            es.onopen = stopPolling;
+            es.onerror = startPolling;
+            const on = (name, apply) => es.addEventListener(name, e => {
+                try {
+                    apply(JSON.parse(e.data));
+                } catch (err) {
+                    console.error('[Events]', name, err);
+                    return;
+                }
+                live.loaded = true;
+                live.failed = false;
+                renderAll();
+            });
+            on('servers', d => { live.servers = Array.isArray(d) ? d : []; });
+            on('clients', d => { live.clients = Array.isArray(d) ? d : []; });
+            on('routes', d => {
+                live.routes = Array.isArray(d) ? d : [];
+                flowing = new Set(live.routes.filter(r => r.flowing).map(r => r.id));
+            });
+            on('status', d => {
+                live.adapters = Object.fromEntries((d.adapters || []).map(a => [a.id, a]));
+                renderStatus(d);
+            });
         }
 
         function renderStatus(data) {
