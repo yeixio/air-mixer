@@ -38,6 +38,10 @@ generated from its pull requests.
 
 ### Added
 
+- Scenes. Save which source each speaker plays, and how loud, under a
+  name, and bring it back with one tap from the Speakers page, with `POST
+  /api/scenes/{id}/apply`, or from Home Assistant, where every scene is a
+  scene entity. Select speakers first to save only those.
 - Home Assistant controls each speaker: its media player has a volume, a
   source picker, on and off, and grouping (join makes other speakers play
   the same source), and shows the track and cover its source is playing

@@ -253,5 +253,25 @@
     "noTokens": "Belum ada token",
     "revoke": "Batalkan",
     "tokenFailed": "Tidak dapat menukar token"
+  },
+  "scenes": {
+    "title": "Suasana",
+    "what": "Tetapkan pembesar suara mengikut citarasa anda, kemudian simpan sebagai suasana untuk dikembalikan dengan satu ketikan.",
+    "save": "Simpan suasana",
+    "saveTitle": "Simpan suasana",
+    "namePlaceholder": "Malam wayang",
+    "hintAll": "Menyimpan apa yang sedang dimainkan oleh setiap pembesar suara yang dihidupkan, dan sekuat mana.",
+    "hintSelected": "Menyimpan pembesar suara yang dipilih sahaja: apa yang sedang dimainkan, dan sekuat mana.",
+    "replaces": "Sudah ada suasana dengan nama ini. Menyimpan akan menggantikannya.",
+    "saved": "Suasana disimpan",
+    "saveFailed": "Tidak dapat menyimpan suasana",
+    "applied": "Suasana dihidupkan: {{name}}",
+    "appliedPartly": "Sesetengah pembesar suara atau sumbernya tidak lagi wujud dan dilangkau.",
+    "applyFailed": "Tidak dapat menghidupkan suasana",
+    "deleteTitle": "Padam suasana ini?",
+    "deleteMessage": "Apa yang sedang dimainkan tidak berubah.",
+    "deleted": "Suasana dipadam",
+    "deleteFailed": "Tidak dapat memadam suasana",
+    "delete": "Padam suasana {{name}}"
   }
 }

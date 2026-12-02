@@ -49,5 +49,7 @@
   "too_many_attempts": "Terlalu banyak kata sandi yang salah. Coba lagi dalam satu menit.",
   "password_length": "Kata sandi memerlukan sedikitnya {{min}} karakter dan paling banyak 72",
   "password_managed": "Kata sandi ditetapkan di konfigurasi Air-Mixer dan tidak dapat diubah di sini.",
-  "session_required": "Masuk dengan kata sandi untuk mengubah ini; token API tidak bisa"
+  "session_required": "Masuk dengan kata sandi untuk mengubah ini; token API tidak bisa",
+  "scene_name_taken": "Sudah ada suasana bernama \"{{name}}\"",
+  "scene_empty": "Tidak ada speaker untuk disimpan dalam suasana"
 }

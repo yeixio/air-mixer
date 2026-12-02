@@ -49,5 +49,7 @@
   "too_many_attempts": "Troppe password errate. Riprova tra un minuto.",
   "password_length": "Una password deve avere almeno {{min}} caratteri e non più di 72",
   "password_managed": "La password è impostata nella configurazione di Air-Mixer e non può essere modificata qui.",
-  "session_required": "Accedi con la password per modificare questa impostazione; con un token API non è possibile"
+  "session_required": "Accedi con la password per modificare questa impostazione; con un token API non è possibile",
+  "scene_name_taken": "Esiste già una scena chiamata \"{{name}}\"",
+  "scene_empty": "Non ci sono altoparlanti da salvare nella scena"
 }

@@ -254,5 +254,25 @@
     "noTokens": "Még nincsenek tokenek",
     "revoke": "Visszavonás",
     "tokenFailed": "Nem sikerült módosítani a tokeneket"
+  },
+  "scenes": {
+    "title": "Jelenetek",
+    "what": "Állítsd be a hangszórókat úgy, ahogy szereted, majd mentsd el jelenetként, hogy egy koppintással visszahozhasd.",
+    "save": "Jelenet mentése",
+    "saveTitle": "Jelenet mentése",
+    "namePlaceholder": "Filmest",
+    "hintAll": "Elmenti, mit játszik most minden bekapcsolt hangszóró, és milyen hangosan.",
+    "hintSelected": "Csak a kijelölt hangszórókat menti: mit játszanak most, és milyen hangosan.",
+    "replaces": "Már van ilyen nevű jelenet. A mentés felülírja.",
+    "saved": "Jelenet elmentve",
+    "saveFailed": "Nem sikerült menteni a jelenetet",
+    "applied": "Jelenet bekapcsolva: {{name}}",
+    "appliedPartly": "Néhány hangszórója vagy forrása már nem létezik, ezeket kihagytuk.",
+    "applyFailed": "Nem sikerült bekapcsolni a jelenetet",
+    "deleteTitle": "Törlöd ezt a jelenetet?",
+    "deleteMessage": "Ami most szól, nem változik.",
+    "deleted": "Jelenet törölve",
+    "deleteFailed": "Nem sikerült törölni a jelenetet",
+    "delete": "A(z) {{name}} jelenet törlése"
   }
 }

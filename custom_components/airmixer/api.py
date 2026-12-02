@@ -85,6 +85,19 @@ class AirMixerClient:
         """Return the routes: which source plays on which outputs."""
         return await self._request("GET", "/api/routes") or []
 
+    async def scenes(self) -> list[dict[str, Any]]:
+        """Return the saved scenes; none from a server too old to have them."""
+        try:
+            return await self._request("GET", "/api/scenes") or []
+        except (AirMixerAuthError, AirMixerConnectionError):
+            raise
+        except AirMixerError:
+            return []
+
+    async def apply_scene(self, scene_id: str) -> dict[str, Any]:
+        """Put a scene's speakers back on their sources and volumes."""
+        return await self._request("POST", f"/api/scenes/{scene_id}/apply") or {}
+
     async def set_volume(self, output_id: str, volume: float) -> None:
         """Set an output's own volume, 0 to 1."""
         await self._request(

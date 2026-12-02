@@ -49,5 +49,7 @@
   "too_many_attempts": "For mange feil passord. Prøv igjen om et minutt.",
   "password_length": "Et passord trenger minst {{min}} tegn og høyst 72",
   "password_managed": "Passordet er angitt i konfigurasjonen til Air-Mixer og kan ikke endres her.",
-  "session_required": "Logg inn med passordet for å endre dette; det går ikke med et API-token"
+  "session_required": "Logg inn med passordet for å endre dette; det går ikke med et API-token",
+  "scene_name_taken": "Det finnes allerede en scene som heter \"{{name}}\"",
+  "scene_empty": "Det er ingen høyttalere å lagre i scenen"
 }

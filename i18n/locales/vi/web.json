@@ -253,5 +253,25 @@
     "noTokens": "Chưa có mã thông báo",
     "revoke": "Thu hồi",
     "tokenFailed": "Không thể thay đổi mã thông báo"
+  },
+  "scenes": {
+    "title": "Cảnh",
+    "what": "Thiết lập loa theo ý bạn, rồi lưu lại thành một cảnh để gọi lại chỉ với một lần chạm.",
+    "save": "Lưu cảnh",
+    "saveTitle": "Lưu một cảnh",
+    "namePlaceholder": "Đêm xem phim",
+    "hintAll": "Lưu những gì mỗi loa đang bật đang phát, và âm lượng của nó.",
+    "hintSelected": "Chỉ lưu các loa đã chọn: những gì chúng đang phát, và âm lượng.",
+    "replaces": "Đã có một cảnh mang tên này. Lưu sẽ thay thế cảnh đó.",
+    "saved": "Đã lưu cảnh",
+    "saveFailed": "Không thể lưu cảnh",
+    "applied": "Đã bật cảnh: {{name}}",
+    "appliedPartly": "Một số loa hoặc nguồn của cảnh không còn tồn tại và đã bị bỏ qua.",
+    "applyFailed": "Không thể bật cảnh",
+    "deleteTitle": "Xóa cảnh này?",
+    "deleteMessage": "Những gì đang phát sẽ không thay đổi.",
+    "deleted": "Đã xóa cảnh",
+    "deleteFailed": "Không thể xóa cảnh",
+    "delete": "Xóa cảnh {{name}}"
   }
 }

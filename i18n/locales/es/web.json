@@ -255,5 +255,25 @@
     "noTokens": "Aún no hay tokens",
     "revoke": "Revocar",
     "tokenFailed": "No se pudieron cambiar los tokens"
+  },
+  "scenes": {
+    "title": "Escenas",
+    "what": "Deja los altavoces como te gusta y guárdalo como una escena para recuperarlo con un toque.",
+    "save": "Guardar escena",
+    "saveTitle": "Guardar una escena",
+    "namePlaceholder": "Noche de cine",
+    "hintAll": "Guarda lo que reproduce ahora cada altavoz encendido y a qué volumen.",
+    "hintSelected": "Guarda solo los altavoces seleccionados: lo que reproducen ahora y a qué volumen.",
+    "replaces": "Ya hay una escena con este nombre. Al guardar se reemplaza.",
+    "saved": "Escena guardada",
+    "saveFailed": "No se pudo guardar la escena",
+    "applied": "Escena activada: {{name}}",
+    "appliedPartly": "Algunos de sus altavoces o fuentes ya no existen y se omitieron.",
+    "applyFailed": "No se pudo activar la escena",
+    "deleteTitle": "¿Eliminar esta escena?",
+    "deleteMessage": "Lo que está sonando no cambia.",
+    "deleted": "Escena eliminada",
+    "deleteFailed": "No se pudo eliminar la escena",
+    "delete": "Eliminar la escena {{name}}"
   }
 }

@@ -253,5 +253,25 @@
     "noTokens": "Belum ada token",
     "revoke": "Cabut",
     "tokenFailed": "Tidak dapat mengubah token"
+  },
+  "scenes": {
+    "title": "Suasana",
+    "what": "Atur speaker sesuai keinginan Anda, lalu simpan sebagai suasana agar bisa dikembalikan dengan satu ketukan.",
+    "save": "Simpan suasana",
+    "saveTitle": "Simpan suasana",
+    "namePlaceholder": "Malam film",
+    "hintAll": "Menyimpan apa yang sedang diputar setiap speaker yang menyala, dan seberapa keras.",
+    "hintSelected": "Hanya menyimpan speaker yang dipilih: apa yang sedang diputar, dan seberapa keras.",
+    "replaces": "Sudah ada suasana dengan nama ini. Menyimpan akan menggantinya.",
+    "saved": "Suasana disimpan",
+    "saveFailed": "Tidak dapat menyimpan suasana",
+    "applied": "Suasana aktif: {{name}}",
+    "appliedPartly": "Beberapa speaker atau sumbernya sudah tidak ada dan dilewati.",
+    "applyFailed": "Tidak dapat mengaktifkan suasana",
+    "deleteTitle": "Hapus suasana ini?",
+    "deleteMessage": "Yang sedang diputar tidak berubah.",
+    "deleted": "Suasana dihapus",
+    "deleteFailed": "Tidak dapat menghapus suasana",
+    "delete": "Hapus suasana {{name}}"
   }
 }

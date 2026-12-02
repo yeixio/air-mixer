@@ -255,5 +255,25 @@
     "noTokens": "Ainda não há tokens",
     "revoke": "Revogar",
     "tokenFailed": "Não foi possível alterar os tokens"
+  },
+  "scenes": {
+    "title": "Cenas",
+    "what": "Deixe as caixas de som do jeito que você gosta e salve isso como uma cena para trazer de volta com um toque.",
+    "save": "Salvar cena",
+    "saveTitle": "Salvar uma cena",
+    "namePlaceholder": "Noite de filme",
+    "hintAll": "Salva o que cada caixa de som ligada está tocando agora, e em que volume.",
+    "hintSelected": "Salva apenas as caixas de som selecionadas: o que estão tocando agora, e em que volume.",
+    "replaces": "Já existe uma cena com este nome. Salvar a substitui.",
+    "saved": "Cena salva",
+    "saveFailed": "Não foi possível salvar a cena",
+    "applied": "Cena ativada: {{name}}",
+    "appliedPartly": "Algumas das caixas de som ou fontes dela não existem mais e foram ignoradas.",
+    "applyFailed": "Não foi possível ativar a cena",
+    "deleteTitle": "Excluir esta cena?",
+    "deleteMessage": "O que está tocando não muda.",
+    "deleted": "Cena excluída",
+    "deleteFailed": "Não foi possível excluir a cena",
+    "delete": "Excluir a cena {{name}}"
   }
 }

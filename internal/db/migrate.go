@@ -15,6 +15,20 @@ var migrations = []func(context.Context, *sql.Tx) error{
 	migrateDestNamesToJSON,
 	migrateClientVolume,
 	migrateAuthTokens,
+	migrateScenes,
+}
+
+// migrateScenes adds saved scenes: which source each speaker plays, and how
+// loud, under a name.
+func migrateScenes(ctx context.Context, tx *sql.Tx) error {
+	_, err := tx.ExecContext(ctx, `CREATE TABLE scenes (
+		id TEXT PRIMARY KEY,
+		name TEXT NOT NULL UNIQUE COLLATE NOCASE,
+		speakers TEXT NOT NULL DEFAULT '[]',
+		created_at DATETIME NOT NULL,
+		updated_at DATETIME NOT NULL
+	)`)
+	return err
 }
 
 // migrateAuthTokens adds the sessions and API tokens of the optional

@@ -34,6 +34,8 @@ class AirMixerData:
     sources: dict[str, dict[str, Any]] = field(default_factory=dict)
     # Which source plays where, from GET /api/routes.
     routes: list[dict[str, Any]] = field(default_factory=list)
+    # Saved scenes by ID, from GET /api/scenes.
+    scenes: dict[str, dict[str, Any]] = field(default_factory=dict)
     # Playbacks in progress.
     playback: list[dict[str, Any]] = field(default_factory=list)
     # When the snapshot was taken.
@@ -90,6 +92,7 @@ class AirMixerCoordinator(DataUpdateCoordinator[AirMixerData]):
             clients = await self.client.clients()
             servers = await self.client.servers()
             routes = await self.client.routes()
+            scenes = await self.client.scenes()
             status = await self.client.status()
             playback = await self.client.playback()
         except AirMixerAuthError as err:
@@ -102,6 +105,7 @@ class AirMixerCoordinator(DataUpdateCoordinator[AirMixerData]):
             outputs={c["id"]: c for c in clients},
             sources={s["id"]: s for s in servers},
             routes=routes,
+            scenes={s["id"]: s for s in scenes},
             adapters={a["id"]: a for a in status.get("adapters") or []},
             playback=playback,
             fetched_at=dt_util.utcnow(),

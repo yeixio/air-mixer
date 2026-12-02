@@ -255,5 +255,25 @@
     "noTokens": "Aucun jeton pour l'instant",
     "revoke": "Révoquer",
     "tokenFailed": "Impossible de modifier les jetons"
+  },
+  "scenes": {
+    "title": "Scènes",
+    "what": "Réglez vos enceintes comme vous les aimez, puis enregistrez cela comme une scène à retrouver d'un geste.",
+    "save": "Enregistrer la scène",
+    "saveTitle": "Enregistrer une scène",
+    "namePlaceholder": "Soirée cinéma",
+    "hintAll": "Enregistre ce que chaque enceinte allumée joue en ce moment, et à quel volume.",
+    "hintSelected": "Enregistre uniquement les enceintes sélectionnées : ce qu'elles jouent en ce moment, et à quel volume.",
+    "replaces": "Une scène porte déjà ce nom. L'enregistrement la remplace.",
+    "saved": "Scène enregistrée",
+    "saveFailed": "Impossible d'enregistrer la scène",
+    "applied": "Scène activée : {{name}}",
+    "appliedPartly": "Certaines de ses enceintes ou sources n'existent plus et ont été ignorées.",
+    "applyFailed": "Impossible d'activer la scène",
+    "deleteTitle": "Supprimer cette scène ?",
+    "deleteMessage": "Ce qui est en cours de lecture ne change pas.",
+    "deleted": "Scène supprimée",
+    "deleteFailed": "Impossible de supprimer la scène",
+    "delete": "Supprimer la scène {{name}}"
   }
 }

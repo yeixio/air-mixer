@@ -78,6 +78,10 @@ Each output's media player is also a controller for that speaker:
 
 The **All outputs** player only plays what Home Assistant sends it.
 
+Each scene saved in Air-Mixer (which source plays on which speakers, and
+how loud) is a **scene** entity; `scene.turn_on` recalls it. Scenes are
+saved and deleted in Air-Mixer's web UI, and follow along here.
+
 ## Speech
 
 `tts.speak` sends speech as an announcement, which ducks other audio:

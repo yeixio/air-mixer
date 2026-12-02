@@ -98,6 +98,12 @@ def playback() -> list[dict[str, Any]]:
 
 
 @pytest.fixture
+def scenes() -> list[dict[str, Any]]:
+    """The scenes the mock server reports; tests may change it."""
+    return [{"id": "scene-1", "name": "Movie night", "speakers": []}]
+
+
+@pytest.fixture
 def routes() -> list[dict[str, Any]]:
     """The routes the mock server reports; tests may append to it."""
     return []
@@ -108,8 +114,21 @@ def server(
     aioclient_mock: AiohttpClientMocker,
     playback: list[dict[str, Any]],
     routes: list[dict[str, Any]],
+    scenes: list[dict[str, Any]],
 ) -> AiohttpClientMocker:
     """Mock an Air-Mixer server."""
+
+    async def list_scenes(method, url, data):
+        from pytest_homeassistant_custom_component.test_util.aiohttp import (
+            AiohttpClientMockResponse,
+        )
+
+        return AiohttpClientMockResponse(method, url, json=scenes)
+
+    aioclient_mock.get(f"{BASE}/api/scenes", side_effect=list_scenes)
+    aioclient_mock.post(
+        f"{BASE}/api/scenes/scene-1/apply", json={"applied": 2, "skipped": []}
+    )
     aioclient_mock.get(f"{BASE}/api/servers", json=SERVERS)
 
     async def list_routes(method, url, data):

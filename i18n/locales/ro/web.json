@@ -255,5 +255,25 @@
     "noTokens": "Încă nu există tokenuri",
     "revoke": "Revocă",
     "tokenFailed": "Tokenurile nu au putut fi modificate"
+  },
+  "scenes": {
+    "title": "Scene",
+    "what": "Aranjează boxele cum îți place, apoi salvează totul ca scenă, ca să o readuci cu o atingere.",
+    "save": "Salvează scena",
+    "saveTitle": "Salvează o scenă",
+    "namePlaceholder": "Seară de film",
+    "hintAll": "Salvează ce redă acum fiecare boxă pornită și cât de tare.",
+    "hintSelected": "Salvează doar boxele selectate: ce redau acum și cât de tare.",
+    "replaces": "Există deja o scenă cu acest nume. Salvarea o înlocuiește.",
+    "saved": "Scenă salvată",
+    "saveFailed": "Scena nu a putut fi salvată",
+    "applied": "Scenă activată: {{name}}",
+    "appliedPartly": "Unele dintre boxele sau sursele ei nu mai există și au fost omise.",
+    "applyFailed": "Scena nu a putut fi activată",
+    "deleteTitle": "Ștergi această scenă?",
+    "deleteMessage": "Ce se redă acum nu se schimbă.",
+    "deleted": "Scenă ștearsă",
+    "deleteFailed": "Scena nu a putut fi ștearsă",
+    "delete": "Șterge scena {{name}}"
   }
 }

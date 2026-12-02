@@ -254,5 +254,25 @@
     "noTokens": "Ei vielä tunnuksia",
     "revoke": "Mitätöi",
     "tokenFailed": "Tunnusten muuttaminen epäonnistui"
+  },
+  "scenes": {
+    "title": "Tilanteet",
+    "what": "Aseta kaiuttimet mieleiseksesi ja tallenna se tilanteeksi, jonka saat takaisin yhdellä napautuksella.",
+    "save": "Tallenna tilanne",
+    "saveTitle": "Tallenna tilanne",
+    "namePlaceholder": "Leffailta",
+    "hintAll": "Tallentaa, mitä kukin päällä oleva kaiutin toistaa nyt ja kuinka kovaa.",
+    "hintSelected": "Tallentaa vain valitut kaiuttimet: mitä ne toistavat nyt ja kuinka kovaa.",
+    "replaces": "Tämän niminen tilanne on jo olemassa. Tallennus korvaa sen.",
+    "saved": "Tilanne tallennettu",
+    "saveFailed": "Tilannetta ei voitu tallentaa",
+    "applied": "Tilanne päällä: {{name}}",
+    "appliedPartly": "Osaa sen kaiuttimista tai lähteistä ei enää ole, ja ne ohitettiin.",
+    "applyFailed": "Tilannetta ei voitu ottaa käyttöön",
+    "deleteTitle": "Poistetaanko tämä tilanne?",
+    "deleteMessage": "Se, mikä soi nyt, ei muutu.",
+    "deleted": "Tilanne poistettu",
+    "deleteFailed": "Tilannetta ei voitu poistaa",
+    "delete": "Poista tilanne {{name}}"
   }
 }

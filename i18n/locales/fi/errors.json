@@ -49,5 +49,7 @@
   "too_many_attempts": "Liian monta väärää salasanaa. Yritä uudelleen minuutin kuluttua.",
   "password_length": "Salasanassa on oltava vähintään {{min}} ja enintään 72 merkkiä",
   "password_managed": "Salasana on asetettu Air-Mixerin määrityksissä, eikä sitä voi muuttaa täällä.",
-  "session_required": "Kirjaudu salasanalla muuttaaksesi tätä; API-tunnuksella se ei onnistu"
+  "session_required": "Kirjaudu salasanalla muuttaaksesi tätä; API-tunnuksella se ei onnistu",
+  "scene_name_taken": "Tilanne nimeltä \"{{name}}\" on jo olemassa",
+  "scene_empty": "Ei kaiuttimia tallennettavaksi tilanteeseen"
 }

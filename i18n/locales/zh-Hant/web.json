@@ -253,5 +253,25 @@
     "noTokens": "尚無權杖",
     "revoke": "撤銷",
     "tokenFailed": "無法變更權杖"
+  },
+  "scenes": {
+    "title": "場景",
+    "what": "把揚聲器調成你喜歡的樣子,然後存成場景,輕點一下即可恢復。",
+    "save": "儲存場景",
+    "saveTitle": "儲存場景",
+    "namePlaceholder": "電影之夜",
+    "hintAll": "儲存每個已開啟的揚聲器現在播放的內容和音量。",
+    "hintSelected": "只儲存所選的揚聲器:它們現在播放的內容和音量。",
+    "replaces": "已有同名場景。儲存將取代它。",
+    "saved": "場景已儲存",
+    "saveFailed": "無法儲存場景",
+    "applied": "場景已開啟:{{name}}",
+    "appliedPartly": "其中一些揚聲器或音源已不存在,已略過。",
+    "applyFailed": "無法開啟場景",
+    "deleteTitle": "刪除此場景?",
+    "deleteMessage": "正在播放的內容不會改變。",
+    "deleted": "場景已刪除",
+    "deleteFailed": "無法刪除場景",
+    "delete": "刪除場景 {{name}}"
   }
 }

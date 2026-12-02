@@ -256,5 +256,25 @@
     "noTokens": "Zatím žádné tokeny",
     "revoke": "Zrušit platnost",
     "tokenFailed": "Tokeny se nepodařilo změnit"
+  },
+  "scenes": {
+    "title": "Scény",
+    "what": "Nastavte reproduktory podle sebe a uložte to jako scénu, kterou vrátíte jedním klepnutím.",
+    "save": "Uložit scénu",
+    "saveTitle": "Uložit scénu",
+    "namePlaceholder": "Filmový večer",
+    "hintAll": "Uloží, co teď hraje každý zapnutý reproduktor a jak hlasitě.",
+    "hintSelected": "Uloží jen vybrané reproduktory: co teď hrají a jak hlasitě.",
+    "replaces": "Scéna s tímto názvem už existuje. Uložením ji nahradíte.",
+    "saved": "Scéna uložena",
+    "saveFailed": "Scénu se nepodařilo uložit",
+    "applied": "Scéna zapnuta: {{name}}",
+    "appliedPartly": "Některé její reproduktory nebo zdroje už neexistují a byly přeskočeny.",
+    "applyFailed": "Scénu se nepodařilo zapnout",
+    "deleteTitle": "Smazat tuto scénu?",
+    "deleteMessage": "To, co právě hraje, se nezmění.",
+    "deleted": "Scéna smazána",
+    "deleteFailed": "Scénu se nepodařilo smazat",
+    "delete": "Smazat scénu {{name}}"
   }
 }

@@ -254,5 +254,25 @@
     "noTokens": "No tokens yet",
     "revoke": "Revoke",
     "tokenFailed": "Couldn't change the tokens"
+  },
+  "scenes": {
+    "title": "Scenes",
+    "what": "Set your speakers the way you like them, then save that as a scene to bring it back with one tap.",
+    "save": "Save scene",
+    "saveTitle": "Save a scene",
+    "namePlaceholder": "Movie night",
+    "hintAll": "Saves what every speaker that is on plays now, and how loud.",
+    "hintSelected": "Saves only the selected speakers: what they play now, and how loud.",
+    "replaces": "There's already a scene with this name. Saving replaces it.",
+    "saved": "Scene saved",
+    "saveFailed": "Couldn't save the scene",
+    "applied": "Scene on: {{name}}",
+    "appliedPartly": "Some of its speakers or sources no longer exist and were skipped.",
+    "applyFailed": "Couldn't turn the scene on",
+    "deleteTitle": "Delete this scene?",
+    "deleteMessage": "What's playing doesn't change.",
+    "deleted": "Scene deleted",
+    "deleteFailed": "Couldn't delete the scene",
+    "delete": "Delete scene {{name}}"
   }
 }

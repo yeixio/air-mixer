@@ -49,5 +49,7 @@
   "too_many_attempts": "Příliš mnoho nesprávných hesel. Zkuste to znovu za minutu.",
   "password_length": "Heslo musí mít alespoň {{min}} znaků a nejvýše 72",
   "password_managed": "Heslo je nastaveno v konfiguraci Air-Mixeru a zde ho nelze změnit.",
-  "session_required": "Pro tuto změnu se přihlaste heslem; s tokenem API to nejde"
+  "session_required": "Pro tuto změnu se přihlaste heslem; s tokenem API to nejde",
+  "scene_name_taken": "Scéna s názvem „{{name}}“ už existuje",
+  "scene_empty": "Nejsou žádné reproduktory, které by šlo do scény uložit"
 }

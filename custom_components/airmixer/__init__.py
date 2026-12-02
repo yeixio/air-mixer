@@ -40,7 +40,7 @@ from .const import (
 )
 from .coordinator import AirMixerConfigEntry, AirMixerCoordinator
 
-PLATFORMS = [Platform.MEDIA_PLAYER]
+PLATFORMS = [Platform.MEDIA_PLAYER, Platform.SCENE]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 ATTR_MEDIA = "media_content_id"
