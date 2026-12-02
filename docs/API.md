@@ -198,9 +198,12 @@ these two calls are what each speaker's card uses.
 | PUT | `/api/clients/{id}/volume` | `{"volume": 0.6}` | Sets the speaker's own volume, 0 to 1; returns the client |
 | PUT | `/api/clients/{id}/source` | `{"source": "Jazz FM"}` | Makes the speaker play one source, by the server's name, or nothing with `""`; returns the routes as they now are |
 
-A speaker's `volume` scales every route that plays on it, on top of the
-route's own volume, and changes without reconnecting the speaker. New
-clients start at 1; `POST` and `PUT /api/clients` ignore the field.
+A speaker's `volume` applies on top of each route's own volume, and
+changes without reconnecting the speaker. AirPlay and AirPlay 2 speakers
+are told their volume, as an iPhone does, so the speaker itself turns up
+or down (0 mutes it, and the rest covers AirPlay's 30 dB range). For
+other speakers Air-Mixer scales the audio it sends. New clients start at
+1; `POST` and `PUT /api/clients` ignore the field.
 
 Picking a source edits the stored routes, so the routes table always
 shows what plays where. The speaker leaves every enabled route from

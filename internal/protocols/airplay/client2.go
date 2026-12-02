@@ -180,15 +180,8 @@ func (c *Client) connectAirPlay2(local, remote net.IP, sessionID uint32, addr st
 	c.udp = append(c.udp, st.audio)
 
 	c.conn.SetDeadline(time.Time{})
-	c.input = make(chan []float32, 64)
-	c.stop = make(chan struct{})
-	c.stream = st
-	c.wg.Add(4)
-	go func() { defer c.wg.Done(); st.run(c.input, c.stop) }()
-	go func() { defer c.wg.Done(); st.serveControl() }()
-	go func() { defer c.wg.Done(); st.serveTiming() }()
-	go func() { defer c.wg.Done(); c.feedback(c.stop) }()
-	c.connected = true
+	// Feedback keeps the session alive.
+	c.start(st, func(stop <-chan struct{}) { c.keepAlive(stop, "POST", "/feedback", feedbackEvery) })
 	c.log.Info("connected to AirPlay 2 receiver", "addr", addr)
 	return nil
 }
@@ -257,39 +250,6 @@ func (c *Client) openEvents(remote net.IP, port int, secret []byte) error {
 		}
 	}()
 	return nil
-}
-
-// feedback keeps the session alive. Two failures in a row mark the
-// connection lost, so the Manager reconnects.
-func (c *Client) feedback(stop <-chan struct{}) {
-	t := time.NewTicker(feedbackEvery)
-	defer t.Stop()
-	failures := 0
-	for {
-		select {
-		case <-stop:
-			return
-		case <-t.C:
-		}
-		c.conn.SetDeadline(time.Now().Add(5 * time.Second))
-		resp, err := c.request("POST", "/feedback", nil, nil)
-		c.conn.SetDeadline(time.Time{})
-		if err == nil && resp.StatusCode == 200 {
-			failures = 0
-			continue
-		}
-		select {
-		case <-stop:
-			return
-		default:
-		}
-		failures++
-		c.log.Debug("AirPlay 2 feedback failed", "err", err, "failures", failures)
-		if failures >= 2 {
-			c.lost.Store(true)
-			return
-		}
-	}
 }
 
 // sealAudio appends payload, encrypted, to the RTP header in pkt: the

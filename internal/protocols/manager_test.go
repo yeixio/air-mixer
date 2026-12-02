@@ -344,3 +344,35 @@ func TestServerStatusShowsErr(t *testing.T) {
 		t.Errorf("status %+v", st)
 	}
 }
+
+// volumeClient is a fakeClient whose device has a volume.
+type volumeClient struct {
+	*fakeClient
+	volume chan float32
+}
+
+func (c *volumeClient) SetVolume(v float32) error { c.volume <- v; return nil }
+
+func TestManagerClientVolume(t *testing.T) {
+	m := NewManager(newFakeRouter(), quiet)
+	defer m.Close()
+	if m.SetClientVolume("missing", 0.5) {
+		t.Error("an unknown client took a volume")
+	}
+	if err := m.AddClient(&fakeClient{id: "plain", sent: make(chan []float32, 1)}); err != nil {
+		t.Fatal(err)
+	}
+	if m.SetClientVolume("plain", 0.5) {
+		t.Error("a client without a volume took one")
+	}
+	c := &volumeClient{fakeClient: &fakeClient{id: "device", sent: make(chan []float32, 1)}, volume: make(chan float32, 1)}
+	if err := m.AddClient(c); err != nil {
+		t.Fatal(err)
+	}
+	if !m.SetClientVolume("device", 0.5) {
+		t.Fatal("a client with a volume did not take one")
+	}
+	if v := <-c.volume; v != 0.5 {
+		t.Errorf("device volume = %v", v)
+	}
+}
