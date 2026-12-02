@@ -113,7 +113,10 @@
     "groupPlay": "Putar di semuanya",
     "groupClear": "Bersihkan",
     "sourceFailed": "Tidak dapat mengubah apa yang diputar speaker",
-    "volumeFailed": "Tidak dapat mengubah volume"
+    "volumeFailed": "Tidak dapat mengubah volume",
+    "sleep": "Timer tidur",
+    "sleepLeft": "Berhenti dalam {{time}}",
+    "sleepFailed": "Tidak dapat mengatur timer tidur"
   },
   "routes": {
     "title": "Rute",

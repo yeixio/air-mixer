@@ -51,5 +51,6 @@
   "password_managed": "Das Passwort ist in der Konfiguration von Air-Mixer festgelegt und kann hier nicht geändert werden.",
   "session_required": "Melden Sie sich mit dem Passwort an, um dies zu ändern; mit einem API-Token geht das nicht",
   "scene_name_taken": "Es gibt schon eine Szene namens „{{name}}“",
-  "scene_empty": "Es gibt keine Lautsprecher, die in der Szene gespeichert werden könnten"
+  "scene_empty": "Es gibt keine Lautsprecher, die in der Szene gespeichert werden könnten",
+  "sleep_range": "minutes muss zwischen 0 und {{max}} liegen; 0 schaltet den Schlaf-Timer aus"
 }

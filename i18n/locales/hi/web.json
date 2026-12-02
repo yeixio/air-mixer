@@ -113,7 +113,10 @@
     "groupPlay": "सब पर चलाएँ",
     "groupClear": "साफ़ करें",
     "sourceFailed": "स्पीकर जो चलाता है वह नहीं बदला जा सका",
-    "volumeFailed": "वॉल्यूम नहीं बदला जा सका"
+    "volumeFailed": "वॉल्यूम नहीं बदला जा सका",
+    "sleep": "स्लीप टाइमर",
+    "sleepLeft": "{{time}} में रुकेगा",
+    "sleepFailed": "स्लीप टाइमर सेट नहीं किया जा सका"
   },
   "routes": {
     "title": "रूट",

@@ -16,6 +16,13 @@ var migrations = []func(context.Context, *sql.Tx) error{
 	migrateClientVolume,
 	migrateAuthTokens,
 	migrateScenes,
+	migrateClientSleep,
+}
+
+// migrateClientSleep adds the time a speaker's sleep timer runs out.
+func migrateClientSleep(ctx context.Context, tx *sql.Tx) error {
+	_, err := tx.ExecContext(ctx, `ALTER TABLE clients ADD COLUMN sleep_at DATETIME`)
+	return err
 }
 
 // migrateScenes adds saved scenes: which source each speaker plays, and how

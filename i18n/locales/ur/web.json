@@ -113,7 +113,10 @@
     "groupPlay": "سب پر چلائیں",
     "groupClear": "صاف کریں",
     "sourceFailed": "اسپیکر جو چلاتا ہے وہ تبدیل نہیں ہو سکا",
-    "volumeFailed": "آواز تبدیل نہیں ہو سکی"
+    "volumeFailed": "آواز تبدیل نہیں ہو سکی",
+    "sleep": "سلیپ ٹائمر",
+    "sleepLeft": "{{time}} میں رک جائے گا",
+    "sleepFailed": "سلیپ ٹائمر سیٹ نہیں ہو سکا"
   },
   "routes": {
     "title": "روٹس",

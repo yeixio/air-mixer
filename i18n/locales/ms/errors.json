@@ -51,5 +51,6 @@
   "password_managed": "Kata laluan ditetapkan dalam konfigurasi Air-Mixer dan tidak boleh ditukar di sini.",
   "session_required": "Log masuk dengan kata laluan untuk menukar ini; token API tidak boleh",
   "scene_name_taken": "Sudah ada suasana bernama \"{{name}}\"",
-  "scene_empty": "Tiada pembesar suara untuk disimpan dalam suasana"
+  "scene_empty": "Tiada pembesar suara untuk disimpan dalam suasana",
+  "sleep_range": "minutes mestilah antara 0 dan {{max}}; 0 mematikan pemasa tidur"
 }

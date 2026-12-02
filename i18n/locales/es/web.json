@@ -113,7 +113,10 @@
     "groupPlay": "Reproducir en todos",
     "groupClear": "Borrar",
     "sourceFailed": "No se pudo cambiar lo que reproduce el altavoz",
-    "volumeFailed": "No se pudo cambiar el volumen"
+    "volumeFailed": "No se pudo cambiar el volumen",
+    "sleep": "Temporizador de apagado",
+    "sleepLeft": "Se detiene en {{time}}",
+    "sleepFailed": "No se pudo poner el temporizador de apagado"
   },
   "routes": {
     "title": "Rutas",

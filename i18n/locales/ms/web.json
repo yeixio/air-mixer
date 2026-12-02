@@ -113,7 +113,10 @@
     "groupPlay": "Mainkan pada semuanya",
     "groupClear": "Kosongkan",
     "sourceFailed": "Tidak dapat menukar apa yang dimainkan pembesar suara",
-    "volumeFailed": "Tidak dapat menukar kelantangan"
+    "volumeFailed": "Tidak dapat menukar kelantangan",
+    "sleep": "Pemasa tidur",
+    "sleepLeft": "Berhenti dalam {{time}}",
+    "sleepFailed": "Tidak dapat menetapkan pemasa tidur"
   },
   "routes": {
     "title": "Laluan",

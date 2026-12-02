@@ -51,5 +51,6 @@
   "password_managed": "Passordet er angitt i konfigurasjonen til Air-Mixer og kan ikke endres her.",
   "session_required": "Logg inn med passordet for å endre dette; det går ikke med et API-token",
   "scene_name_taken": "Det finnes allerede en scene som heter \"{{name}}\"",
-  "scene_empty": "Det er ingen høyttalere å lagre i scenen"
+  "scene_empty": "Det er ingen høyttalere å lagre i scenen",
+  "sleep_range": "minutes må være mellom 0 og {{max}}; 0 slår av innsovningstimeren"
 }

@@ -113,7 +113,10 @@
     "groupPlay": "Lejátszás mindegyiken",
     "groupClear": "Törlés",
     "sourceFailed": "Nem sikerült módosítani, mit játsszon a hangszóró",
-    "volumeFailed": "Nem sikerült módosítani a hangerőt"
+    "volumeFailed": "Nem sikerült módosítani a hangerőt",
+    "sleep": "Elalvásidőzítő",
+    "sleepLeft": "{{time}} múlva leáll",
+    "sleepFailed": "Nem sikerült beállítani az elalvásidőzítőt"
   },
   "routes": {
     "title": "Útvonalak",

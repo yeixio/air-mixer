@@ -51,5 +51,6 @@
   "password_managed": "Het wachtwoord is ingesteld in de configuratie van Air-Mixer en kan hier niet worden gewijzigd.",
   "session_required": "Meld je aan met het wachtwoord om dit te wijzigen; met een API-token kan dat niet",
   "scene_name_taken": "Er is al een scène met de naam \"{{name}}\"",
-  "scene_empty": "Er zijn geen speakers om in de scène te bewaren"
+  "scene_empty": "Er zijn geen speakers om in de scène te bewaren",
+  "sleep_range": "minutes moet tussen 0 en {{max}} liggen; 0 zet de slaaptimer uit"
 }

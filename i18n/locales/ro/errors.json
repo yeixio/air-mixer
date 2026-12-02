@@ -51,5 +51,6 @@
   "password_managed": "Parola este setată în configurația Air-Mixer și nu poate fi schimbată aici.",
   "session_required": "Autentificați-vă cu parola pentru a schimba acest lucru; cu un token API nu se poate",
   "scene_name_taken": "Există deja o scenă numită „{{name}}”",
-  "scene_empty": "Nu există boxe de salvat în scenă"
+  "scene_empty": "Nu există boxe de salvat în scenă",
+  "sleep_range": "minutes trebuie să fie între 0 și {{max}}; 0 oprește temporizatorul de somn"
 }

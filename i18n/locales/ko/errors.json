@@ -51,5 +51,6 @@
   "password_managed": "비밀번호가 Air-Mixer 구성에 설정되어 있어 여기서 변경할 수 없습니다.",
   "session_required": "이 항목을 변경하려면 비밀번호로 로그인하세요. API 토큰으로는 변경할 수 없습니다",
   "scene_name_taken": "\"{{name}}\"(이)라는 장면이 이미 있습니다",
-  "scene_empty": "장면에 저장할 스피커가 없습니다"
+  "scene_empty": "장면에 저장할 스피커가 없습니다",
+  "sleep_range": "minutes는 0에서 {{max}} 사이여야 합니다. 0은 취침 타이머를 끕니다"
 }

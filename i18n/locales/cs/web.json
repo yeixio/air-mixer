@@ -113,7 +113,10 @@
     "groupPlay": "Přehrát na všech",
     "groupClear": "Zrušit",
     "sourceFailed": "Nepodařilo se změnit, co reproduktor hraje",
-    "volumeFailed": "Hlasitost se nepodařilo změnit"
+    "volumeFailed": "Hlasitost se nepodařilo změnit",
+    "sleep": "Časovač vypnutí",
+    "sleepLeft": "Zastaví se za {{time}}",
+    "sleepFailed": "Časovač vypnutí se nepodařilo nastavit"
   },
   "routes": {
     "title": "Trasy",

@@ -113,7 +113,10 @@
     "groupPlay": "شغّل عليها جميعًا",
     "groupClear": "مسح",
     "sourceFailed": "تعذّر تغيير ما تشغّله السماعة",
-    "volumeFailed": "تعذّر تغيير مستوى الصوت"
+    "volumeFailed": "تعذّر تغيير مستوى الصوت",
+    "sleep": "مؤقت النوم",
+    "sleepLeft": "يتوقف بعد {{time}}",
+    "sleepFailed": "تعذّر ضبط مؤقت النوم"
   },
   "routes": {
     "title": "المسارات",

@@ -113,7 +113,10 @@
     "groupPlay": "Afspil på dem alle",
     "groupClear": "Ryd",
     "sourceFailed": "Kunne ikke ændre, hvad højttaleren afspiller",
-    "volumeFailed": "Kunne ikke ændre lydstyrken"
+    "volumeFailed": "Kunne ikke ændre lydstyrken",
+    "sleep": "Sleeptimer",
+    "sleepLeft": "Stopper om {{time}}",
+    "sleepFailed": "Sleeptimeren kunne ikke indstilles"
   },
   "routes": {
     "title": "Ruter",

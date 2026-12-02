@@ -51,5 +51,6 @@
   "password_managed": "Heslo je nastaveno v konfiguraci Air-Mixeru a zde ho nelze změnit.",
   "session_required": "Pro tuto změnu se přihlaste heslem; s tokenem API to nejde",
   "scene_name_taken": "Scéna s názvem „{{name}}“ už existuje",
-  "scene_empty": "Nejsou žádné reproduktory, které by šlo do scény uložit"
+  "scene_empty": "Nejsou žádné reproduktory, které by šlo do scény uložit",
+  "sleep_range": "minutes musí být mezi 0 a {{max}}; 0 časovač vypnutí zruší"
 }

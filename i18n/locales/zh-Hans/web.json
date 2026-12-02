@@ -113,7 +113,10 @@
     "groupPlay": "在所有选中的音箱上播放",
     "groupClear": "清除",
     "sourceFailed": "无法更改音箱的播放内容",
-    "volumeFailed": "无法更改音量"
+    "volumeFailed": "无法更改音量",
+    "sleep": "睡眠定时",
+    "sleepLeft": "{{time}}后停止",
+    "sleepFailed": "无法设置睡眠定时"
   },
   "routes": {
     "title": "路由",

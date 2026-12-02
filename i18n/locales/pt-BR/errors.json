@@ -51,5 +51,6 @@
   "password_managed": "A senha está definida na configuração do Air-Mixer e não pode ser alterada aqui.",
   "session_required": "Entre com a senha para alterar isto; um token de API não pode",
   "scene_name_taken": "Já existe uma cena chamada \"{{name}}\"",
-  "scene_empty": "Não há caixas de som para salvar na cena"
+  "scene_empty": "Não há caixas de som para salvar na cena",
+  "sleep_range": "minutes deve estar entre 0 e {{max}}; 0 desativa o timer de desligamento"
 }
