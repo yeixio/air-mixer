@@ -204,22 +204,6 @@
     "airplay2PortHint": "Cổng AirPlay 2 lắng nghe, như :7000. Mỗi đầu vào AirPlay cần một cổng riêng.",
     "airplay2AddressHint": "Địa chỉ và cổng của đầu thu, như Tìm thiết bị đưa ra, ví dụ 192.168.1.60:7000. Đầu thu phải cho phép mọi người trong mạng phát mà không cần mật khẩu."
   },
-  "pairing": {
-    "title": "Ghép đôi AirPlay",
-    "requiredTitle": "Cần ghép đôi",
-    "required": "Apple TV này cần được ghép đôi trước khi sử dụng. Nhập mã PIN 4 chữ số hiện trên màn hình.",
-    "prompt": "Nhập mã PIN mà Apple TV hiển thị",
-    "pin": "Mã PIN",
-    "pinHint": "(4 chữ số)",
-    "pinHelp": "Mã 4 chữ số trên màn hình Apple TV",
-    "submit": "Ghép đôi",
-    "pairing": "Đang ghép đôi…",
-    "badPin": "Nhập 4 chữ số mà Apple TV hiển thị.",
-    "noClient": "Không có máy khách nào để ghép đôi. Hãy thêm lại.",
-    "done": "Đã ghép đôi",
-    "doneMessage": "Thiết bị đã được ghép đôi và sẵn sàng sử dụng.",
-    "failed": "Ghép đôi thất bại"
-  },
   "matinee": {
     "title": "Matinee",
     "whatTitle": "Loa và trình phát Matinee",

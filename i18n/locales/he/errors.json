@@ -5,7 +5,6 @@
   "conflict": "כבר קיים פריט עם המזהה הזה",
   "body_too_large": "הבקשה גדולה מדי",
   "invalid_json": "תוכן JSON לא תקין: {{detail}}",
-  "pairing_unsupported": "צימוד AirPlay 2 עדיין לא נתמך; ראו ROADMAP.md",
   "bad_timeout": "timeout צריך להיות משך זמן בין 0 ל-30s, למשל 5s",
   "discovery_unsupported": "חיפוש לא נתמך בפרוטוקול \"{{protocol}}\"",
   "name_required": "נדרש שם",

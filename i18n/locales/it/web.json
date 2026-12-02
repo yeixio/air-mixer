@@ -206,22 +206,6 @@
     "airplay2PortHint": "La porta su cui ascolta AirPlay 2, come :7000. Dai a ogni ingresso AirPlay una porta diversa.",
     "airplay2AddressHint": "Indirizzo e porta del ricevitore, come li fornisce Trova dispositivi, ad esempio 192.168.1.60:7000. Deve consentire a chiunque nella rete di riprodurre, senza password."
   },
-  "pairing": {
-    "title": "Abbinamento AirPlay",
-    "requiredTitle": "Abbinamento necessario",
-    "required": "Questa Apple TV deve essere abbinata prima di poterla usare. Inserisci il PIN di 4 cifre che mostra sullo schermo.",
-    "prompt": "Inserisci il PIN mostrato dalla tua Apple TV",
-    "pin": "PIN",
-    "pinHint": "(4 cifre)",
-    "pinHelp": "Il codice di 4 cifre sullo schermo della tua Apple TV",
-    "submit": "Abbina",
-    "pairing": "Abbinamento…",
-    "badPin": "Inserisci le 4 cifre mostrate dalla tua Apple TV.",
-    "noClient": "Non c’è nessun client da abbinare. Aggiungilo di nuovo.",
-    "done": "Abbinato",
-    "doneMessage": "Il dispositivo è abbinato e pronto all’uso.",
-    "failed": "Abbinamento non riuscito"
-  },
   "matinee": {
     "title": "Matinee",
     "whatTitle": "Altoparlanti e lettori Matinee",

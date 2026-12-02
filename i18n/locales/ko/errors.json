@@ -5,7 +5,6 @@
   "conflict": "이 ID를 가진 항목이 이미 있습니다",
   "body_too_large": "요청이 너무 큽니다",
   "invalid_json": "잘못된 JSON 내용: {{detail}}",
-  "pairing_unsupported": "AirPlay 2 페어링은 아직 지원하지 않습니다. ROADMAP.md를 참고하세요",
   "bad_timeout": "timeout은 0에서 30s 사이의 시간이어야 합니다(예: 5s)",
   "discovery_unsupported": "\"{{protocol}}\" 프로토콜은 기기 찾기를 지원하지 않습니다",
   "name_required": "이름이 필요합니다",

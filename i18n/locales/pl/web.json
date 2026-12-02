@@ -207,22 +207,6 @@
     "airplay2PortHint": "Port, na którym nasłuchuje AirPlay 2, np. :7000. Każde wejście AirPlay potrzebuje własnego portu.",
     "airplay2AddressHint": "Adres i port odbiornika, jak podaje Znajdź urządzenia, np. 192.168.1.60:7000. Musi pozwalać każdemu w sieci odtwarzać bez hasła."
   },
-  "pairing": {
-    "title": "Parowanie AirPlay",
-    "requiredTitle": "Wymagane parowanie",
-    "required": "To Apple TV trzeba sparować, zanim będzie można go używać. Wpisz 4-cyfrowy PIN widoczny na ekranie.",
-    "prompt": "Wpisz PIN wyświetlany przez Apple TV",
-    "pin": "PIN",
-    "pinHint": "(4 cyfry)",
-    "pinHelp": "4-cyfrowy kod na ekranie Apple TV",
-    "submit": "Sparuj",
-    "pairing": "Parowanie…",
-    "badPin": "Wpisz 4 cyfry wyświetlane przez Apple TV.",
-    "noClient": "Nie ma klienta do sparowania. Dodaj go ponownie.",
-    "done": "Sparowano",
-    "doneMessage": "Urządzenie jest sparowane i gotowe do użycia.",
-    "failed": "Parowanie nie powiodło się"
-  },
   "matinee": {
     "title": "Matinee",
     "whatTitle": "Głośniki i odtwarzacze Matinee",

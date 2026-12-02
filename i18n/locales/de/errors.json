@@ -5,7 +5,6 @@
   "conflict": "Es gibt schon einen Eintrag mit dieser ID",
   "body_too_large": "Die Anfrage ist zu groß",
   "invalid_json": "Ungültiger JSON-Inhalt: {{detail}}",
-  "pairing_unsupported": "AirPlay-2-Kopplung wird noch nicht unterstützt; siehe ROADMAP.md",
   "bad_timeout": "timeout muss eine Dauer zwischen 0 und 30s sein, etwa 5s",
   "discovery_unsupported": "Für das Protokoll „{{protocol}}“ gibt es keine Gerätesuche",
   "name_required": "Ein Name ist erforderlich",

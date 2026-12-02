@@ -5,7 +5,6 @@
   "conflict": "已有使用此 ID 的項目",
   "body_too_large": "請求過大",
   "invalid_json": "JSON 內容無效：{{detail}}",
-  "pairing_unsupported": "尚不支援 AirPlay 2 配對；請參閱 ROADMAP.md",
   "bad_timeout": "timeout 必須是 0 到 30s 之間的時間長度，例如 5s",
   "discovery_unsupported": "協定「{{protocol}}」不支援尋找裝置",
   "name_required": "名稱為必填",

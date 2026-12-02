@@ -205,22 +205,6 @@
     "airplay2PortHint": "The port AirPlay 2 listens on, such as :7000. Give each AirPlay input its own port.",
     "airplay2AddressHint": "The receiver's address and port, as Find Devices gives it, such as 192.168.1.60:7000. It must allow anyone on the network to play, without a password."
   },
-  "pairing": {
-    "title": "AirPlay Pairing",
-    "requiredTitle": "Pairing needed",
-    "required": "This Apple TV needs to be paired before it can be used. Enter the 4-digit PIN it shows on screen.",
-    "prompt": "Enter the PIN your Apple TV shows",
-    "pin": "PIN",
-    "pinHint": "(4 digits)",
-    "pinHelp": "The 4-digit code on your Apple TV's screen",
-    "submit": "Pair",
-    "pairing": "Pairing…",
-    "badPin": "Enter the 4 digits your Apple TV shows.",
-    "noClient": "There's no client to pair. Add it again.",
-    "done": "Paired",
-    "doneMessage": "The device is paired and ready to use.",
-    "failed": "Pairing failed"
-  },
   "matinee": {
     "title": "Matinee",
     "whatTitle": "Matinee speakers and players",

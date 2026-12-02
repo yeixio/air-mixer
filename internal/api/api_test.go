@@ -184,7 +184,6 @@ func TestClients(t *testing.T) {
 		t.Errorf("updated %+v", c)
 	}
 	a.expect("GET", "/api/clients/client-1", "", 200, &c)
-	a.expect("POST", "/api/clients/client-1/pair", `{"pin":"1234"}`, 501, nil)
 	a.expect("PUT", "/api/clients/missing", `{}`, 404, nil)
 	a.expect("GET", "/api/clients/missing", "", 404, nil)
 	a.expect("DELETE", "/api/clients/client-1", "", 204, nil)

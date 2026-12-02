@@ -205,22 +205,6 @@
     "airplay2PortHint": "Porten, AirPlay 2 lytter på, f.eks. :7000. Giv hver AirPlay-indgang sin egen port.",
     "airplay2AddressHint": "Modtagerens adresse og port, som Find enheder giver dem, f.eks. 192.168.1.60:7000. Den skal lade alle på netværket afspille uden adgangskode."
   },
-  "pairing": {
-    "title": "AirPlay-parring",
-    "requiredTitle": "Parring kræves",
-    "required": "Dette Apple TV skal parres, før det kan bruges. Indtast den 4-cifrede pinkode, der vises på skærmen.",
-    "prompt": "Indtast pinkoden, som dit Apple TV viser",
-    "pin": "Pinkode",
-    "pinHint": "(4 cifre)",
-    "pinHelp": "Den 4-cifrede kode på dit Apple TV's skærm",
-    "submit": "Par",
-    "pairing": "Parrer …",
-    "badPin": "Indtast de 4 cifre, som dit Apple TV viser.",
-    "noClient": "Der er ingen klient at parre. Tilføj den igen.",
-    "done": "Parret",
-    "doneMessage": "Enheden er parret og klar til brug.",
-    "failed": "Parringen mislykkedes"
-  },
   "matinee": {
     "title": "Matinee",
     "whatTitle": "Matinee-højttalere og -afspillere",

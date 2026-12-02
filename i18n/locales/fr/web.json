@@ -206,22 +206,6 @@
     "airplay2PortHint": "Le port d'écoute d'AirPlay 2, comme :7000. Donnez à chaque entrée AirPlay son propre port.",
     "airplay2AddressHint": "L'adresse et le port du récepteur, tels que Trouver des appareils les donne, comme 192.168.1.60:7000. Il doit laisser tout le réseau jouer, sans mot de passe."
   },
-  "pairing": {
-    "title": "Jumelage AirPlay",
-    "requiredTitle": "Jumelage nécessaire",
-    "required": "Cette Apple TV doit être jumelée avant de pouvoir être utilisée. Saisissez le code PIN à 4 chiffres affiché à l’écran.",
-    "prompt": "Saisissez le code PIN affiché par votre Apple TV",
-    "pin": "Code PIN",
-    "pinHint": "(4 chiffres)",
-    "pinHelp": "Le code à 4 chiffres affiché sur l’écran de votre Apple TV",
-    "submit": "Jumeler",
-    "pairing": "Jumelage…",
-    "badPin": "Saisissez les 4 chiffres affichés par votre Apple TV.",
-    "noClient": "Il n’y a aucun client à jumeler. Ajoutez-le de nouveau.",
-    "done": "Jumelé",
-    "doneMessage": "L’appareil est jumelé et prêt à l’emploi.",
-    "failed": "Le jumelage a échoué"
-  },
   "matinee": {
     "title": "Matinee",
     "whatTitle": "Enceintes et lecteurs Matinee",

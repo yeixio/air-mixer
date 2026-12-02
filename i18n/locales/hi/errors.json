@@ -5,7 +5,6 @@
   "conflict": "इस ID वाला आइटम पहले से मौजूद है",
   "body_too_large": "अनुरोध बहुत बड़ा है",
   "invalid_json": "अमान्य JSON सामग्री: {{detail}}",
-  "pairing_unsupported": "AirPlay 2 पेयरिंग अभी समर्थित नहीं है; ROADMAP.md देखें",
   "bad_timeout": "timeout 0 से 30s के बीच की अवधि होनी चाहिए, जैसे 5s",
   "discovery_unsupported": "\"{{protocol}}\" प्रोटोकॉल के लिए खोज समर्थित नहीं है",
   "name_required": "नाम ज़रूरी है",

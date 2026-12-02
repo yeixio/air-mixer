@@ -5,7 +5,6 @@
   "conflict": "an item with this id already exists",
   "body_too_large": "request body too large",
   "invalid_json": "invalid JSON body: {{detail}}",
-  "pairing_unsupported": "AirPlay 2 pairing is not supported yet; see ROADMAP.md",
   "bad_timeout": "timeout must be a duration between 0 and 30s, such as 5s",
   "discovery_unsupported": "discovery is not supported for protocol \"{{protocol}}\"",
   "name_required": "name is required",

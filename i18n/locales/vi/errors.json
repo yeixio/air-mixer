@@ -5,7 +5,6 @@
   "conflict": "Đã có một mục với ID này",
   "body_too_large": "Yêu cầu quá lớn",
   "invalid_json": "Nội dung JSON không hợp lệ: {{detail}}",
-  "pairing_unsupported": "Chưa hỗ trợ ghép đôi AirPlay 2; xem ROADMAP.md",
   "bad_timeout": "timeout phải là khoảng thời gian từ 0 đến 30s, ví dụ 5s",
   "discovery_unsupported": "Không hỗ trợ tìm thiết bị cho giao thức \"{{protocol}}\"",
   "name_required": "Cần có tên",

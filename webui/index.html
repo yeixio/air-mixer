@@ -683,15 +683,6 @@
             font-size: 14px;
         }
 
-        .pin-input {
-            height: 64px;
-            font-size: 28px;
-            text-align: center;
-            letter-spacing: 12px;
-            font-weight: 600;
-            font-variant-numeric: tabular-nums;
-        }
-
         .matinee-form {
             display: flex;
             gap: 8px;
@@ -845,12 +836,6 @@
         #discoveredDevices {
             max-height: 240px;
             overflow-y: auto;
-        }
-
-        #pairingStatus {
-            margin-top: 16px;
-            font-size: 14px;
-            color: var(--muted);
         }
 
         .discovered-device {
@@ -1836,41 +1821,6 @@
                     Add Speaker
                 </button>
             </div>
-        </div>
-    </div>
-
-    <!-- Pairing PIN Modal -->
-    <div id="pairingModal" class="modal">
-        <div class="modal-content">
-            <span class="close" onclick="closeModal('pairingModal')" role="button" data-i18n-aria-label="common.close" aria-label="Close">&times;</span>
-            <h2 data-i18n="pairing.title">AirPlay Pairing</h2>
-            <div class="section-doc">
-                <strong data-i18n="pairing.requiredTitle">Pairing needed</strong><br>
-                <span data-i18n="pairing.required">This Apple TV needs to be paired before it can be used. Enter the 4-digit PIN it shows on screen.</span>
-            </div>
-            <div id="pairingMessage" class="notice" data-i18n="pairing.prompt">
-                Enter the PIN your Apple TV shows
-            </div>
-            <form id="pairingForm" onsubmit="completePairing(event)">
-                <div class="form-group">
-                    <label><span data-i18n="pairing.pin">PIN</span> <span class="hint" data-i18n="pairing.pinHint">(4 digits)</span></label>
-                    <input type="text" name="pin" id="pairingPinInput" required
-                           maxlength="4" pattern="[0-9]{4}" inputmode="numeric" dir="ltr"
-                           placeholder="0000" class="pin-input">
-                    <small class="hint" data-i18n="pairing.pinHelp">
-                        The 4-digit code on your Apple TV's screen
-                    </small>
-                </div>
-                <div class="modal-actions">
-                    <button type="button" class="btn btn-secondary btn-block" onclick="closeModal('pairingModal')" data-i18n="common.cancel">
-                        Cancel
-                    </button>
-                    <button type="submit" class="btn btn-block" data-i18n="pairing.submit">
-                        Pair
-                    </button>
-                </div>
-            </form>
-            <div id="pairingStatus"></div>
         </div>
     </div>
 
@@ -2940,18 +2890,7 @@
             const failKey = editing ? 'clients.updateFailed' : 'clients.addFailed';
             try {
                 const res = await fetch(url, { method, headers: JSON_HEADERS, body: JSON.stringify(data) });
-                if (!editing && res.status === 202) {
-                    // Pairing needed (202 Accepted): ask for the PIN.
-                    const reply = await res.json().catch(() => ({}));
-                    if (!reply.pairing_required) throw await readError(res);
-                    closeModal('clientModal');
-                    showPairingDialog(reply.id || data.id, t('pairing.prompt'), {
-                        id: reply.id || data.id,
-                        name: reply.name || data.name,
-                        protocol: reply.protocol || data.protocol,
-                        address: reply.address || data.address
-                    });
-                } else if (res.ok) {
+                if (res.ok) {
                     closeModal('clientModal');
                     showNotification('success', t(editing ? 'clients.saved' : 'clients.added'), '');
                 } else {
@@ -3053,11 +2992,6 @@
             if (modalId === 'serverModal') editingServerId = null;
             if (modalId === 'clientModal') editingClientId = null;
             if (modalId === 'routeModal') editingRouteId = null;
-            if (modalId === 'pairingModal') {
-                currentPairingClientId = null;
-                document.getElementById('pairingForm').reset();
-                document.getElementById('pairingStatus').innerHTML = '';
-            }
         }
 
         // ---- Protocols ----
@@ -3188,30 +3122,6 @@
                 volumeSlider.addEventListener('input', function(e) {
                     document.getElementById('volumeValue').textContent = formatPercent(Number(e.target.value));
                 });
-            }
-            
-            // PIN input formatting - only allow digits
-            const pinInput = document.getElementById('pairingPinInput');
-            if (pinInput) {
-                pinInput.addEventListener('input', function(e) {
-                    // Remove any non-digit characters
-                    e.target.value = e.target.value.replace(/\D/g, '');
-                    // Limit to 4 digits
-                    if (e.target.value.length > 4) {
-                        e.target.value = e.target.value.slice(0, 4);
-                    }
-                });
-                
-                // Auto-focus when modal opens
-                const pairingModal = document.getElementById('pairingModal');
-                if (pairingModal) {
-                    const observer = new MutationObserver(function(mutations) {
-                        if (pairingModal.style.display === 'block') {
-                            setTimeout(() => pinInput.focus(), 100);
-                        }
-                    });
-                    observer.observe(pairingModal, { attributes: true, attributeFilter: ['style'] });
-                }
             }
         });
 
@@ -3424,116 +3334,6 @@
             default:
                 status.innerHTML = '';
                 devicesDiv.innerHTML = '';
-            }
-        }
-
-        let currentPairingClientId = null;
-        let currentPairingClientData = null; // Store client data for pairing
-
-        function showPairingDialog(clientId, message, clientData) {
-            currentPairingClientId = clientId;
-            currentPairingClientData = clientData; // Store client data
-            const modal = document.getElementById('pairingModal');
-            const messageDiv = document.getElementById('pairingMessage');
-            const pinInput = document.getElementById('pairingPinInput');
-            const statusDiv = document.getElementById('pairingStatus');
-            const form = document.getElementById('pairingForm');
-            
-            if (messageDiv) {
-                messageDiv.textContent = message || t('pairing.prompt');
-            }
-            if (statusDiv) {
-                statusDiv.innerHTML = '';
-            }
-            if (pinInput) {
-                pinInput.value = '';
-                pinInput.focus();
-            }
-            if (form) {
-                form.reset();
-            }
-            
-            modal.style.display = 'block';
-        }
-
-        async function completePairing(e) {
-            e.preventDefault();
-            const formData = new FormData(e.target);
-            const pin = formData.get('pin');
-            const statusDiv = document.getElementById('pairingStatus');
-            const submitBtn = e.target.querySelector('button[type="submit"]');
-            
-            if (!pin || pin.length !== 4 || !/^\d{4}$/.test(pin)) {
-                if (statusDiv) {
-                    statusDiv.innerHTML = `<span class="text-danger">${escapeHtml(t('pairing.badPin'))}</span>`;
-                }
-                return;
-            }
-            
-            if (!currentPairingClientId) {
-                showNotification('error', t('pairing.failed'), t('pairing.noClient'));
-                return;
-            }
-            
-            // Disable submit button
-            if (submitBtn) {
-                submitBtn.disabled = true;
-                submitBtn.textContent = t('pairing.pairing');
-            }
-            
-            if (statusDiv) {
-                statusDiv.innerHTML = `<span class="text-accent">${escapeHtml(t('pairing.pairing'))}</span>`;
-            }
-            
-            try {
-                // Prepare request body - include client data if client not yet in DB
-                const requestBody = { pin: pin };
-                if (currentPairingClientData) {
-                    requestBody.client_data = currentPairingClientData;
-                }
-                
-                const res = await fetch(`${API_BASE}/clients/${currentPairingClientId}/pair`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(requestBody)
-                });
-                
-                const responseData = await res.json().catch(() => ({}));
-                
-                if (res.ok && responseData.success) {
-                    // Pairing successful
-                    closeModal('pairingModal');
-                    refresh();
-                    showNotification('success', t('pairing.done'), t('pairing.doneMessage'));
-                    currentPairingClientId = null;
-                    currentPairingClientData = null; // Clear client data
-                } else {
-                    // Pairing failed
-                    const errorMsg = responseData.code ? apiError(responseData) : (responseData.message || responseData.error || t('pairing.failed'));
-                    if (statusDiv) {
-                        statusDiv.innerHTML = `<span class="text-danger">${escapeHtml(errorMsg)}</span>`;
-                    }
-                    showNotification('error', t('pairing.failed'), errorMsg);
-                    
-                    // Re-enable submit button
-                    if (submitBtn) {
-                        submitBtn.disabled = false;
-                        submitBtn.textContent = t('pairing.submit');
-                    }
-                }
-            } catch (err) {
-                console.error('[Complete Pairing] Exception:', err);
-                const errorMsg = err.message || t('common.unexpected');
-                if (statusDiv) {
-                    statusDiv.innerHTML = `<span class="text-danger">${escapeHtml(errorMsg)}</span>`;
-                }
-                showNotification('error', t('pairing.failed'), errorMsg);
-                
-                // Re-enable submit button
-                if (submitBtn) {
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = t('pairing.submit');
-                }
             }
         }
 

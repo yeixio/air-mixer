@@ -207,22 +207,6 @@
     "airplay2PortHint": "Port, na kterém AirPlay 2 naslouchá, například :7000. Každý vstup AirPlay potřebuje vlastní port.",
     "airplay2AddressHint": "Adresa a port přijímače, jak je vrátí Najít zařízení, například 192.168.1.60:7000. Musí dovolit přehrávat komukoli v síti bez hesla."
   },
-  "pairing": {
-    "title": "Párování AirPlay",
-    "requiredTitle": "Je potřeba spárovat",
-    "required": "Tuto Apple TV je potřeba před použitím spárovat. Zadejte 4místný PIN, který ukazuje na obrazovce.",
-    "prompt": "Zadejte PIN, který ukazuje vaše Apple TV",
-    "pin": "PIN",
-    "pinHint": "(4 číslice)",
-    "pinHelp": "4místný kód na obrazovce vaší Apple TV",
-    "submit": "Spárovat",
-    "pairing": "Párování…",
-    "badPin": "Zadejte 4 číslice, které ukazuje vaše Apple TV.",
-    "noClient": "Není žádný klient ke spárování. Přidejte ho znovu.",
-    "done": "Spárováno",
-    "doneMessage": "Zařízení je spárované a připravené k použití.",
-    "failed": "Párování selhalo"
-  },
   "matinee": {
     "title": "Matinee",
     "whatTitle": "Reproduktory a přehrávače Matinee",

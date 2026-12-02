@@ -205,22 +205,6 @@
     "airplay2PortHint": "Portti, jota AirPlay 2 kuuntelee, kuten :7000. Anna jokaiselle AirPlay-tulolle oma portti.",
     "airplay2AddressHint": "Vastaanottimen osoite ja portti, jotka Etsi laitteita antaa, kuten 192.168.1.60:7000. Sen on sallittava toisto kaikille verkossa ilman salasanaa."
   },
-  "pairing": {
-    "title": "AirPlay-pariliitos",
-    "requiredTitle": "Pariliitos tarvitaan",
-    "required": "Tämä Apple TV on yhdistettävä pariksi ennen käyttöä. Anna näytöllä näkyvä 4-numeroinen PIN-koodi.",
-    "prompt": "Anna Apple TV:n näyttämä PIN-koodi",
-    "pin": "PIN-koodi",
-    "pinHint": "(4 numeroa)",
-    "pinHelp": "4-numeroinen koodi Apple TV:n näytöllä",
-    "submit": "Yhdistä pariksi",
-    "pairing": "Yhdistetään…",
-    "badPin": "Anna Apple TV:n näyttämät 4 numeroa.",
-    "noClient": "Pariksi yhdistettävää asiakasta ei ole. Lisää se uudelleen.",
-    "done": "Yhdistetty pariksi",
-    "doneMessage": "Laite on yhdistetty pariksi ja valmis käyttöön.",
-    "failed": "Pariliitos epäonnistui"
-  },
   "matinee": {
     "title": "Matinee",
     "whatTitle": "Matinee-kaiuttimet ja -soittimet",

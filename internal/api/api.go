@@ -78,7 +78,6 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("GET /api/clients/{id}", a.getClient)
 	mux.HandleFunc("PUT /api/clients/{id}", a.updateClient)
 	mux.HandleFunc("DELETE /api/clients/{id}", a.deleteClient)
-	mux.HandleFunc("POST /api/clients/{id}/pair", a.pairClient)
 	mux.HandleFunc("PUT /api/clients/{id}/volume", a.setClientVolume)
 	mux.HandleFunc("PUT /api/clients/{id}/source", a.setClientSource)
 
@@ -219,12 +218,6 @@ type statusResponse struct {
 
 func (a *API) status(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, statusResponse{Status: a.svc.Status(), Version: a.version, Timestamp: time.Now().Unix()})
-}
-
-// pairClient answers the pairing endpoint the web UI calls for devices that
-// need AirPlay 2 pairing, which is not implemented yet.
-func (a *API) pairClient(w http.ResponseWriter, r *http.Request) {
-	writeCode(w, http.StatusNotImplemented, "pairing_unsupported", nil)
 }
 
 const (

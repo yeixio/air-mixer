@@ -206,22 +206,6 @@
     "airplay2PortHint": "El puerto en el que escucha AirPlay 2, como :7000. Da a cada entrada AirPlay su propio puerto.",
     "airplay2AddressHint": "La dirección y el puerto del receptor, tal como los da Buscar dispositivos, como 192.168.1.60:7000. Debe permitir reproducir a cualquiera de la red, sin contraseña."
   },
-  "pairing": {
-    "title": "Emparejamiento AirPlay",
-    "requiredTitle": "Hay que emparejarlo",
-    "required": "Este Apple TV debe emparejarse antes de usarlo. Escribe el PIN de 4 dígitos que muestra en pantalla.",
-    "prompt": "Escribe el PIN que muestra tu Apple TV",
-    "pin": "PIN",
-    "pinHint": "(4 dígitos)",
-    "pinHelp": "El código de 4 dígitos en la pantalla de tu Apple TV",
-    "submit": "Emparejar",
-    "pairing": "Emparejando…",
-    "badPin": "Escribe los 4 dígitos que muestra tu Apple TV.",
-    "noClient": "No hay ningún cliente que emparejar. Añádelo de nuevo.",
-    "done": "Emparejado",
-    "doneMessage": "El dispositivo está emparejado y listo para usar.",
-    "failed": "Falló el emparejamiento"
-  },
   "matinee": {
     "title": "Matinee",
     "whatTitle": "Altavoces y reproductores de Matinee",

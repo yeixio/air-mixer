@@ -5,7 +5,6 @@
   "conflict": "Der findes allerede et element med dette ID",
   "body_too_large": "Anmodningen er for stor",
   "invalid_json": "Ugyldigt JSON-indhold: {{detail}}",
-  "pairing_unsupported": "AirPlay 2-parring understøttes ikke endnu; se ROADMAP.md",
   "bad_timeout": "timeout skal være en varighed mellem 0 og 30s, f.eks. 5s",
   "discovery_unsupported": "Søgning understøttes ikke for protokollen \"{{protocol}}\"",
   "name_required": "Navn er påkrævet",

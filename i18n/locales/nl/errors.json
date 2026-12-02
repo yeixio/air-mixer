@@ -5,7 +5,6 @@
   "conflict": "Er bestaat al een item met deze ID",
   "body_too_large": "Het verzoek is te groot",
   "invalid_json": "Ongeldige JSON-inhoud: {{detail}}",
-  "pairing_unsupported": "AirPlay 2-koppeling wordt nog niet ondersteund; zie ROADMAP.md",
   "bad_timeout": "timeout moet een duur tussen 0 en 30s zijn, zoals 5s",
   "discovery_unsupported": "Zoeken wordt niet ondersteund voor protocol \"{{protocol}}\"",
   "name_required": "Een naam is verplicht",

@@ -22,7 +22,6 @@ only `error`.
 | 409 | An item with that ID already exists |
 | 413 | Request body over 1 MB |
 | 429 | Too many playbacks at once |
-| 501 | Not implemented (AirPlay 2 pairing) |
 | 502 | Discovery failed, or a playback URL could not be fetched or decoded |
 
 There is no authentication yet, so keep the port on a trusted network.
@@ -188,9 +187,6 @@ source = tcp://0.0.0.0:4953?name=Air-Mixer&mode=server
 
 and set `sample_rate` if the source names another rate with
 `sampleformat`.
-
-`POST /api/clients/{id}/pair` returns 501: AirPlay 2 pairing is not
-implemented yet.
 
 ### Speaker volume and source
 

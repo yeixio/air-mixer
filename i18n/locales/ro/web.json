@@ -206,22 +206,6 @@
     "airplay2PortHint": "Portul pe care ascultă AirPlay 2, de exemplu :7000. Dă fiecărei intrări AirPlay propriul port.",
     "airplay2AddressHint": "Adresa și portul receptorului, cum le dă Găsește dispozitive, de exemplu 192.168.1.60:7000. Trebuie să permită oricui din rețea să redea, fără parolă."
   },
-  "pairing": {
-    "title": "Asociere AirPlay",
-    "requiredTitle": "Este nevoie de asociere",
-    "required": "Acest Apple TV trebuie asociat înainte de a fi folosit. Introdu codul PIN de 4 cifre afișat pe ecran.",
-    "prompt": "Introdu codul PIN afișat de Apple TV",
-    "pin": "PIN",
-    "pinHint": "(4 cifre)",
-    "pinHelp": "Codul de 4 cifre de pe ecranul Apple TV",
-    "submit": "Asociază",
-    "pairing": "Se asociază…",
-    "badPin": "Introdu cele 4 cifre afișate de Apple TV.",
-    "noClient": "Nu există niciun client de asociat. Adaugă-l din nou.",
-    "done": "Asociat",
-    "doneMessage": "Dispozitivul este asociat și gata de folosit.",
-    "failed": "Asocierea a eșuat"
-  },
   "matinee": {
     "title": "Matinee",
     "whatTitle": "Difuzoare și playere Matinee",

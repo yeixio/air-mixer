@@ -5,7 +5,6 @@
   "conflict": "يوجد عنصر بهذا المعرّف بالفعل",
   "body_too_large": "الطلب كبير جدًا",
   "invalid_json": "محتوى JSON غير صالح: {{detail}}",
-  "pairing_unsupported": "إقران AirPlay 2 غير مدعوم بعد؛ راجع ROADMAP.md",
   "bad_timeout": "يجب أن تكون قيمة timeout مدة بين 0 و30s، مثل 5s",
   "discovery_unsupported": "البحث غير مدعوم للبروتوكول \"{{protocol}}\"",
   "name_required": "الاسم مطلوب",

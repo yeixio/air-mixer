@@ -5,7 +5,6 @@
   "conflict": "Există deja un element cu acest ID",
   "body_too_large": "Cererea este prea mare",
   "invalid_json": "Conținut JSON nevalid: {{detail}}",
-  "pairing_unsupported": "Asocierea AirPlay 2 nu este încă acceptată; vezi ROADMAP.md",
   "bad_timeout": "timeout trebuie să fie o durată între 0 și 30s, de exemplu 5s",
   "discovery_unsupported": "Căutarea nu este acceptată pentru protocolul „{{protocol}}”",
   "name_required": "Numele este obligatoriu",

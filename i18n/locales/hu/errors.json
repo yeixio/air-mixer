@@ -5,7 +5,6 @@
   "conflict": "Már létezik elem ezzel az azonosítóval",
   "body_too_large": "A kérés túl nagy",
   "invalid_json": "Érvénytelen JSON-tartalom: {{detail}}",
-  "pairing_unsupported": "Az AirPlay 2-párosítás még nem támogatott; lásd ROADMAP.md",
   "bad_timeout": "A timeout 0 és 30s közötti időtartam legyen, például 5s",
   "discovery_unsupported": "A keresés nem támogatott a(z) „{{protocol}}” protokollhoz",
   "name_required": "A név kötelező",

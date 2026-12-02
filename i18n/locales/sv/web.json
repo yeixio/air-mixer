@@ -205,22 +205,6 @@
     "airplay2PortHint": "Porten som AirPlay 2 lyssnar på, som :7000. Ge varje AirPlay-ingång en egen port.",
     "airplay2AddressHint": "Mottagarens adress och port, som Hitta enheter ger dem, som 192.168.1.60:7000. Den måste låta alla i nätverket spela utan lösenord."
   },
-  "pairing": {
-    "title": "AirPlay-parkoppling",
-    "requiredTitle": "Parkoppling krävs",
-    "required": "Den här Apple TV:n måste parkopplas innan den kan användas. Ange den 4-siffriga PIN-kod som visas på skärmen.",
-    "prompt": "Ange PIN-koden som din Apple TV visar",
-    "pin": "PIN-kod",
-    "pinHint": "(4 siffror)",
-    "pinHelp": "Den 4-siffriga koden på din Apple TV:s skärm",
-    "submit": "Parkoppla",
-    "pairing": "Parkopplar…",
-    "badPin": "Ange de 4 siffrorna som din Apple TV visar.",
-    "noClient": "Det finns ingen klient att parkoppla. Lägg till den igen.",
-    "done": "Parkopplad",
-    "doneMessage": "Enheten är parkopplad och redo att användas.",
-    "failed": "Parkopplingen misslyckades"
-  },
   "matinee": {
     "title": "Matinee",
     "whatTitle": "Matinee-högtalare och -spelare",

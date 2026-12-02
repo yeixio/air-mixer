@@ -5,7 +5,6 @@
   "conflict": "Υπάρχει ήδη στοιχείο με αυτό το ID",
   "body_too_large": "Το αίτημα είναι πολύ μεγάλο",
   "invalid_json": "Μη έγκυρο περιεχόμενο JSON: {{detail}}",
-  "pairing_unsupported": "Η σύζευξη AirPlay 2 δεν υποστηρίζεται ακόμα· δείτε το ROADMAP.md",
   "bad_timeout": "Το timeout πρέπει να είναι διάρκεια από 0 έως 30s, π.χ. 5s",
   "discovery_unsupported": "Η αναζήτηση δεν υποστηρίζεται για το πρωτόκολλο «{{protocol}}»",
   "name_required": "Το όνομα είναι υποχρεωτικό",
