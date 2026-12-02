@@ -64,6 +64,61 @@ jobs:
           platforms: linux/amd64,linux/arm64,linux/arm/v7
           push: false
 
+  # The "full" image adds librespot and shairport-sync; check they are
+  # there, run, and that Air-Mixer finds them.
+  docker-full:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - name: Build for this machine
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: full
+          load: true
+          tags: airmixer:full
+          cache-from: type=gha,scope=full
+          cache-to: type=gha,scope=full,mode=max
+      - name: The receiver programs run
+        run: |
+          docker run --rm --entrypoint sh airmixer:full -c '
+            set -e
+            librespot --version
+            nqptp -V
+            shairport-sync -V | tee /tmp/v
+            grep -q AirPlay2 /tmp/v'
+      - name: Air-Mixer offers the Spotify and AirPlay 2 inputs
+        run: |
+          docker run -d --name airmixer airmixer:full
+          for i in $(seq 30); do
+            docker exec airmixer wget -q -O /dev/null http://127.0.0.1:9001/health && break
+            sleep 1
+          done
+          docker exec airmixer wget -q -O - http://127.0.0.1:9001/api/protocols > protocols.json
+          jq -e '[.[] | select(.kind == "server" and (.name == "spotify" or .name == "airplay2")) | .available] == [true, true]' protocols.json
+          docker exec airmixer sh -c 'pgrep nqptp && pgrep avahi-daemon && pgrep dbus-daemon'
+          test "$(docker exec airmixer sh -c 'stat -c %U /proc/$(pgrep -o airmixer)')" = airmixer
+      - name: An AirPlay 2 input starts shairport-sync
+        run: |
+          docker exec airmixer wget -q -O - --header 'Content-Type: application/json' \
+            --post-data '{"name":"Smoke test","protocol":"airplay2"}' http://127.0.0.1:9001/api/servers
+          sleep 5
+          docker exec airmixer pgrep shairport-sync
+      - name: Logs
+        if: always()
+        run: docker logs airmixer
+      - name: Build for every platform
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: full
+          platforms: linux/amd64,linux/arm64,linux/arm/v7
+          push: false
+          cache-from: type=gha,scope=full
+          cache-to: type=gha,scope=full,mode=max
+
   helm:
     runs-on: ubuntu-latest
     steps:

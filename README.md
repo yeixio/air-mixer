@@ -145,6 +145,13 @@ docker compose up -d
 Open <http://localhost:9001>. The container uses host networking because
 AirPlay discovery relies on multicast DNS.
 
+For the Spotify Connect and AirPlay 2 inputs, use the "full" image, which
+adds `librespot` and `shairport-sync`: `ghcr.io/yeixio/air-mixer:edge-full`
+(or any version tag with `-full` on the end), or build it yourself with
+`docker build --target full .`. It starts as root to run the helpers the
+AirPlay 2 input needs (Avahi, and `nqptp` on UDP ports 319 and 320), then
+runs Air-Mixer as an ordinary user.
+
 ### Kubernetes
 
 ```bash
@@ -225,8 +232,10 @@ airmixer version    Print version information
   accept PTP don't play yet.
 - **Receiver programs.** The Spotify Connect and AirPlay 2 inputs run
   `librespot` and `shairport-sync` (built with AirPlay 2, with `nqptp`
-  running), which are not in the Docker image yet. The web UI greys these
-  inputs out until the programs are on the server's `$PATH`.
+  running). Only the "full" Docker image includes them; elsewhere the web
+  UI greys these inputs out until the programs are on the server's
+  `$PATH`. Under the Helm chart, which runs as an ordinary user, the full
+  image gives the Spotify Connect input but not yet the AirPlay 2 one.
 - **Google Cast input, Spotify Connect output.** Neither can be built:
   a Cast receiver needs device certificates signed by Google, and Spotify
   offers no way to send audio to a Connect speaker from outside its apps.

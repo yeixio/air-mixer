@@ -2,7 +2,10 @@ name: Image
 
 # Publishes multi-arch container images to the GitHub Container Registry:
 # "edge" and "sha-<short commit>" from master, and a version tag plus
-# "latest" for each v* tag. After a master image is published, the edge
+# "latest" for each v* tag. The "full" image, with the programs behind the
+# Spotify Connect and AirPlay 2 inputs, gets the same tags with "-full" on
+# the end, from a job of its own so that it never holds up the default
+# image. After a master image is published, the edge
 # branch moves to that commit, so clusters that follow it (an Argo CD app on
 # targetRevision edge with image.tag sha-$ARGOCD_APP_REVISION_SHORT) roll out
 # each new build by themselves, and only builds they can pull.
@@ -47,6 +50,48 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            VERSION=${{ steps.build.outputs.version }}
+            GIT_COMMIT=${{ github.sha }}
+            BUILD_TIME=${{ steps.build.outputs.time }}
+
+  publish-full:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+          flavor: |
+            latest=false
+            suffix=-full
+          tags: |
+            type=edge,branch=master
+            type=sha,enable=${{ github.ref == 'refs/heads/master' }}
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') && !contains(github.ref, '-') }}
+      - id: build
+        run: |
+          echo "time=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+          echo "version=$(git describe --tags --always)" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: full
+          platforms: linux/amd64,linux/arm64,linux/arm/v7
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=full
           build-args: |
             VERSION=${{ steps.build.outputs.version }}
             GIT_COMMIT=${{ github.sha }}
