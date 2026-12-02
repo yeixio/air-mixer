@@ -33,8 +33,12 @@ itself, so each must be able to reach the other:
   Set it under **Settings > System > Network** to an address Air-Mixer can
   reach, such as `http://192.168.1.10:8123`, not `localhost`.
 
-The playback API has no authentication yet, so keep Air-Mixer's port on a
-trusted network.
+If Air-Mixer has a password, Home Assistant needs an **API token**: in
+Air-Mixer's web page open **Settings**, and under **Sign-in** create a
+token named, say, "Home Assistant". Paste it into the **API token** field
+when you add the integration. If you set a password later, Home Assistant
+shows a "needs attention" notice on the integration and asks for a token
+then. Without a password, leave the field empty.
 
 ## Entities
 

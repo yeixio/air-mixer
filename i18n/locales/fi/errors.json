@@ -43,5 +43,11 @@
   "bad_port": "address-arvon on oltava portti väliltä 1–65535, kuten :7000",
   "source_unknown": "Lähdettä nimeltä ”{{source}}” ei ole",
   "source_required": "source vaaditaan: lähteen nimi tai \"\", jos mitään ei soiteta",
-  "volume_required": "volume vaaditaan, väliltä 0–1"
+  "volume_required": "volume vaaditaan, väliltä 0–1",
+  "unauthorized": "Kirjaudu sisään käyttääksesi Air-Mixeriä",
+  "wrong_password": "Väärä salasana",
+  "too_many_attempts": "Liian monta väärää salasanaa. Yritä uudelleen minuutin kuluttua.",
+  "password_length": "Salasanassa on oltava vähintään {{min}} ja enintään 72 merkkiä",
+  "password_managed": "Salasana on asetettu Air-Mixerin määrityksissä, eikä sitä voi muuttaa täällä.",
+  "session_required": "Kirjaudu salasanalla muuttaaksesi tätä; API-tunnuksella se ei onnistu"
 }

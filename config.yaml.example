@@ -9,9 +9,15 @@
 
 server:
   # Address the web UI and API listen on. Use 127.0.0.1 to allow local
-  # access only. The API has no authentication yet, so do not expose it to
-  # untrusted networks.
+  # access only.
   host: "0.0.0.0"
+
+  # A password for the web UI and the API (at least 8 characters). Without
+  # one, anyone who can reach the port can use Air-Mixer until a password
+  # is set in the web UI under Settings. A password set here cannot be
+  # changed in the web UI. As an environment variable:
+  # AIRMIXER_SERVER_PASSWORD.
+  # password: ""
 
   # Web UI and API port.
   web_port: 9001

@@ -7,6 +7,8 @@ DOMAIN: Final = "airmixer"
 DEFAULT_PORT: Final = 9001
 SCAN_INTERVAL: Final = timedelta(seconds=5)
 
+CONF_API_TOKEN: Final = "api_token"
+
 MODE_MIX: Final = "mix"
 MODE_DUCK: Final = "duck"
 MODE_INTERRUPT: Final = "interrupt"

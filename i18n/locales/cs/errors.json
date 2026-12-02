@@ -43,5 +43,11 @@
   "bad_port": "address musí být port od 1 do 65535, například :7000",
   "source_unknown": "Žádný zdroj s názvem „{{source}}“ neexistuje",
   "source_required": "source je povinné: název zdroje, nebo \"\", aby nic nehrálo",
-  "volume_required": "volume je povinné, od 0 do 1"
+  "volume_required": "volume je povinné, od 0 do 1",
+  "unauthorized": "Pro použití Air-Mixeru se přihlaste",
+  "wrong_password": "Nesprávné heslo",
+  "too_many_attempts": "Příliš mnoho nesprávných hesel. Zkuste to znovu za minutu.",
+  "password_length": "Heslo musí mít alespoň {{min}} znaků a nejvýše 72",
+  "password_managed": "Heslo je nastaveno v konfiguraci Air-Mixeru a zde ho nelze změnit.",
+  "session_required": "Pro tuto změnu se přihlaste heslem; s tokenem API to nejde"
 }

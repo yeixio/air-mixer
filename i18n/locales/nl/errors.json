@@ -43,5 +43,11 @@
   "bad_port": "address moet een poort van 1 tot 65535 zijn, zoals :7000",
   "source_unknown": "Er is geen bron met de naam \"{{source}}\"",
   "source_required": "source is verplicht: de naam van een bron, of \"\" om niets af te spelen",
-  "volume_required": "volume is verplicht, van 0 tot 1"
+  "volume_required": "volume is verplicht, van 0 tot 1",
+  "unauthorized": "Meld je aan om Air-Mixer te gebruiken",
+  "wrong_password": "Onjuist wachtwoord",
+  "too_many_attempts": "Te veel onjuiste wachtwoorden. Probeer het over een minuut opnieuw.",
+  "password_length": "Een wachtwoord heeft minstens {{min}} tekens nodig en hoogstens 72",
+  "password_managed": "Het wachtwoord is ingesteld in de configuratie van Air-Mixer en kan hier niet worden gewijzigd.",
+  "session_required": "Meld je aan met het wachtwoord om dit te wijzigen; met een API-token kan dat niet"
 }

@@ -43,5 +43,11 @@
   "bad_port": "address는 1~65535 사이의 포트여야 합니다(예: :7000)",
   "source_unknown": "\"{{source}}\"(이)라는 소스가 없습니다",
   "source_required": "source가 필요합니다: 소스 이름, 또는 아무것도 재생하지 않으려면 \"\"",
-  "volume_required": "volume이 필요합니다(0~1)"
+  "volume_required": "volume이 필요합니다(0~1)",
+  "unauthorized": "Air-Mixer를 사용하려면 로그인하세요",
+  "wrong_password": "잘못된 비밀번호",
+  "too_many_attempts": "잘못된 비밀번호가 너무 많습니다. 1분 후에 다시 시도하세요.",
+  "password_length": "비밀번호는 {{min}}자 이상 72자 이하여야 합니다",
+  "password_managed": "비밀번호가 Air-Mixer 구성에 설정되어 있어 여기서 변경할 수 없습니다.",
+  "session_required": "이 항목을 변경하려면 비밀번호로 로그인하세요. API 토큰으로는 변경할 수 없습니다"
 }

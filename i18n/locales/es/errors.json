@@ -43,5 +43,11 @@
   "bad_port": "address debe ser un puerto del 1 al 65535, como :7000",
   "source_unknown": "No hay ninguna fuente llamada «{{source}}»",
   "source_required": "source es obligatorio: el nombre de una fuente, o \"\" para no reproducir nada",
-  "volume_required": "volume es obligatorio, de 0 a 1"
+  "volume_required": "volume es obligatorio, de 0 a 1",
+  "unauthorized": "Inicia sesión para usar Air-Mixer",
+  "wrong_password": "Contraseña incorrecta",
+  "too_many_attempts": "Demasiadas contraseñas incorrectas. Inténtalo de nuevo en un minuto.",
+  "password_length": "Una contraseña necesita al menos {{min}} caracteres y no más de 72",
+  "password_managed": "La contraseña está definida en la configuración de Air-Mixer y no se puede cambiar aquí.",
+  "session_required": "Inicia sesión con la contraseña para cambiar esto; con un token de API no se puede"
 }

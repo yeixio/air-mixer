@@ -222,6 +222,28 @@ has all of them with comments.
 | `roomDefaults.pulse.cookie` | | Host path of PulseAudio's cookie, if the server needs one (PipeWire does not) |
 | `roomDefaults.registerWithController` | `true` | Add the room to the controller as an AirPlay output |
 
+## A password
+
+Air-Mixer is open until a password is set (see
+[Sign-in](API.md#sign-in)). Set one in the web UI under Settings, or keep
+it in a Secret and hand it to the controller, which then cannot be changed
+from the web UI:
+
+```sh
+kubectl create secret generic airmixer-password --from-literal=password='correct horse battery'
+```
+
+```yaml
+controller:
+  env:
+    - name: AIRMIXER_SERVER_PASSWORD
+      valueFrom:
+        secretKeyRef: {name: airmixer-password, key: password}
+```
+
+The health checks and the audio streams that speakers and Matinee fetch
+need no sign-in, so probes and Matinee outputs keep working.
+
 ## Limits
 
 - **Bluetooth bandwidth.** The Pi's built-in radio plays to about two or

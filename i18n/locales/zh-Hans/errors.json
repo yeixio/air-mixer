@@ -43,5 +43,11 @@
   "bad_port": "address 必须是 1 到 65535 之间的端口，如 :7000",
   "source_unknown": "没有名为“{{source}}”的音源",
   "source_required": "需要 source：音源名称，或用 \"\" 表示不播放",
-  "volume_required": "需要 volume，范围 0 到 1"
+  "volume_required": "需要 volume，范围 0 到 1",
+  "unauthorized": "请登录以使用 Air-Mixer",
+  "wrong_password": "密码错误",
+  "too_many_attempts": "密码错误次数过多。请一分钟后重试。",
+  "password_length": "密码至少需要 {{min}} 个字符，且不超过 72 个",
+  "password_managed": "密码在 Air-Mixer 的配置中设置，无法在此处更改。",
+  "session_required": "请使用密码登录以更改此项；API 令牌无法更改"
 }

@@ -45,7 +45,7 @@ func (q *routeRequest) apply(r *router.Route) {
 }
 
 func (a *API) listRoutes(w http.ResponseWriter, r *http.Request) {
-	writeJSON(w, http.StatusOK, a.svc.Routes())
+	writeJSON(w, http.StatusOK, a.flow.view(a.svc.Routes()))
 }
 
 func (a *API) getRoute(w http.ResponseWriter, r *http.Request) {

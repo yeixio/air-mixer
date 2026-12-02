@@ -43,5 +43,11 @@
   "bad_port": "address は 1〜65535 のポート（例：:7000）にしてください",
   "source_unknown": "「{{source}}」という名前のソースはありません",
   "source_required": "source は必須です: ソースの名前、または何も再生しない場合は \"\"",
-  "volume_required": "volume は必須です (0 から 1)"
+  "volume_required": "volume は必須です (0 から 1)",
+  "unauthorized": "Air-Mixer を使用するにはサインインしてください",
+  "wrong_password": "パスワードが違います",
+  "too_many_attempts": "パスワードの誤りが多すぎます。1 分後にもう一度お試しください。",
+  "password_length": "パスワードは {{min}} 文字以上、72 文字以下にしてください",
+  "password_managed": "パスワードは Air-Mixer の設定ファイルで設定されているため、ここでは変更できません。",
+  "session_required": "これを変更するにはパスワードでサインインしてください。API トークンでは変更できません"
 }

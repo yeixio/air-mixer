@@ -43,5 +43,11 @@
   "bad_port": "Az address értéke 1 és 65535 közötti port legyen, például :7000",
   "source_unknown": "Nincs „{{source}}” nevű forrás",
   "source_required": "a source kötelező: egy forrás neve, vagy \"\", ha semmi ne szóljon",
-  "volume_required": "a volume kötelező, 0 és 1 között"
+  "volume_required": "a volume kötelező, 0 és 1 között",
+  "unauthorized": "Az Air-Mixer használatához jelentkezzen be",
+  "wrong_password": "Hibás jelszó",
+  "too_many_attempts": "Túl sok hibás jelszó. Próbálja újra egy perc múlva.",
+  "password_length": "A jelszónak legalább {{min}}, legfeljebb 72 karakterből kell állnia",
+  "password_managed": "A jelszó az Air-Mixer konfigurációjában van beállítva, itt nem módosítható.",
+  "session_required": "Ennek módosításához jelentkezzen be a jelszóval; API-tokennel nem lehet"
 }

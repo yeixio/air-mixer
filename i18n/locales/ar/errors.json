@@ -43,5 +43,11 @@
   "bad_port": "يجب أن تكون قيمة address منفذًا من 1 إلى 65535، مثل ‎:7000",
   "source_unknown": "لا يوجد مصدر باسم «{{source}}»",
   "source_required": "الحقل source مطلوب: اسم مصدر، أو \"\" لعدم تشغيل شيء",
-  "volume_required": "الحقل volume مطلوب، من 0 إلى 1"
+  "volume_required": "الحقل volume مطلوب، من 0 إلى 1",
+  "unauthorized": "سجّل الدخول لاستخدام Air-Mixer",
+  "wrong_password": "كلمة المرور غير صحيحة",
+  "too_many_attempts": "محاولات كثيرة بكلمات مرور خاطئة. حاول مجددًا بعد دقيقة.",
+  "password_length": "يجب ألا تقل كلمة المرور عن {{min}} أحرف وألا تزيد على 72",
+  "password_managed": "كلمة المرور معيَّنة في إعدادات تشغيل Air-Mixer ولا يمكن تغييرها هنا.",
+  "session_required": "سجّل الدخول بكلمة المرور لتغيير هذا؛ لا يمكن ذلك برمز API"
 }

@@ -43,5 +43,11 @@
   "bad_port": "address harus berupa port 1 sampai 65535, misalnya :7000",
   "source_unknown": "Tidak ada sumber bernama \"{{source}}\"",
   "source_required": "source wajib diisi: nama sumber, atau \"\" untuk tidak memutar apa pun",
-  "volume_required": "volume wajib diisi, dari 0 sampai 1"
+  "volume_required": "volume wajib diisi, dari 0 sampai 1",
+  "unauthorized": "Masuk untuk menggunakan Air-Mixer",
+  "wrong_password": "Kata sandi salah",
+  "too_many_attempts": "Terlalu banyak kata sandi yang salah. Coba lagi dalam satu menit.",
+  "password_length": "Kata sandi memerlukan sedikitnya {{min}} karakter dan paling banyak 72",
+  "password_managed": "Kata sandi ditetapkan di konfigurasi Air-Mixer dan tidak dapat diubah di sini.",
+  "session_required": "Masuk dengan kata sandi untuk mengubah ini; token API tidak bisa"
 }

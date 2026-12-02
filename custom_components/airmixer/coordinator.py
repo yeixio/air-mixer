@@ -9,10 +9,11 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .api import AirMixerClient, AirMixerError
+from .api import AirMixerAuthError, AirMixerClient, AirMixerError
 from .const import DOMAIN, SCAN_INTERVAL
 
 _LOGGER = logging.getLogger(__name__)
@@ -62,6 +63,9 @@ class AirMixerCoordinator(DataUpdateCoordinator[AirMixerData]):
             clients = await self.client.clients()
             status = await self.client.status()
             playback = await self.client.playback()
+        except AirMixerAuthError as err:
+            # Starts the flow that asks for an API token.
+            raise ConfigEntryAuthFailed(str(err)) from err
         except AirMixerError as err:
             raise UpdateFailed(str(err)) from err
         return AirMixerData(

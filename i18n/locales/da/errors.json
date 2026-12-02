@@ -43,5 +43,11 @@
   "bad_port": "address skal være en port fra 1 til 65535, f.eks. :7000",
   "source_unknown": "Der er ingen kilde, der hedder »{{source}}«",
   "source_required": "source er påkrævet: navnet på en kilde, eller \"\" for ikke at afspille noget",
-  "volume_required": "volume er påkrævet, fra 0 til 1"
+  "volume_required": "volume er påkrævet, fra 0 til 1",
+  "unauthorized": "Log ind for at bruge Air-Mixer",
+  "wrong_password": "Forkert adgangskode",
+  "too_many_attempts": "For mange forkerte adgangskoder. Prøv igen om et minut.",
+  "password_length": "En adgangskode skal have mindst {{min}} tegn og højst 72",
+  "password_managed": "Adgangskoden er angivet i Air-Mixers konfiguration og kan ikke ændres her.",
+  "session_required": "Log ind med adgangskoden for at ændre dette; det kan et API-token ikke"
 }

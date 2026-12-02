@@ -14,6 +14,21 @@ var migrations = []func(context.Context, *sql.Tx) error{
 	migrateBaseSchema,
 	migrateDestNamesToJSON,
 	migrateClientVolume,
+	migrateAuthTokens,
+}
+
+// migrateAuthTokens adds the sessions and API tokens of the optional
+// sign-in. Only a hash of each secret is stored.
+func migrateAuthTokens(ctx context.Context, tx *sql.Tx) error {
+	_, err := tx.ExecContext(ctx, `CREATE TABLE auth_tokens (
+		id TEXT PRIMARY KEY,
+		kind TEXT NOT NULL,
+		name TEXT NOT NULL DEFAULT '',
+		hash TEXT NOT NULL UNIQUE,
+		created_at DATETIME NOT NULL,
+		last_used_at DATETIME NOT NULL
+	)`)
+	return err
 }
 
 func (db *DB) migrate(ctx context.Context) error {

@@ -6,21 +6,32 @@
         "description": "Enter the address of the Air-Mixer server. Home Assistant and Air-Mixer must be able to reach each other: Air-Mixer downloads the audio Home Assistant sends it.",
         "data": {
           "host": "[%key:common::config_flow::data::host%]",
-          "port": "[%key:common::config_flow::data::port%]"
+          "port": "[%key:common::config_flow::data::port%]",
+          "api_token": "[%key:common::config_flow::data::api_token%]"
         },
         "data_description": {
           "host": "Hostname or IP address of the Air-Mixer server.",
-          "port": "The web UI and API port, 9001 by default."
+          "port": "The web UI and API port, 9001 by default.",
+          "api_token": "Only if Air-Mixer has a password: create a token in its web page under Settings, Sign-in."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Air-Mixer needs an API token",
+        "description": "Air-Mixer now has a password, or the stored token no longer works. Create a token in Air-Mixer's web page under Settings, Sign-in, and paste it here.",
+        "data": {
+          "api_token": "[%key:common::config_flow::data::api_token%]"
         }
       }
     },
     "error": {
       "cannot_connect": "[%key:common::config_flow::error::cannot_connect%]",
       "unhealthy": "Air-Mixer answered but reports a problem. Check its logs.",
-      "unknown": "[%key:common::config_flow::error::unknown%]"
+      "unknown": "[%key:common::config_flow::error::unknown%]",
+      "invalid_auth": "Air-Mixer has a password and this token doesn't work. Create one in its web page under Settings, Sign-in."
     },
     "abort": {
-      "already_configured": "[%key:common::config_flow::abort::already_configured_device%]"
+      "already_configured": "[%key:common::config_flow::abort::already_configured_device%]",
+      "reauth_successful": "The token works. Air-Mixer is connected again."
     }
   },
   "entity": {

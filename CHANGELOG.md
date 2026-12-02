@@ -38,6 +38,19 @@ generated from its pull requests.
 
 ### Added
 
+- Optional sign-in. Set a password in the web UI under Settings, or with
+  `server.password` (`AIRMIXER_SERVER_PASSWORD`), and the web UI and the
+  API ask for it; other programs use API tokens made on the same page
+  (`Authorization: Bearer amx_...`). Without a password everything works
+  as before. See "Sign-in" in docs/API.md.
+- The Home Assistant integration takes an API token, and asks for one if
+  Air-Mixer gets a password later.
+- `GET /api/events`, a server-sent event stream of the servers, clients,
+  routes, status and playback lists, each sent when it changes. The web
+  UI follows it instead of polling every three seconds, so a speaker
+  that connects or starts playing shows within half a second.
+- Routes in `GET /api/routes` carry `flowing`: whether audio is moving
+  through the route right now.
 - A speaker-first web UI: a card for each speaker shows what it's playing
   and lets you pick its source and volume, or select several speakers and
   play one source on all of them. Routes moved to an Advanced tab and the

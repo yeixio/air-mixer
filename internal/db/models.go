@@ -287,3 +287,88 @@ func (db *DB) SetSetting(ctx context.Context, key, value string) error {
 		key, value, now())
 	return err
 }
+
+// DeleteSetting removes a setting.
+func (db *DB) DeleteSetting(ctx context.Context, key string) error {
+	return affectedOne(db.conn.ExecContext(ctx, `DELETE FROM settings WHERE key = ?`, key))
+}
+
+// Sign-in
+
+// Kinds of AuthToken.
+const (
+	// AuthSession is a browser signed in with the password.
+	AuthSession = "session"
+	// AuthAPI is a token made for another program.
+	AuthAPI = "api"
+)
+
+// AuthToken is a session or an API token. Hash is the SHA-256 of its
+// secret; the secret itself is never stored.
+type AuthToken struct {
+	ID         string    `json:"id"`
+	Kind       string    `json:"-"`
+	Name       string    `json:"name"`
+	Hash       string    `json:"-"`
+	CreatedAt  time.Time `json:"created_at"`
+	LastUsedAt time.Time `json:"last_used_at"`
+}
+
+const authTokenCols = `id, kind, name, hash, created_at, last_used_at`
+
+func scanAuthToken(s scanner) (*AuthToken, error) {
+	v := &AuthToken{}
+	err := s.Scan(&v.ID, &v.Kind, &v.Name, &v.Hash, &v.CreatedAt, &v.LastUsedAt)
+	return v, err
+}
+
+// CreateAuthToken stores a session or API token.
+func (db *DB) CreateAuthToken(ctx context.Context, t *AuthToken) error {
+	_, err := db.conn.ExecContext(ctx,
+		`INSERT INTO auth_tokens (`+authTokenCols+`) VALUES (?, ?, ?, ?, ?, ?)`,
+		t.ID, t.Kind, t.Name, t.Hash, t.CreatedAt, t.LastUsedAt)
+	if isConstraint(err) {
+		return ErrConflict
+	}
+	return err
+}
+
+// AuthTokenByHash finds a session or API token by its secret's hash.
+func (db *DB) AuthTokenByHash(ctx context.Context, hash string) (*AuthToken, error) {
+	v, err := scanAuthToken(db.conn.QueryRowContext(ctx, `SELECT `+authTokenCols+` FROM auth_tokens WHERE hash = ?`, hash))
+	return v, notFound(err)
+}
+
+// ListAuthTokens returns the tokens of one kind, oldest first.
+func (db *DB) ListAuthTokens(ctx context.Context, kind string) ([]*AuthToken, error) {
+	rows, err := db.conn.QueryContext(ctx, `SELECT `+authTokenCols+` FROM auth_tokens WHERE kind = ? ORDER BY created_at, id`, kind)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []*AuthToken{}
+	for rows.Next() {
+		v, err := scanAuthToken(rows)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, v)
+	}
+	return out, rows.Err()
+}
+
+// TouchAuthToken records when a token was last used.
+func (db *DB) TouchAuthToken(ctx context.Context, id string, at time.Time) error {
+	return affectedOne(db.conn.ExecContext(ctx, `UPDATE auth_tokens SET last_used_at = ? WHERE id = ?`, at, id))
+}
+
+// DeleteAuthToken removes one session or token.
+func (db *DB) DeleteAuthToken(ctx context.Context, id string) error {
+	return affectedOne(db.conn.ExecContext(ctx, `DELETE FROM auth_tokens WHERE id = ?`, id))
+}
+
+// DeleteAuthTokens removes every token of one kind.
+func (db *DB) DeleteAuthTokens(ctx context.Context, kind string) error {
+	_, err := db.conn.ExecContext(ctx, `DELETE FROM auth_tokens WHERE kind = ?`, kind)
+	return err
+}

@@ -43,5 +43,11 @@
   "bad_port": "address må være en port fra 1 til 65535, som :7000",
   "source_unknown": "Det finnes ingen kilde som heter «{{source}}»",
   "source_required": "source er påkrevd: navnet på en kilde, eller \"\" for å ikke spille noe",
-  "volume_required": "volume er påkrevd, fra 0 til 1"
+  "volume_required": "volume er påkrevd, fra 0 til 1",
+  "unauthorized": "Logg inn for å bruke Air-Mixer",
+  "wrong_password": "Feil passord",
+  "too_many_attempts": "For mange feil passord. Prøv igjen om et minutt.",
+  "password_length": "Et passord trenger minst {{min}} tegn og høyst 72",
+  "password_managed": "Passordet er angitt i konfigurasjonen til Air-Mixer og kan ikke endres her.",
+  "session_required": "Logg inn med passordet for å endre dette; det går ikke med et API-token"
 }

@@ -43,5 +43,11 @@
   "bad_port": "address mesti port dari 1 hingga 65535, seperti :7000",
   "source_unknown": "Tiada sumber bernama \"{{source}}\"",
   "source_required": "source diperlukan: nama sumber, atau \"\" untuk tidak memainkan apa-apa",
-  "volume_required": "volume diperlukan, dari 0 hingga 1"
+  "volume_required": "volume diperlukan, dari 0 hingga 1",
+  "unauthorized": "Log masuk untuk menggunakan Air-Mixer",
+  "wrong_password": "Kata laluan salah",
+  "too_many_attempts": "Terlalu banyak kata laluan yang salah. Cuba lagi dalam seminit.",
+  "password_length": "Kata laluan memerlukan sekurang-kurangnya {{min}} aksara dan tidak lebih daripada 72",
+  "password_managed": "Kata laluan ditetapkan dalam konfigurasi Air-Mixer dan tidak boleh ditukar di sini.",
+  "session_required": "Log masuk dengan kata laluan untuk menukar ini; token API tidak boleh"
 }

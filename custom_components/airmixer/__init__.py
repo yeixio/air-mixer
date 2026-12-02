@@ -31,6 +31,7 @@ from .const import (
     ATTR_TITLE,
     ATTR_VOLUME,
     ATTR_WAIT,
+    CONF_API_TOKEN,
     DOMAIN,
     MODE_DUCK,
     MODES,
@@ -171,7 +172,10 @@ async def resolve_media_url(hass: HomeAssistant, media_id: str) -> str:
 async def async_setup_entry(hass: HomeAssistant, entry: AirMixerConfigEntry) -> bool:
     """Set up Air-Mixer from a config entry."""
     client = AirMixerClient(
-        async_get_clientsession(hass), entry.data[CONF_HOST], entry.data[CONF_PORT]
+        async_get_clientsession(hass),
+        entry.data[CONF_HOST],
+        entry.data[CONF_PORT],
+        entry.data.get(CONF_API_TOKEN),
     )
     coordinator = AirMixerCoordinator(hass, entry, client)
     await coordinator.async_config_entry_first_refresh()

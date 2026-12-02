@@ -86,6 +86,10 @@ type ServerConfig struct {
 	// Air-Mixer (Matinee outputs). Empty means this machine's address on
 	// the way to them.
 	PublicURL string `mapstructure:"public_url"`
+	// Password, when set, is required to use the web UI and the API, and
+	// cannot be changed in the web UI. Empty leaves the choice to the web
+	// UI's Settings, where a password can be set and removed.
+	Password string `mapstructure:"password"`
 }
 
 // MatineeConfig holds the Matinee integration's settings.
@@ -160,6 +164,7 @@ func setDefaults(v *viper.Viper) {
 	v.SetDefault("server.data_dir", "./data")
 	v.SetDefault("server.interface", "auto")
 	v.SetDefault("server.public_url", "")
+	v.SetDefault("server.password", "")
 	v.SetDefault("matinee.url", "")
 	v.SetDefault("database.path", "")
 	v.SetDefault("logging.level", "info")
@@ -178,6 +183,9 @@ func (c *Config) Validate() error {
 		return fmt.Errorf("config: invalid server.airplay_port_range %q, want first-last such as 49152-49199", c.Server.AirPlayPortRange)
 	case c.Server.DataDir == "":
 		return errors.New("config: server.data_dir is required")
+	}
+	if p := c.Server.Password; p != "" && len(p) < 8 {
+		return errors.New("config: server.password must be at least 8 characters")
 	}
 	if u := c.Server.PublicURL; u != "" && !strings.HasPrefix(u, "http://") && !strings.HasPrefix(u, "https://") {
 		return fmt.Errorf("config: server.public_url %q must start with http:// or https://", u)
