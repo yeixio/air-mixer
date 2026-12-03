@@ -24,11 +24,11 @@ limiter in the mixer, and the receiver programs in a "full" Docker image.
 | Feature | Size | Notes |
 |---------|------|-------|
 | Now playing, the rest | S | AirPlay, radio, DLNA and Matinee sources now report their track. Still to do: pass it on to Cast and DLNA speakers' displays, and AirPlay 2 inputs (from shairport-sync's metadata pipe). |
-| Home Assistant push updates | S | Home Assistant controls volume, source, power and grouping and shows the track; it still polls every five seconds. Follow the event stream instead. |
 | Matinee "Play on" picker | M | Choose an Air-Mixer player from Matinee's web player, and transport controls on the speaker card when the source is Matinee. Mostly in Matinee. |
 | Exclusive mode | S | Make `mix_mode` mean something for stored routes: the newest or highest-priority source takes a speaker over instead of mixing. The router already ducks for playback (announcements). |
 
-Done from this list: scenes, sleep timers and scheduled scenes.
+Done from this list: scenes, sleep timers, scheduled scenes and push
+updates for Home Assistant.
 
 ## Then: rooms in step
 

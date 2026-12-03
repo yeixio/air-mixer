@@ -130,6 +130,9 @@ def server(
         f"{BASE}/api/scenes/scene-1/apply", json={"applied": 2, "skipped": []}
     )
     aioclient_mock.get(f"{BASE}/api/servers", json=SERVERS)
+    # No event stream, as on an older server: the tests poll, unless they
+    # patch AirMixerClient.events.
+    aioclient_mock.get(f"{BASE}/api/events", status=404)
 
     async def list_routes(method, url, data):
         from pytest_homeassistant_custom_component.test_util.aiohttp import (

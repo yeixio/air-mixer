@@ -38,6 +38,9 @@ generated from its pull requests.
 
 ### Added
 
+- Home Assistant follows Air-Mixer's event stream, so a change shows in
+  Home Assistant at once instead of up to five seconds later. It polls
+  only while the stream is down, or against an older Air-Mixer.
 - Scheduled scenes. The clock on a scene sets a time of day, and the days
   of the week, at which it turns itself on (`PUT
   /api/scenes/{id}/schedule`), such as the radio in the kitchen on weekday

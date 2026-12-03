@@ -6,6 +6,12 @@ from typing import Final
 DOMAIN: Final = "airmixer"
 DEFAULT_PORT: Final = 9001
 SCAN_INTERVAL: Final = timedelta(seconds=5)
+# While the event stream is connected, polling is only a safety net.
+STREAM_SCAN_INTERVAL: Final = timedelta(minutes=1)
+# How long to wait before reconnecting a lost event stream, at first and
+# at most.
+STREAM_RETRY_MIN: Final = 5.0
+STREAM_RETRY_MAX: Final = 60.0
 
 CONF_API_TOKEN: Final = "api_token"
 

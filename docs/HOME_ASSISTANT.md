@@ -82,6 +82,11 @@ Each scene saved in Air-Mixer (which source plays on which speakers, and
 how loud) is a **scene** entity; `scene.turn_on` recalls it. Scenes are
 saved and deleted in Air-Mixer's web UI, and follow along here.
 
+State follows Air-Mixer's event stream, so a change made anywhere, in the
+web UI, from a phone or by a schedule, shows in Home Assistant within a
+second. If the stream drops, the integration polls every five seconds
+until it is back.
+
 ## Speech
 
 `tts.speak` sends speech as an announcement, which ducks other audio:
@@ -215,7 +220,6 @@ script:
 - Outputs are not sample-synchronised yet (see the roadmap), so the same
   announcement in two rooms can be slightly out of step.
 - Only MP3 and WAV are decoded.
-- State is polled every five seconds.
 
 ## Development
 

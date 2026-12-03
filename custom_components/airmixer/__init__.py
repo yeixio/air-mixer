@@ -180,6 +180,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: AirMixerConfigEntry) -> 
     coordinator = AirMixerCoordinator(hass, entry, client)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
+    coordinator.async_start_stream()
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
