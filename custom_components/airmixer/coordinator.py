@@ -1,9 +1,14 @@
-"""Polls Air-Mixer for outputs, their state and playback."""
+"""Follows Air-Mixer's outputs, their state and playback.
+
+State comes from the server's event stream as it changes. Polling fills in
+when the stream is not there: an older server, or a lost connection.
+"""
 
 from __future__ import annotations
 
+import asyncio
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import Any
 
@@ -13,8 +18,19 @@ from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .api import AirMixerAuthError, AirMixerClient, AirMixerError
-from .const import DOMAIN, SCAN_INTERVAL
+from .api import (
+    AirMixerAuthError,
+    AirMixerClient,
+    AirMixerError,
+    AirMixerNoEventsError,
+)
+from .const import (
+    DOMAIN,
+    SCAN_INTERVAL,
+    STREAM_RETRY_MAX,
+    STREAM_RETRY_MIN,
+    STREAM_SCAN_INTERVAL,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -110,3 +126,65 @@ class AirMixerCoordinator(DataUpdateCoordinator[AirMixerData]):
             playback=playback,
             fetched_at=dt_util.utcnow(),
         )
+
+    def async_start_stream(self) -> None:
+        """Follow the server's event stream for as long as the entry is loaded."""
+        self.config_entry.async_create_background_task(
+            self.hass, self._follow_events(), name=f"{DOMAIN} event stream"
+        )
+
+    async def _follow_events(self) -> None:
+        retry = STREAM_RETRY_MIN
+        while True:
+            try:
+                async for name, data in self.client.events():
+                    if self.update_interval != STREAM_SCAN_INTERVAL:
+                        _LOGGER.debug("Following the event stream")
+                        self.update_interval = STREAM_SCAN_INTERVAL
+                        retry = STREAM_RETRY_MIN
+                    self._apply_event(name, data)
+            except AirMixerNoEventsError:
+                _LOGGER.debug("This Air-Mixer has no event stream; polling instead")
+                return
+            except AirMixerAuthError:
+                # The next poll fails the same way and asks for a token;
+                # the entry is set up again once it has one.
+                return
+            except AirMixerError as err:
+                _LOGGER.debug("Event stream lost, polling meanwhile: %s", err)
+            if self.update_interval != SCAN_INTERVAL:
+                self.update_interval = SCAN_INTERVAL
+                # Puts the faster interval to work now.
+                await self.async_request_refresh()
+            await asyncio.sleep(retry)
+            retry = min(retry * 2, STREAM_RETRY_MAX)
+
+    def _apply_event(self, name: str, data: Any) -> None:
+        """Take one list from the event stream into the snapshot."""
+        if self.data is None:
+            return
+        try:
+            if name == "clients":
+                change = {"outputs": {c["id"]: c for c in data}}
+            elif name == "servers":
+                change = {"sources": {s["id"]: s for s in data}}
+            elif name == "scenes":
+                change = {"scenes": {s["id"]: s for s in data}}
+            elif name == "routes":
+                change = {"routes": list(data)}
+            elif name == "status":
+                change = {
+                    "version": data.get("version"),
+                    "adapters": {a["id"]: a for a in data.get("adapters") or []},
+                }
+            elif name == "playback":
+                change = {"playback": data.get("playback") or []}
+            else:
+                return
+        except (AttributeError, KeyError, TypeError):
+            _LOGGER.debug("Ignoring a malformed %s event", name)
+            return
+        if name == "playback":
+            # Positions are as of now; other events leave them as they were.
+            change["fetched_at"] = dt_util.utcnow()
+        self.async_set_updated_data(replace(self.data, **change))

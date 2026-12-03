@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json as jsonlib
+from collections.abc import AsyncIterator
 from typing import Any
 
 import aiohttp
@@ -17,6 +19,10 @@ class AirMixerConnectionError(AirMixerError):
 
 class AirMixerAuthError(AirMixerError):
     """Air-Mixer wants an API token, or refused the one it was given."""
+
+
+class AirMixerNoEventsError(AirMixerError):
+    """This Air-Mixer is too old to have an event stream."""
 
 
 class AirMixerClient:
@@ -67,6 +73,41 @@ class AirMixerClient:
         except (aiohttp.ClientError, TimeoutError) as err:
             raise AirMixerConnectionError(
                 f"cannot reach Air-Mixer at {self.base_url}: {err}"
+            ) from err
+
+    async def events(self) -> AsyncIterator[tuple[str, Any]]:
+        """Follow GET /api/events, yielding each event's name and data.
+
+        Every list comes once when the stream opens and again whenever it
+        changes. The stream ends by raising: AirMixerConnectionError when
+        it is lost, including when the server goes quiet for longer than
+        its pings allow.
+        """
+        try:
+            async with self._session.get(
+                self.base_url + "/api/events",
+                headers=self._headers,
+                # The server sends a comment every 15 seconds when idle.
+                timeout=aiohttp.ClientTimeout(total=None, sock_read=45),
+            ) as resp:
+                if resp.status == 401:
+                    raise AirMixerAuthError("an API token is needed")
+                if resp.status == 404:
+                    raise AirMixerNoEventsError("no event stream")
+                if resp.status >= 400:
+                    raise AirMixerError(f"HTTP {resp.status}")
+                buffer = b""
+                async for chunk in resp.content.iter_any():
+                    buffer += chunk
+                    while b"\n\n" in buffer:
+                        block, buffer = buffer.split(b"\n\n", 1)
+                        event = _parse_event(block)
+                        if event is not None:
+                            yield event
+                raise AirMixerConnectionError("the event stream ended")
+        except (aiohttp.ClientError, TimeoutError) as err:
+            raise AirMixerConnectionError(
+                f"lost the event stream of {self.base_url}: {err}"
             ) from err
 
     async def health(self) -> dict[str, Any]:
@@ -162,3 +203,19 @@ class AirMixerClient:
         """Stop every playback."""
         body = await self._request("DELETE", "/api/playback")
         return int((body or {}).get("stopped", 0))
+
+
+def _parse_event(block: bytes) -> tuple[str, Any] | None:
+    """Read one server-sent event; None for a comment or anything unreadable."""
+    name, data = "", []
+    for line in block.decode("utf-8", "replace").split("\n"):
+        if line.startswith("event:"):
+            name = line[6:].strip()
+        elif line.startswith("data:"):
+            data.append(line[5:].removeprefix(" "))
+    if not name or not data:
+        return None
+    try:
+        return name, jsonlib.loads("\n".join(data))
+    except ValueError:
+        return None
