@@ -275,6 +275,17 @@
     "deleteMessage": "Yang sedang diputar tidak berubah.",
     "deleted": "Suasana dihapus",
     "deleteFailed": "Tidak dapat menghapus suasana",
-    "delete": "Hapus suasana {{name}}"
+    "delete": "Hapus suasana {{name}}",
+    "scheduleFor": "Jadwalkan {{name}}",
+    "scheduleWhat": "Suasana ini menyala sendiri pada waktu yang ditentukan.",
+    "scheduleTime": "Waktu",
+    "scheduleDays": "Hari",
+    "scheduleDaysHint": "Jika tidak ada yang dipilih, berlaku setiap hari.",
+    "scheduleClock": "Waktu mengikuti jam di perangkat tempat Air-Mixer berjalan, yang sekarang menunjukkan {{time}}.",
+    "scheduleRemove": "Hapus jadwal",
+    "scheduleSaved": "Jadwal disimpan",
+    "scheduleRemoved": "Jadwal dihapus",
+    "scheduleFailed": "Tidak dapat menyimpan jadwal",
+    "scheduledAt": "Menyala pukul {{time}}"
   }
 }

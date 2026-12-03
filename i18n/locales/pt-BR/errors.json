@@ -52,5 +52,6 @@
   "session_required": "Entre com a senha para alterar isto; um token de API não pode",
   "scene_name_taken": "Já existe uma cena chamada \"{{name}}\"",
   "scene_empty": "Não há caixas de som para salvar na cena",
-  "sleep_range": "minutes deve estar entre 0 e {{max}}; 0 desativa o timer de desligamento"
+  "sleep_range": "minutes deve estar entre 0 e {{max}}; 0 desativa o timer de desligamento",
+  "schedule_invalid": "time deve ser um horário como 07:30, e days devem ser números de 0 (domingo) a 6 (sábado)"
 }

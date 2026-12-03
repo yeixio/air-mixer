@@ -276,6 +276,17 @@
     "deleteMessage": "Şu anda çalan şey değişmez.",
     "deleted": "Sahne silindi",
     "deleteFailed": "Sahne silinemedi",
-    "delete": "{{name}} sahnesini sil"
+    "delete": "{{name}} sahnesini sil",
+    "scheduleFor": "{{name}} için zamanla",
+    "scheduleWhat": "Bu sahne belirlenen saatte kendiliğinden açılır.",
+    "scheduleTime": "Saat",
+    "scheduleDays": "Günler",
+    "scheduleDaysHint": "Hiçbiri seçilmezse her gün çalışır.",
+    "scheduleClock": "Saatler, Air-Mixer'ın çalıştığı cihazın saatine göredir. Şu anda {{time}} gösteriyor.",
+    "scheduleRemove": "Zamanlamayı kaldır",
+    "scheduleSaved": "Zamanlama kaydedildi",
+    "scheduleRemoved": "Zamanlama kaldırıldı",
+    "scheduleFailed": "Zamanlama kaydedilemedi",
+    "scheduledAt": "{{time}} saatinde açılır"
   }
 }

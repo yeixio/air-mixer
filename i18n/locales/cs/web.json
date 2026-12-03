@@ -278,6 +278,17 @@
     "deleteMessage": "To, co právě hraje, se nezmění.",
     "deleted": "Scéna smazána",
     "deleteFailed": "Scénu se nepodařilo smazat",
-    "delete": "Smazat scénu {{name}}"
+    "delete": "Smazat scénu {{name}}",
+    "scheduleFor": "Naplánovat {{name}}",
+    "scheduleWhat": "Tato scéna se ve stanovený čas zapne sama.",
+    "scheduleTime": "Čas",
+    "scheduleDays": "Dny",
+    "scheduleDaysHint": "Když nevyberete žádný, platí každý den.",
+    "scheduleClock": "Časy se řídí hodinami zařízení, na kterém Air-Mixer běží. Teď ukazují {{time}}.",
+    "scheduleRemove": "Zrušit plán",
+    "scheduleSaved": "Plán uložen",
+    "scheduleRemoved": "Plán zrušen",
+    "scheduleFailed": "Plán se nepodařilo uložit",
+    "scheduledAt": "Zapne se v {{time}}"
   }
 }

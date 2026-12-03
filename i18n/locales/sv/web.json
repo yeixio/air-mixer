@@ -276,6 +276,17 @@
     "deleteMessage": "Det som spelas ändras inte.",
     "deleted": "Scenen borttagen",
     "deleteFailed": "Det gick inte att ta bort scenen",
-    "delete": "Ta bort scenen {{name}}"
+    "delete": "Ta bort scenen {{name}}",
+    "scheduleFor": "Schemalägg {{name}}",
+    "scheduleWhat": "Låt den här scenen slås på av sig själv vid en fast tid.",
+    "scheduleTime": "Tid",
+    "scheduleDays": "Dagar",
+    "scheduleDaysHint": "Välj ingen för varje dag.",
+    "scheduleClock": "Tiderna följer klockan där Air-Mixer körs. Den visar nu {{time}}.",
+    "scheduleRemove": "Ta bort schema",
+    "scheduleSaved": "Schemat sparat",
+    "scheduleRemoved": "Schemat borttaget",
+    "scheduleFailed": "Det gick inte att spara schemat",
+    "scheduledAt": "Slås på kl. {{time}}"
   }
 }

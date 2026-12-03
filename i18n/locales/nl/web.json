@@ -276,6 +276,17 @@
     "deleteMessage": "Wat er nu speelt verandert niet.",
     "deleted": "Scène verwijderd",
     "deleteFailed": "De scène kon niet worden verwijderd",
-    "delete": "Scène {{name}} verwijderen"
+    "delete": "Scène {{name}} verwijderen",
+    "scheduleFor": "{{name}} inplannen",
+    "scheduleWhat": "Deze scène gaat op een vast tijdstip vanzelf aan.",
+    "scheduleTime": "Tijd",
+    "scheduleDays": "Dagen",
+    "scheduleDaysHint": "Kies er geen voor elke dag.",
+    "scheduleClock": "De tijden volgen de klok van het apparaat waarop Air-Mixer draait. Daar is het nu {{time}}.",
+    "scheduleRemove": "Planning verwijderen",
+    "scheduleSaved": "Planning bewaard",
+    "scheduleRemoved": "Planning verwijderd",
+    "scheduleFailed": "De planning kon niet worden bewaard",
+    "scheduledAt": "Gaat aan om {{time}}"
   }
 }

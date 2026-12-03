@@ -275,6 +275,17 @@
     "deleteMessage": "再生中のものは変わりません。",
     "deleted": "シーンを削除しました",
     "deleteFailed": "シーンを削除できませんでした",
-    "delete": "シーン「{{name}}」を削除"
+    "delete": "シーン「{{name}}」を削除",
+    "scheduleFor": "{{name}} のスケジュール",
+    "scheduleWhat": "決まった時刻にこのシーンを自動でオンにします。",
+    "scheduleTime": "時刻",
+    "scheduleDays": "曜日",
+    "scheduleDaysHint": "何も選ばないと毎日になります。",
+    "scheduleClock": "時刻は Air-Mixer が動いている機器の時計に従います。現在は {{time}} です。",
+    "scheduleRemove": "スケジュールを削除",
+    "scheduleSaved": "スケジュールを保存しました",
+    "scheduleRemoved": "スケジュールを削除しました",
+    "scheduleFailed": "スケジュールを保存できませんでした",
+    "scheduledAt": "{{time}} にオン"
   }
 }

@@ -275,6 +275,17 @@
     "deleteMessage": "สิ่งที่กำลังเล่นอยู่จะไม่เปลี่ยน",
     "deleted": "ลบซีนแล้ว",
     "deleteFailed": "ไม่สามารถลบซีนได้",
-    "delete": "ลบซีน {{name}}"
+    "delete": "ลบซีน {{name}}",
+    "scheduleFor": "ตั้งเวลา {{name}}",
+    "scheduleWhat": "ให้ซีนนี้เปิดเองตามเวลาที่กำหนด",
+    "scheduleTime": "เวลา",
+    "scheduleDays": "วัน",
+    "scheduleDaysHint": "หากไม่เลือกวันใด จะทำงานทุกวัน",
+    "scheduleClock": "เวลาอ้างอิงตามนาฬิกาของเครื่องที่ Air-Mixer ทำงานอยู่ ซึ่งขณะนี้คือ {{time}}",
+    "scheduleRemove": "ลบการตั้งเวลา",
+    "scheduleSaved": "บันทึกการตั้งเวลาแล้ว",
+    "scheduleRemoved": "ลบการตั้งเวลาแล้ว",
+    "scheduleFailed": "ไม่สามารถบันทึกการตั้งเวลาได้",
+    "scheduledAt": "เปิดเวลา {{time}}"
   }
 }

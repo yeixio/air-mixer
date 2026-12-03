@@ -276,6 +276,17 @@
     "deleteMessage": "جو چل رہا ہے وہ نہیں بدلے گا۔",
     "deleted": "منظر حذف ہو گیا",
     "deleteFailed": "منظر حذف نہیں ہو سکا",
-    "delete": "منظر {{name}} حذف کریں"
+    "delete": "منظر {{name}} حذف کریں",
+    "scheduleFor": "{{name}} شیڈول کریں",
+    "scheduleWhat": "یہ منظر مقررہ وقت پر خود بخود چل پڑے گا۔",
+    "scheduleTime": "وقت",
+    "scheduleDays": "دن",
+    "scheduleDaysHint": "کوئی دن نہ چنیں تو یہ ہر روز چلے گا۔",
+    "scheduleClock": "اوقات اس آلے کی گھڑی کے مطابق ہیں جس پر Air-Mixer چل رہا ہے۔ اس وقت وہاں {{time}} بجے ہیں۔",
+    "scheduleRemove": "شیڈول ہٹائیں",
+    "scheduleSaved": "شیڈول محفوظ ہو گیا",
+    "scheduleRemoved": "شیڈول ہٹا دیا گیا",
+    "scheduleFailed": "شیڈول محفوظ نہیں ہو سکا",
+    "scheduledAt": "{{time}} بجے چلے گا"
   }
 }

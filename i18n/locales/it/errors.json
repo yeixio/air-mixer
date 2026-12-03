@@ -52,5 +52,6 @@
   "session_required": "Accedi con la password per modificare questa impostazione; con un token API non è possibile",
   "scene_name_taken": "Esiste già una scena chiamata \"{{name}}\"",
   "scene_empty": "Non ci sono altoparlanti da salvare nella scena",
-  "sleep_range": "minutes deve essere compreso tra 0 e {{max}}; 0 disattiva il timer di spegnimento"
+  "sleep_range": "minutes deve essere compreso tra 0 e {{max}}; 0 disattiva il timer di spegnimento",
+  "schedule_invalid": "time deve essere un orario come 07:30 e days numeri da 0 (domenica) a 6 (sabato)"
 }

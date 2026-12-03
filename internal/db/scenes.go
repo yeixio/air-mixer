@@ -11,9 +11,11 @@ import (
 // loud. Recalling it puts those speakers back that way and leaves every
 // other speaker alone.
 type Scene struct {
-	ID        string         `json:"id"`
-	Name      string         `json:"name"`
-	Speakers  []SceneSpeaker `json:"speakers"`
+	ID       string         `json:"id"`
+	Name     string         `json:"name"`
+	Speakers []SceneSpeaker `json:"speakers"`
+	// Schedule, when set, turns the scene on by itself.
+	Schedule  *SceneSchedule `json:"schedule,omitempty"`
 	CreatedAt time.Time      `json:"created_at"`
 	UpdatedAt time.Time      `json:"updated_at"`
 }
@@ -27,13 +29,33 @@ type SceneSpeaker struct {
 	Volume   float64 `json:"volume"`
 }
 
-const sceneCols = `id, name, speakers, created_at, updated_at`
+// SceneSchedule is when a scene turns itself on: a time of day, on some
+// days of the week or on all of them.
+type SceneSchedule struct {
+	// Time is the time of day as "15:04", on the clock of the machine
+	// Air-Mixer runs on.
+	Time string `json:"time"`
+	// Days are the days of the week it runs on, 0 for Sunday to 6 for
+	// Saturday. Empty means every day.
+	Days []int `json:"days"`
+}
+
+const sceneCols = `id, name, speakers, schedule, created_at, updated_at`
 
 func scanScene(s scanner) (*Scene, error) {
 	v := &Scene{}
-	var speakers string
-	if err := s.Scan(&v.ID, &v.Name, &speakers, &v.CreatedAt, &v.UpdatedAt); err != nil {
+	var speakers, schedule string
+	if err := s.Scan(&v.ID, &v.Name, &speakers, &schedule, &v.CreatedAt, &v.UpdatedAt); err != nil {
 		return nil, err
+	}
+	if schedule != "" {
+		v.Schedule = &SceneSchedule{}
+		if err := json.Unmarshal([]byte(schedule), v.Schedule); err != nil {
+			return nil, fmt.Errorf("scene %s schedule: %w", v.ID, err)
+		}
+		if v.Schedule.Days == nil {
+			v.Schedule.Days = []int{}
+		}
 	}
 	if err := json.Unmarshal([]byte(speakers), &v.Speakers); err != nil {
 		return nil, fmt.Errorf("scene %s: %w", v.ID, err)
@@ -60,7 +82,7 @@ func (db *DB) CreateScene(ctx context.Context, v *Scene) error {
 	}
 	now := time.Now().UTC()
 	v.CreatedAt, v.UpdatedAt = now, now
-	_, err = db.conn.ExecContext(ctx, `INSERT INTO scenes (`+sceneCols+`) VALUES (?, ?, ?, ?, ?)`,
+	_, err = db.conn.ExecContext(ctx, `INSERT INTO scenes (id, name, speakers, created_at, updated_at) VALUES (?, ?, ?, ?, ?)`,
 		v.ID, v.Name, speakers, v.CreatedAt, v.UpdatedAt)
 	if isConstraint(err) {
 		return ErrConflict
@@ -68,7 +90,7 @@ func (db *DB) CreateScene(ctx context.Context, v *Scene) error {
 	return err
 }
 
-// UpdateScene replaces a scene's name and speakers.
+// UpdateScene replaces a scene's name and speakers. Its schedule stays.
 func (db *DB) UpdateScene(ctx context.Context, v *Scene) error {
 	speakers, err := sceneSpeakers(v)
 	if err != nil {
@@ -110,4 +132,21 @@ func (db *DB) ListScenes(ctx context.Context) ([]*Scene, error) {
 // DeleteScene removes a scene.
 func (db *DB) DeleteScene(ctx context.Context, id string) error {
 	return affectedOne(db.conn.ExecContext(ctx, `DELETE FROM scenes WHERE id = ?`, id))
+}
+
+// SetSceneSchedule stores when a scene turns itself on; nil removes that.
+func (db *DB) SetSceneSchedule(ctx context.Context, id string, sch *SceneSchedule) error {
+	schedule := ""
+	if sch != nil {
+		if sch.Days == nil {
+			sch.Days = []int{}
+		}
+		b, err := json.Marshal(sch)
+		if err != nil {
+			return err
+		}
+		schedule = string(b)
+	}
+	return affectedOne(db.conn.ExecContext(ctx, `UPDATE scenes SET schedule = ?, updated_at = ? WHERE id = ?`,
+		schedule, time.Now().UTC(), id))
 }

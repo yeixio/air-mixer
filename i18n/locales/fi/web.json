@@ -276,6 +276,17 @@
     "deleteMessage": "Se, mikä soi nyt, ei muutu.",
     "deleted": "Tilanne poistettu",
     "deleteFailed": "Tilannetta ei voitu poistaa",
-    "delete": "Poista tilanne {{name}}"
+    "delete": "Poista tilanne {{name}}",
+    "scheduleFor": "Ajasta {{name}}",
+    "scheduleWhat": "Tämä tilanne käynnistyy itsestään määräaikaan.",
+    "scheduleTime": "Kellonaika",
+    "scheduleDays": "Päivät",
+    "scheduleDaysHint": "Jos et valitse yhtään, ajastus toistuu joka päivä.",
+    "scheduleClock": "Ajat noudattavat sen laitteen kelloa, jolla Air-Mixer toimii. Se näyttää nyt {{time}}.",
+    "scheduleRemove": "Poista ajastus",
+    "scheduleSaved": "Ajastus tallennettu",
+    "scheduleRemoved": "Ajastus poistettu",
+    "scheduleFailed": "Ajastusta ei voitu tallentaa",
+    "scheduledAt": "Käynnistyy klo {{time}}"
   }
 }

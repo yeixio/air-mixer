@@ -275,6 +275,17 @@
     "deleteMessage": "正在播放的内容不会改变。",
     "deleted": "场景已删除",
     "deleteFailed": "无法删除场景",
-    "delete": "删除场景 {{name}}"
+    "delete": "删除场景 {{name}}",
+    "scheduleFor": "为“{{name}}”设置定时",
+    "scheduleWhat": "让这个场景在固定时间自动开启。",
+    "scheduleTime": "时间",
+    "scheduleDays": "日期",
+    "scheduleDaysHint": "不选则每天执行。",
+    "scheduleClock": "时间以运行 Air-Mixer 的设备时钟为准,现在是 {{time}}。",
+    "scheduleRemove": "移除定时",
+    "scheduleSaved": "定时已保存",
+    "scheduleRemoved": "定时已移除",
+    "scheduleFailed": "无法保存定时",
+    "scheduledAt": "{{time}} 开启"
   }
 }

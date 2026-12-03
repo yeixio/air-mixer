@@ -2,6 +2,8 @@ package api
 
 import (
 	"net/http"
+
+	"github.com/yeixio/air-mixer/internal/db"
 )
 
 // sceneRequest is the body of POST and PUT /api/scenes.
@@ -72,4 +74,26 @@ func (a *API) applyScene(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, res)
+}
+
+func (a *API) setSceneSchedule(w http.ResponseWriter, r *http.Request) {
+	var req db.SceneSchedule
+	if !decode(w, r, &req) {
+		return
+	}
+	v, err := a.svc.SetSceneSchedule(r.Context(), r.PathValue("id"), &req)
+	if err != nil {
+		a.fail(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, v)
+}
+
+func (a *API) clearSceneSchedule(w http.ResponseWriter, r *http.Request) {
+	v, err := a.svc.SetSceneSchedule(r.Context(), r.PathValue("id"), nil)
+	if err != nil {
+		a.fail(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, v)
 }

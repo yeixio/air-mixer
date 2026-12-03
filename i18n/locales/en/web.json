@@ -276,6 +276,17 @@
     "deleteMessage": "What's playing doesn't change.",
     "deleted": "Scene deleted",
     "deleteFailed": "Couldn't delete the scene",
-    "delete": "Delete scene {{name}}"
+    "delete": "Delete scene {{name}}",
+    "scheduleFor": "Schedule {{name}}",
+    "scheduleWhat": "Turn this scene on by itself at a set time.",
+    "scheduleTime": "Time",
+    "scheduleDays": "Days",
+    "scheduleDaysHint": "Pick none for every day.",
+    "scheduleClock": "Times follow the clock where Air-Mixer runs, which now reads {{time}}.",
+    "scheduleRemove": "Remove schedule",
+    "scheduleSaved": "Schedule saved",
+    "scheduleRemoved": "Schedule removed",
+    "scheduleFailed": "Couldn't save the schedule",
+    "scheduledAt": "Turns on at {{time}}"
   }
 }

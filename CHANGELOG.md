@@ -38,6 +38,11 @@ generated from its pull requests.
 
 ### Added
 
+- Scheduled scenes. The clock on a scene sets a time of day, and the days
+  of the week, at which it turns itself on (`PUT
+  /api/scenes/{id}/schedule`), such as the radio in the kitchen on weekday
+  mornings. Times go by the clock where Air-Mixer runs; set `TZ` in a
+  container.
 - Sleep timers. Each speaker card has a timer, from 15 minutes to two
   hours, after which the speaker stops playing (`PUT
   /api/clients/{id}/sleep`). Timers survive a restart.

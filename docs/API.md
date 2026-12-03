@@ -279,6 +279,8 @@ every other speaker alone.
 | PUT | `/api/scenes/{id}` | Rename it, or save over it |
 | DELETE | `/api/scenes/{id}` | Delete it; what plays doesn't change. Returns 204 |
 | POST | `/api/scenes/{id}/apply` | Recall it |
+| PUT | `/api/scenes/{id}/schedule` | Recall it by itself at a time of day; returns the scene |
+| DELETE | `/api/scenes/{id}/schedule` | Remove its schedule; returns the scene |
 
 ```bash
 curl -X POST http://localhost:9001/api/scenes -d '{"name": "Movie night"}'
@@ -320,6 +322,23 @@ went:
 
 `skipped` lists the speakers left alone because they, or their source,
 have been deleted since.
+
+A scene can recall itself on a schedule:
+
+```bash
+curl -X PUT http://localhost:9001/api/scenes/Morning/schedule \
+  -d '{"time": "07:30", "days": [1, 2, 3, 4, 5]}'
+```
+
+`time` is a time of day, in 24-hour `HH:MM`. `days` are the days of the
+week it runs on, from `0` for Sunday to `6` for Saturday; leave it out or
+empty for every day. The scene then carries that as `schedule`. Renaming
+a scene or saving over it keeps its schedule.
+
+Times go by the clock of the machine Air-Mixer runs on, which
+`GET /api/status` gives as `clock`. In a container that is UTC unless you
+set `TZ`, for example `TZ=America/Chicago`. A scheduled time that passes
+while Air-Mixer is not running is skipped, not made up for later.
 
 ## Routes
 
@@ -509,7 +528,8 @@ named in `requires` is not installed, and creating that protocol fails.
      "error": "airplay: device requires AirPlay 2; add it as an AirPlay 2 output instead: unsupported device"}
   ],
   "version": "v0.2.0",
-  "timestamp": 1793037600
+  "timestamp": 1793037600,
+  "clock": "07:30"
 }
 ```
 

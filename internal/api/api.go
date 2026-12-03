@@ -103,6 +103,8 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("PUT /api/scenes/{id}", a.updateScene)
 	mux.HandleFunc("DELETE /api/scenes/{id}", a.deleteScene)
 	mux.HandleFunc("POST /api/scenes/{id}/apply", a.applyScene)
+	mux.HandleFunc("PUT /api/scenes/{id}/schedule", a.setSceneSchedule)
+	mux.HandleFunc("DELETE /api/scenes/{id}/schedule", a.clearSceneSchedule)
 
 	mux.HandleFunc("GET /api/routes", a.listRoutes)
 	mux.HandleFunc("POST /api/routes", a.createRoute)
@@ -239,6 +241,9 @@ type statusResponse struct {
 	service.Status
 	Version   string `json:"version"`
 	Timestamp int64  `json:"timestamp"`
+	// Clock is the time of day where Air-Mixer runs, as "15:04": the clock
+	// scene schedules go by.
+	Clock string `json:"clock"`
 }
 
 func (a *API) status(w http.ResponseWriter, r *http.Request) {
@@ -254,7 +259,8 @@ func (a *API) liveStatus() statusResponse {
 			n.Artwork = fmt.Sprintf("/api/servers/%s/artwork?v=%08x", url.PathEscape(st.Adapters[i].ID), crc32.ChecksumIEEE(n.Image))
 		}
 	}
-	return statusResponse{Status: st, Version: a.version, Timestamp: time.Now().Unix()}
+	now := time.Now()
+	return statusResponse{Status: st, Version: a.version, Timestamp: now.Unix(), Clock: now.Format("15:04")}
 }
 
 // artwork serves the cover of what a server is playing.

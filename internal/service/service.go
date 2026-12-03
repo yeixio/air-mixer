@@ -44,6 +44,11 @@ type Service struct {
 	sleepMu      sync.Mutex
 	sleepers     map[string]*sleeper
 	sleepStopped bool
+
+	// schedStop ends the loop that runs scene schedules, once started.
+	schedMu   sync.Mutex
+	schedStop chan struct{}
+	schedDone chan struct{}
 }
 
 // New returns a Service. Call Load to start what the database describes.
@@ -91,6 +96,7 @@ func (s *Service) Load(ctx context.Context) error {
 		}
 	}
 	s.loadSleep(clients)
+	s.startSchedules()
 	s.log.Info("configuration loaded", "servers", len(servers), "clients", len(clients), "routes", len(routes))
 	return nil
 }

@@ -276,6 +276,17 @@
     "deleteMessage": "Ami most szól, nem változik.",
     "deleted": "Jelenet törölve",
     "deleteFailed": "Nem sikerült törölni a jelenetet",
-    "delete": "A(z) {{name}} jelenet törlése"
+    "delete": "A(z) {{name}} jelenet törlése",
+    "scheduleFor": "{{name}} ütemezése",
+    "scheduleWhat": "Ez a jelenet a megadott időpontban magától bekapcsol.",
+    "scheduleTime": "Időpont",
+    "scheduleDays": "Napok",
+    "scheduleDaysHint": "Ha egyet sem választasz, minden nap érvényes.",
+    "scheduleClock": "Az időpontok annak az eszköznek az óráját követik, amelyen az Air-Mixer fut. Ott most {{time}} van.",
+    "scheduleRemove": "Ütemezés törlése",
+    "scheduleSaved": "Ütemezés mentve",
+    "scheduleRemoved": "Ütemezés törölve",
+    "scheduleFailed": "Nem sikerült menteni az ütemezést",
+    "scheduledAt": "Bekapcsol: {{time}}"
   }
 }

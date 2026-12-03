@@ -278,6 +278,17 @@
     "deleteMessage": "То, что сейчас играет, не изменится.",
     "deleted": "Сцена удалена",
     "deleteFailed": "Не удалось удалить сцену",
-    "delete": "Удалить сцену {{name}}"
+    "delete": "Удалить сцену {{name}}",
+    "scheduleFor": "Расписание: {{name}}",
+    "scheduleWhat": "Эта сцена будет включаться сама в заданное время.",
+    "scheduleTime": "Время",
+    "scheduleDays": "Дни",
+    "scheduleDaysHint": "Если не выбрать ни одного, сцена включается каждый день.",
+    "scheduleClock": "Время считается по часам устройства, на котором работает Air-Mixer. Сейчас на них {{time}}.",
+    "scheduleRemove": "Удалить расписание",
+    "scheduleSaved": "Расписание сохранено",
+    "scheduleRemoved": "Расписание удалено",
+    "scheduleFailed": "Не удалось сохранить расписание",
+    "scheduledAt": "Включится в {{time}}"
   }
 }

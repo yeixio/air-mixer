@@ -52,5 +52,6 @@
   "session_required": "Sign in with the password to change this; an API token can't",
   "scene_name_taken": "There's already a scene called \"{{name}}\"",
   "scene_empty": "There are no speakers to save in the scene",
-  "sleep_range": "minutes must be between 0 and {{max}}; 0 turns the sleep timer off"
+  "sleep_range": "minutes must be between 0 and {{max}}; 0 turns the sleep timer off",
+  "schedule_invalid": "time must be a time of day such as 07:30, and days must be numbers from 0 (Sunday) to 6 (Saturday)"
 }

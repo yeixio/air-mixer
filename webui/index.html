@@ -1660,6 +1660,70 @@
             white-space: nowrap;
         }
 
+        .scene-chip .scene-clock {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 0 6px;
+            color: var(--muted);
+            font-size: 12px;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .scene-chip .scene-clock.set {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .scene-chip .scene-clock svg {
+            width: 14px;
+            height: 14px;
+            flex: none;
+        }
+
+        .day-picks {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .day-picks label {
+            position: relative;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .day-picks input {
+            position: absolute;
+            opacity: 0;
+            inset: 0;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .day-picks span {
+            display: inline-block;
+            min-width: 44px;
+            padding: 7px 10px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .day-picks input:checked + span {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--on-accent, #fff);
+        }
+
+        .day-picks input:focus-visible + span {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
         .scene-chip .scene-delete {
             padding: 0 10px 0 6px;
             color: var(--muted);
@@ -1988,6 +2052,31 @@
                 <p class="source-note" id="sceneReplaces" data-i18n="scenes.replaces" hidden>There's already a scene with this name. Saving replaces it.</p>
                 <div class="modal-actions">
                     <button type="submit" class="btn btn-block" data-i18n="scenes.save">Save scene</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scene Schedule Modal -->
+    <div id="scheduleModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('scheduleModal')" role="button" data-i18n-aria-label="common.close" aria-label="Close">&times;</span>
+            <h2 id="scheduleTitle"></h2>
+            <div class="section-doc" data-i18n="scenes.scheduleWhat">Turn this scene on by itself at a set time.</div>
+            <form onsubmit="saveSchedule(event)">
+                <div class="form-group">
+                    <label for="scheduleTime" data-i18n="scenes.scheduleTime">Time</label>
+                    <input type="time" id="scheduleTime" required>
+                    <small id="scheduleClock"></small>
+                </div>
+                <div class="form-group">
+                    <label id="scheduleDaysLabel" data-i18n="scenes.scheduleDays">Days</label>
+                    <div class="day-picks" id="scheduleDays" role="group" aria-labelledby="scheduleDaysLabel"></div>
+                    <small data-i18n="scenes.scheduleDaysHint">Pick none for every day.</small>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-block" data-i18n="common.save">Save</button>
+                    <button type="button" class="btn btn-secondary btn-block" id="scheduleRemove" onclick="removeSchedule()" data-i18n="scenes.scheduleRemove">Remove schedule</button>
                 </div>
             </form>
         </div>
@@ -3041,7 +3130,7 @@
             const bar = document.getElementById('sceneBar');
             bar.hidden = !live.clients.length;
             document.getElementById('sceneHint').hidden = live.scenes.length > 0;
-            const sig = JSON.stringify(live.scenes.map(s => [s.id, s.name])) + language;
+            const sig = JSON.stringify(live.scenes.map(s => [s.id, s.name, s.schedule])) + language;
             if (sig === scenesSig) return;
             scenesSig = sig;
             bar.querySelectorAll('.scene-chip').forEach(el => el.remove());
@@ -3062,7 +3151,15 @@
                 del.setAttribute('aria-label', t('scenes.delete', { name: scene.name }));
                 del.title = del.getAttribute('aria-label');
                 del.onclick = () => deleteScene(scene);
-                chip.append(apply, del);
+                const clock = document.createElement('button');
+                clock.type = 'button';
+                clock.className = 'scene-clock' + (scene.schedule ? ' set' : '');
+                clock.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+                if (scene.schedule) clock.append(clockTime(scene.schedule.time));
+                clock.setAttribute('aria-label', t('scenes.scheduleFor', { name: scene.name }));
+                clock.title = scene.schedule ? scheduleText(scene.schedule) : clock.getAttribute('aria-label');
+                clock.onclick = () => showScheduleModal(scene);
+                chip.append(apply, clock, del);
                 bar.insertBefore(chip, before);
             }
         }
@@ -3090,6 +3187,82 @@
                 showNotification('error', t('scenes.deleteFailed'), apiError(err));
             }
             await refresh();
+        }
+
+        // A time of day, "07:30", the way this language writes it.
+        function clockTime(hhmm) {
+            const [h, m] = String(hhmm).split(':').map(Number);
+            try {
+                return new Intl.DateTimeFormat(language, { hour: 'numeric', minute: '2-digit' }).format(new Date(2001, 0, 1, h, m));
+            } catch { return hhmm; }
+        }
+
+        // The short name of a day of the week, 0 for Sunday.
+        function dayName(day) {
+            try {
+                return new Intl.DateTimeFormat(language, { weekday: 'short' }).format(new Date(2023, 0, 1 + day));
+            } catch { return String(day); }
+        }
+
+        // The days in the order a week is shown here: from Monday.
+        const WEEK = [1, 2, 3, 4, 5, 6, 0];
+
+        function scheduleText(schedule) {
+            const at = t('scenes.scheduledAt', { time: clockTime(schedule.time) });
+            const days = WEEK.filter(d => (schedule.days || []).includes(d)).map(dayName);
+            return days.length ? `${at} \u00b7 ${days.join(', ')}` : at;
+        }
+
+        let scheduleScene = null;
+
+        function showScheduleModal(scene) {
+            scheduleScene = scene;
+            const schedule = scene.schedule;
+            document.getElementById('scheduleTitle').textContent = t('scenes.scheduleFor', { name: scene.name });
+            const time = document.getElementById('scheduleTime');
+            time.value = schedule ? schedule.time : '';
+            document.getElementById('scheduleDays').replaceChildren(...WEEK.map(d => {
+                const label = document.createElement('label');
+                const box = Object.assign(document.createElement('input'), { type: 'checkbox', value: String(d) });
+                box.checked = !!schedule && (schedule.days || []).includes(d);
+                const name = document.createElement('span');
+                name.textContent = dayName(d);
+                label.append(box, name);
+                return label;
+            }));
+            document.getElementById('scheduleRemove').style.display = schedule ? '' : 'none';
+            const clock = document.getElementById('scheduleClock');
+            clock.textContent = '';
+            fetchJSON('/status').then(st => {
+                if (scheduleScene === scene && st.clock) clock.textContent = t('scenes.scheduleClock', { time: clockTime(st.clock) });
+            }).catch(() => {});
+            document.getElementById('scheduleModal').style.display = 'block';
+            time.focus();
+        }
+
+        async function sendSchedule(method, body, done) {
+            const scene = scheduleScene;
+            if (!scene) return;
+            try {
+                const res = await fetch(`${API_BASE}/scenes/${encodeURIComponent(scene.id)}/schedule`,
+                    body ? { method, headers: JSON_HEADERS, body: JSON.stringify(body) } : { method });
+                if (!res.ok) throw await readError(res);
+                closeModal('scheduleModal');
+                showNotification('success', t(done), '');
+            } catch (err) {
+                showNotification('error', t('scenes.scheduleFailed'), apiError(err));
+            }
+            await refresh();
+        }
+
+        function saveSchedule(event) {
+            event.preventDefault();
+            const days = [...document.querySelectorAll('#scheduleDays input:checked')].map(el => Number(el.value));
+            return sendSchedule('PUT', { time: document.getElementById('scheduleTime').value, days }, 'scenes.scheduleSaved');
+        }
+
+        function removeSchedule() {
+            return sendSchedule('DELETE', null, 'scenes.scheduleRemoved');
         }
 
         function sceneNamed(name) {
