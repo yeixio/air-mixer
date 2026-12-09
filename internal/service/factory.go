@@ -101,7 +101,7 @@ type ClientConfig struct {
 	LatencyMS int `json:"latency_ms,omitempty"`
 	// DisableEncryption sends AirPlay audio unencrypted.
 	DisableEncryption bool `json:"disable_encryption,omitempty"`
-	// DelayMS holds audio back on local and pulse outputs, to line up
+	// DelayMS holds audio back, to line up
 	// speakers with different latencies, such as Bluetooth speakers in
 	// one room.
 	DelayMS int `json:"delay_ms,omitempty"`
@@ -241,6 +241,9 @@ func (f *factory) Client(c *db.Client) (protocols.Client, error) {
 	if err := parseConfig(c.Config, &cfg); err != nil {
 		return nil, err
 	}
+	if cfg.DelayMS < 0 || cfg.DelayMS > maxDelayMS {
+		return nil, invalidCode("delay_range", map[string]any{"max": maxDelayMS})
+	}
 	switch c.Protocol {
 	case "airplay", "airplay2":
 		addr := c.Address
@@ -261,9 +264,6 @@ func (f *factory) Client(c *db.Client) (protocols.Client, error) {
 			Logger:            f.log,
 		}), nil
 	case "local", "pulse":
-		if cfg.DelayMS < 0 || cfg.DelayMS > maxDelayMS {
-			return nil, invalidCode("delay_range", map[string]any{"max": maxDelayMS})
-		}
 		delay := time.Duration(cfg.DelayMS) * time.Millisecond
 		if c.Protocol == "local" {
 			return local.NewClient(local.Options{ID: c.ID, Name: c.Name, Delay: delay, Logger: f.log}), nil

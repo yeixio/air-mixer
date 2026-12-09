@@ -544,3 +544,58 @@ func TestExclusiveRouteTakesOverWhileItHasSound(t *testing.T) {
 	// Quiet again: the radio comes back once the hold has passed.
 	eventually(t, "the radio comes back", func() bool { return linkVolume(r, "c1", "radio") == 1 })
 }
+
+func TestSinkDelayHoldsAudioBack(t *testing.T) {
+	r := newTestRouter(t)
+	src := sourceFor(r, "s1", "radio")
+	late := sinkFor(r, "c1", "kitchen")
+	r.SetSinkDelay("c2", 300*time.Millisecond) // before it registers
+	held := sinkFor(r, "c2", "patio")
+	if err := r.AddRoute(route("r1", "radio", "kitchen", "patio")); err != nil {
+		t.Fatal(err)
+	}
+
+	sent := time.Now()
+	src <- []float32{0.1, 0.1}
+	src <- []float32{0.2, 0.2}
+	if got := recv(t, late); !approx(got, []float32{0.1, 0.1}) {
+		t.Fatalf("kitchen = %v", got)
+	}
+	recv(t, late)
+	if d := time.Since(sent); d > 200*time.Millisecond {
+		t.Fatalf("the undelayed sink took %v", d)
+	}
+	silent(t, held) // nothing yet on the delayed one
+
+	if got := recv(t, held); !approx(got, []float32{0.1, 0.1}) {
+		t.Fatalf("patio = %v, want the first buffer first", got)
+	}
+	if d := time.Since(sent); d < 300*time.Millisecond {
+		t.Errorf("the delayed sink played after %v, want at least 300ms", d)
+	}
+	if got := recv(t, held); !approx(got, []float32{0.2, 0.2}) {
+		t.Errorf("patio = %v, want the second buffer second", got)
+	}
+
+	// Cleared: audio goes straight through again.
+	r.SetSinkDelay("c2", 0)
+	sent = time.Now()
+	src <- []float32{0.3, 0.3}
+	recv(t, held)
+	if d := time.Since(sent); d > 200*time.Millisecond {
+		t.Errorf("after clearing the delay the sink took %v", d)
+	}
+
+	// Made shorter while audio is held: the order stays.
+	r.SetSinkDelay("c2", 400*time.Millisecond)
+	src <- []float32{0.4, 0.4}
+	time.Sleep(20 * time.Millisecond)
+	r.SetSinkDelay("c2", 50*time.Millisecond)
+	src <- []float32{0.5, 0.5}
+	if got := recv(t, held); !approx(got, []float32{0.4, 0.4}) {
+		t.Errorf("patio = %v, want the older buffer first", got)
+	}
+	if got := recv(t, held); !approx(got, []float32{0.5, 0.5}) {
+		t.Errorf("patio = %v, want the newer buffer second", got)
+	}
+}

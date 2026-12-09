@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"testing"
+	"time"
 
 	"github.com/yeixio/air-mixer/internal/db"
 	"github.com/yeixio/air-mixer/internal/router"
@@ -62,6 +63,9 @@ func TestApply(t *testing.T) {
 	}
 	if c, _ := e.db.GetClient(ctx, "client-left-speaker"); c.Config != `{"delay_ms":80}` {
 		t.Errorf("client not updated: %s", c.Config)
+	}
+	if d := e.router.SinkDelay("client-left-speaker"); d != 80*time.Millisecond {
+		t.Errorf("the router holds the speaker back by %v, want 80ms", d)
 	}
 	if r, _ := e.svc.Route("route-living-room"); r.Volume != 0.5 {
 		t.Errorf("route not updated: %v", r.Volume)

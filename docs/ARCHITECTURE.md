@@ -91,7 +91,8 @@ the PulseAudio native protocol in pure Go, so any number of outputs can
 each play to their own sink, including Bluetooth speakers and sinks
 reached through a socket mounted into a container. Both queue audio in an
 `audio.Playout`, which can hold it back by a fixed `delay_ms` to line up
-speakers. A pulse output checks every two seconds that its stream still
+speakers. For every other kind of output the router holds the audio back
+instead (`Router.SetSinkDelay`), by time, before it reaches the output. A pulse output checks every two seconds that its stream still
 plays on its sink; when PulseAudio moves it because the sink went away,
 it closes the stream and reports `ErrConnectionLost`, and the Manager
 reconnects it once the sink is back.

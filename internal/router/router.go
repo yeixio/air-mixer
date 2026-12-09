@@ -30,7 +30,8 @@ type Router struct {
 	routes   map[string]*routeState
 	sources  map[string]*source
 	sinks    map[string]*sink
-	gains    map[string]float32 // sink ID -> the speaker's own volume
+	gains    map[string]float32       // sink ID -> the speaker's own volume
+	delays   map[string]time.Duration // sink ID -> how long its audio is held back
 	maxLag   int
 	ramp     int
 	sequence int64 // registration order, to resolve duplicate names
@@ -70,6 +71,9 @@ type sink struct {
 	mixer    *audio.Mixer
 	fwdDone  chan struct{}
 	links    map[string]*link // by route ID
+	// delay is how long forward holds this sink's audio back, in
+	// nanoseconds.
+	delay atomic.Int64
 }
 
 type link struct {
@@ -90,6 +94,7 @@ func New(logger *slog.Logger) *Router {
 		sources: make(map[string]*source),
 		sinks:   make(map[string]*sink),
 		gains:   make(map[string]float32),
+		delays:  make(map[string]time.Duration),
 		maxLag:  defaultMaxLag,
 		ramp:    volumeRamp,
 
@@ -328,7 +333,9 @@ func (r *Router) RegisterSink(id, name string, ch chan<- []float32) {
 		r.dropSink(old)
 	}
 	r.sequence++
-	r.sinks[id] = &sink{id: id, name: name, seq: r.sequence, ch: ch, links: make(map[string]*link)}
+	sk := &sink{id: id, name: name, seq: r.sequence, ch: ch, links: make(map[string]*link)}
+	sk.delay.Store(int64(r.delays[id]))
+	r.sinks[id] = sk
 	r.log.Debug("sink registered", "sink", id, "name", name)
 	r.reconcile()
 }
@@ -485,7 +492,7 @@ func (r *Router) link(sk *sink, routeID string, src *source, volume float32) {
 		sk.mixer = audio.NewMixer(r.maxLag)
 		sk.mixer.SetRamp(r.ramp)
 		sk.fwdDone = make(chan struct{})
-		go forward(sk.mixer.Output(), sk.ch, sk.fwdDone)
+		go forward(sk.mixer.Output(), sk.ch, sk.fwdDone, &sk.delay)
 	}
 	sub := src.hub.subscribe(&r.routes[routeID].samples)
 	if err := sk.mixer.AddInput(routeID, sub.ch, volume); err != nil {
@@ -511,12 +518,92 @@ func (r *Router) unlink(sk *sink, routeID string) {
 }
 
 // forward copies mixed audio to a sink without ever blocking the mixer.
-func forward(in <-chan []float32, out chan<- []float32, done chan<- struct{}) {
+func forward(in <-chan []float32, out chan<- []float32, done chan<- struct{}, delay *atomic.Int64) {
 	defer close(done)
-	for buf := range in {
+	type held struct {
+		buf []float32
+		due time.Time
+	}
+	var queue []held
+	timer := time.NewTimer(time.Hour)
+	timer.Stop()
+	defer timer.Stop()
+	send := func(buf []float32) {
 		select {
 		case out <- buf:
 		default:
 		}
+	}
+	for {
+		var wait <-chan time.Time
+		if len(queue) > 0 {
+			timer.Reset(time.Until(queue[0].due))
+			wait = timer.C
+		}
+		select {
+		case buf, ok := <-in:
+			if !ok {
+				return
+			}
+			if wait != nil && !timer.Stop() {
+				select {
+				case <-timer.C:
+				default:
+				}
+			}
+			d := time.Duration(delay.Load())
+			if d <= 0 && len(queue) == 0 {
+				send(buf)
+				continue
+			}
+			// Held audio keeps its order: a buffer is never due
+			// before the one ahead of it, even if the delay was just
+			// made shorter.
+			due := time.Now().Add(d)
+			if n := len(queue); n > 0 && due.Before(queue[n-1].due) {
+				due = queue[n-1].due
+			}
+			if len(queue) >= maxHeld {
+				queue = queue[1:] // far behind: drop the oldest
+			}
+			queue = append(queue, held{buf, due})
+		case <-wait:
+			now := time.Now()
+			for len(queue) > 0 && !queue[0].due.After(now) {
+				send(queue[0].buf)
+				queue = queue[1:]
+			}
+		}
+	}
+}
+
+// SinkDelay returns how long a destination's audio is held back.
+func (r *Router) SinkDelay(id string) time.Duration {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.delays[id]
+}
+
+// maxHeld bounds the buffers a delayed sink holds back. Buffers are a few
+// milliseconds each, so this is far more than MaxSinkDelay of audio.
+const maxHeld = 4096
+
+// MaxSinkDelay is the longest delay a sink can be given.
+const MaxSinkDelay = 5 * time.Second
+
+// SetSinkDelay holds a destination's audio back by d, to line it up with
+// destinations that play later. It may be set before the sink registers
+// and is kept while the sink comes and goes. Zero, the default, clears it.
+func (r *Router) SetSinkDelay(id string, d time.Duration) {
+	d = max(0, min(MaxSinkDelay, d))
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if d == 0 {
+		delete(r.delays, id)
+	} else {
+		r.delays[id] = d
+	}
+	if sk := r.sinks[id]; sk != nil {
+		sk.delay.Store(int64(d))
 	}
 }

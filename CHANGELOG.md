@@ -38,6 +38,9 @@ generated from its pull requests.
 
 ### Added
 
+- A delay for every kind of speaker. `delay_ms`, until now only for local
+  and PulseAudio outputs, works on AirPlay, Cast, DLNA, Snapcast and the
+  rest, and every speaker's form has the field.
 - Exclusive routes. A route with "Take over the speakers" ticked
   (`"mix_mode": "exclusive"`) plays alone on its speakers while its source
   has sound, and what played before comes back a few seconds after it
