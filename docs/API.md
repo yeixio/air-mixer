@@ -244,6 +244,10 @@ these two calls are what each speaker's card uses.
 | PUT | `/api/clients/{id}/volume` | `{"volume": 0.6}` | Sets the speaker's own volume, 0 to 1; returns the client |
 | PUT | `/api/clients/{id}/source` | `{"source": "Jazz FM"}` | Makes the speaker play one source, by the server's name, or nothing with `""`; returns the routes as they now are |
 | PUT | `/api/clients/{id}/sleep` | `{"minutes": 30}` | Starts the speaker's sleep timer, up to 1440 minutes, or cancels it with `0`; returns the client |
+| PUT | `/api/clients/{id}/delay` | `{"delay_ms": 120}` | Sets the speaker's `delay_ms`, 0 to 5000; returns the client |
+| POST | `/api/calibration/click` | `{"clients": ["client-1", "client-2"]}` | Plays a tick once a second on those speakers at once; returns the click's state |
+| GET | `/api/calibration/click` | | The click's state: `playing`, `clients` and `until` |
+| DELETE | `/api/calibration/click` | | Stops the click |
 
 A speaker's `volume` applies on top of each route's own volume, and
 changes without reconnecting the speaker. AirPlay and AirPlay 2 speakers
@@ -251,6 +255,16 @@ are told their volume, as an iPhone does, so the speaker itself turns up
 or down (0 mutes it, and the rest covers AirPlay's 30 dB range). For
 other speakers Air-Mixer scales the audio it sends. New clients start at
 1; `POST` and `PUT /api/clients` ignore the field.
+
+`PUT /api/clients/{id}/delay` changes the `delay_ms` in the speaker's
+config and nothing else. Most speakers take the new delay at once, while
+they play; `local` and `pulse` outputs reconnect to pick it up. Together
+with the calibration click it sets delays by ear: the click plays over
+whatever the speakers are playing, without turning it down, and a speaker
+that ticks before the others needs more delay. The click stops by itself
+after three minutes, and starting it again replaces the one that plays.
+The web UI's "Line up speakers" dialog does this with a slider per
+speaker.
 
 While a sleep timer runs, the client has `sleep_at`, the time it runs
 out. The speaker then stops playing, exactly as if its source were set

@@ -292,5 +292,14 @@
     "scheduleRemoved": "Harmonogram usunięty",
     "scheduleFailed": "Nie udało się zapisać harmonogramu",
     "scheduledAt": "Włączy się o {{time}}"
+  },
+  "sync": {
+    "title": "Wyrównaj głośniki",
+    "what": "Odtwórz tykanie na głośnikach, które tu wybierzesz. Jeśli któryś głośnik odtwarza je wcześniej niż pozostałe, zwiększaj jego opóźnienie, aż tyknięcia się zejdą.",
+    "start": "Odtwórz tykanie",
+    "stop": "Zatrzymaj tykanie",
+    "delay": "Opóźnienie głośnika {{name}} w milisekundach",
+    "failed": "Nie udało się odtworzyć tykania",
+    "delayFailed": "Nie udało się zmienić opóźnienia"
   }
 }

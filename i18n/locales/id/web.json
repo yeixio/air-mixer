@@ -289,5 +289,14 @@
     "scheduleRemoved": "Jadwal dihapus",
     "scheduleFailed": "Tidak dapat menyimpan jadwal",
     "scheduledAt": "Menyala pukul {{time}}"
+  },
+  "sync": {
+    "title": "Selaraskan speaker",
+    "what": "Putar bunyi klik di speaker yang Anda pilih di sini. Jika satu speaker memutarnya lebih dulu daripada yang lain, tambah jedanya sampai bunyi klik terdengar bersamaan.",
+    "start": "Putar bunyi klik",
+    "stop": "Hentikan bunyi klik",
+    "delay": "Jeda {{name}} dalam milidetik",
+    "failed": "Tidak dapat memutar bunyi klik",
+    "delayFailed": "Tidak dapat mengubah jeda"
   }
 }

@@ -3,6 +3,7 @@ package api
 import (
 	"bytes"
 	"encoding/json"
+	"math"
 	"net/http"
 	"time"
 
@@ -234,6 +235,55 @@ func (a *API) setClientVolume(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	a.getClient(w, r)
+}
+
+// setClientDelay sets how long a speaker's audio is held back, without
+// reconnecting it where the protocol allows: {"delay_ms": 120}.
+func (a *API) setClientDelay(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		DelayMS *float64 `json:"delay_ms"`
+	}
+	if !decode(w, r, &req) {
+		return
+	}
+	if req.DelayMS == nil {
+		writeCode(w, http.StatusBadRequest, "delay_range", map[string]any{"max": service.MaxDelayMS})
+		return
+	}
+	if err := a.svc.SetClientDelay(r.Context(), r.PathValue("id"), int(math.Round(*req.DelayMS))); err != nil {
+		a.fail(w, r, err)
+		return
+	}
+	a.getClient(w, r)
+}
+
+// clickState reports the calibration click.
+func (a *API) clickState(w http.ResponseWriter, _ *http.Request) {
+	writeJSON(w, http.StatusOK, a.svc.ClickState())
+}
+
+// startClick plays a tick once a second on some speakers at once, to set
+// their delays by ear: {"clients": ["c1", "c2"]}. It stops by itself
+// after a few minutes.
+func (a *API) startClick(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Clients []string `json:"clients"`
+	}
+	if !decode(w, r, &req) {
+		return
+	}
+	c, err := a.svc.StartClick(r.Context(), req.Clients)
+	if err != nil {
+		a.fail(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, c)
+}
+
+// stopClick stops the calibration click.
+func (a *API) stopClick(w http.ResponseWriter, _ *http.Request) {
+	a.svc.StopClick()
+	writeJSON(w, http.StatusOK, a.svc.ClickState())
 }
 
 // setClientSource makes a speaker play one source, by the server's name,

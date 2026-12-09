@@ -53,5 +53,6 @@
   "scene_name_taken": "Er is al een scène met de naam \"{{name}}\"",
   "scene_empty": "Er zijn geen speakers om in de scène te bewaren",
   "sleep_range": "minutes moet tussen 0 en {{max}} liggen; 0 zet de slaaptimer uit",
-  "schedule_invalid": "time moet een tijdstip zijn zoals 07:30, en days moeten getallen zijn van 0 (zondag) tot 6 (zaterdag)"
+  "schedule_invalid": "time moet een tijdstip zijn zoals 07:30, en days moeten getallen zijn van 0 (zondag) tot 6 (zaterdag)",
+  "click_needs_speakers": "kies minstens één luidspreker om de tik op af te spelen"
 }

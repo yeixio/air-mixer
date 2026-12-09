@@ -290,5 +290,14 @@
     "scheduleRemoved": "Ütemezés törölve",
     "scheduleFailed": "Nem sikerült menteni az ütemezést",
     "scheduledAt": "Bekapcsol: {{time}}"
+  },
+  "sync": {
+    "title": "Hangszórók összehangolása",
+    "what": "Játsszon le kattogást az itt kiválasztott hangszórókon. Ha az egyik hangszóró a többi előtt szólal meg, növelje a késleltetését, amíg a kattanások egybe nem esnek.",
+    "start": "Kattogás lejátszása",
+    "stop": "Kattogás leállítása",
+    "delay": "{{name}} késleltetése ezredmásodpercben",
+    "failed": "Nem sikerült lejátszani a kattogást",
+    "delayFailed": "Nem sikerült módosítani a késleltetést"
   }
 }

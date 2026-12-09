@@ -291,5 +291,14 @@
     "scheduleRemoved": "Programmazione rimossa",
     "scheduleFailed": "Impossibile salvare la programmazione",
     "scheduledAt": "Si attiva alle {{time}}"
+  },
+  "sync": {
+    "title": "Allinea gli altoparlanti",
+    "what": "Riproduci un clic sugli altoparlanti che scegli qui. Se un altoparlante lo riproduce prima degli altri, aumenta il suo ritardo finché i clic coincidono.",
+    "start": "Riproduci il clic",
+    "stop": "Ferma il clic",
+    "delay": "Ritardo di {{name}} in millisecondi",
+    "failed": "Impossibile riprodurre il clic",
+    "delayFailed": "Impossibile cambiare il ritardo"
   }
 }

@@ -53,5 +53,6 @@
   "scene_name_taken": "Scéna s názvem „{{name}}“ už existuje",
   "scene_empty": "Nejsou žádné reproduktory, které by šlo do scény uložit",
   "sleep_range": "minutes musí být mezi 0 a {{max}}; 0 časovač vypnutí zruší",
-  "schedule_invalid": "time musí být čas dne, například 07:30, a days musí být čísla od 0 (neděle) do 6 (sobota)"
+  "schedule_invalid": "time musí být čas dne, například 07:30, a days musí být čísla od 0 (neděle) do 6 (sobota)",
+  "click_needs_speakers": "vyberte alespoň jeden reproduktor, na kterém se má tikání přehrát"
 }

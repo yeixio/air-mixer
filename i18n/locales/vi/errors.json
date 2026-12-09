@@ -53,5 +53,6 @@
   "scene_name_taken": "Đã có một cảnh tên là \"{{name}}\"",
   "scene_empty": "Không có loa nào để lưu vào cảnh",
   "sleep_range": "minutes phải nằm trong khoảng từ 0 đến {{max}}; 0 sẽ tắt hẹn giờ ngủ",
-  "schedule_invalid": "time phải là giờ trong ngày như 07:30, và days phải là các số từ 0 (Chủ nhật) đến 6 (Thứ bảy)"
+  "schedule_invalid": "time phải là giờ trong ngày như 07:30, và days phải là các số từ 0 (Chủ nhật) đến 6 (Thứ bảy)",
+  "click_needs_speakers": "hãy chọn ít nhất một loa để phát tiếng tích"
 }

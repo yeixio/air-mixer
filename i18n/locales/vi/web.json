@@ -289,5 +289,14 @@
     "scheduleRemoved": "Đã xóa lịch",
     "scheduleFailed": "Không thể lưu lịch",
     "scheduledAt": "Bật lúc {{time}}"
+  },
+  "sync": {
+    "title": "Căn chỉnh loa",
+    "what": "Phát tiếng tích trên các loa bạn chọn ở đây. Nếu một loa phát trước các loa khác, hãy tăng độ trễ của loa đó cho đến khi các tiếng tích trùng nhau.",
+    "start": "Phát tiếng tích",
+    "stop": "Dừng tiếng tích",
+    "delay": "Độ trễ của {{name}} tính bằng mili giây",
+    "failed": "Không thể phát tiếng tích",
+    "delayFailed": "Không thể thay đổi độ trễ"
   }
 }

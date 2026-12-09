@@ -291,5 +291,14 @@
     "scheduleRemoved": "Programare eliminată",
     "scheduleFailed": "Programarea nu a putut fi salvată",
     "scheduledAt": "Pornește la {{time}}"
+  },
+  "sync": {
+    "title": "Aliniază difuzoarele",
+    "what": "Redă un clic pe difuzoarele pe care le alegi aici. Dacă un difuzor îl redă înaintea celorlalte, mărește-i întârzierea până când clicurile se suprapun.",
+    "start": "Redă clicul",
+    "stop": "Oprește clicul",
+    "delay": "Întârzierea pentru {{name}} în milisecunde",
+    "failed": "Clicul nu a putut fi redat",
+    "delayFailed": "Întârzierea nu a putut fi schimbată"
   }
 }

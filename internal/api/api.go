@@ -96,6 +96,10 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("PUT /api/clients/{id}/volume", a.setClientVolume)
 	mux.HandleFunc("PUT /api/clients/{id}/source", a.setClientSource)
 	mux.HandleFunc("PUT /api/clients/{id}/sleep", a.setClientSleep)
+	mux.HandleFunc("PUT /api/clients/{id}/delay", a.setClientDelay)
+	mux.HandleFunc("GET /api/calibration/click", a.clickState)
+	mux.HandleFunc("POST /api/calibration/click", a.startClick)
+	mux.HandleFunc("DELETE /api/calibration/click", a.stopClick)
 
 	mux.HandleFunc("GET /api/scenes", a.listScenes)
 	mux.HandleFunc("POST /api/scenes", a.createScene)

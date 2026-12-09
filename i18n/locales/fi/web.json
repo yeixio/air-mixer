@@ -290,5 +290,14 @@
     "scheduleRemoved": "Ajastus poistettu",
     "scheduleFailed": "Ajastusta ei voitu tallentaa",
     "scheduledAt": "Käynnistyy klo {{time}}"
+  },
+  "sync": {
+    "title": "Tahdista kaiuttimet",
+    "what": "Toista naksahdus tässä valitsemissasi kaiuttimissa. Jos jokin kaiutin toistaa sen ennen muita, kasvata sen viivettä, kunnes naksahdukset osuvat yhteen.",
+    "start": "Toista naksahdus",
+    "stop": "Pysäytä naksahdus",
+    "delay": "Kaiuttimen {{name}} viive millisekunteina",
+    "failed": "Naksahduksen toistaminen ei onnistunut",
+    "delayFailed": "Viiveen muuttaminen ei onnistunut"
   }
 }

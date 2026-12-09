@@ -290,5 +290,14 @@
     "scheduleRemoved": "Schemat borttaget",
     "scheduleFailed": "Det gick inte att spara schemat",
     "scheduledAt": "Slås på kl. {{time}}"
+  },
+  "sync": {
+    "title": "Få högtalarna i takt",
+    "what": "Spela upp ett klick på de högtalare du väljer här. Om en högtalare spelar det före de andra höjer du dess fördröjning tills klicken sammanfaller.",
+    "start": "Spela upp klicket",
+    "stop": "Stoppa klicket",
+    "delay": "Fördröjning för {{name}} i millisekunder",
+    "failed": "Det gick inte att spela upp klicket",
+    "delayFailed": "Det gick inte att ändra fördröjningen"
   }
 }

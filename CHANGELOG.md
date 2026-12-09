@@ -42,6 +42,10 @@ generated from its pull requests.
 
 ### Added
 
+- "Line up speakers" in the web UI: it plays a tick on the speakers you
+  pick, and a slider per speaker moves its delay while the tick plays,
+  until the ticks land together. In the API: `PUT /api/clients/{id}/delay`
+  and `/api/calibration/click`.
 - A delay for every kind of speaker. `delay_ms`, until now only for local
   and PulseAudio outputs, works on AirPlay, Cast, DLNA, Snapcast and the
   rest, and every speaker's form has the field.
