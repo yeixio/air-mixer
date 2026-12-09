@@ -148,7 +148,9 @@
     "updateFailed": "No se pudo cambiar la ruta",
     "loadFailed": "No se pudieron cargar las rutas",
     "saved": "Ruta guardada",
-    "temporary": "Temporal, para un aviso"
+    "temporary": "Temporal, para un aviso",
+    "exclusive": "Tomar el control de los altavoces",
+    "exclusiveHint": "Mientras esta fuente tenga sonido, todo lo demás en estos altavoces se silencia. Vuelve unos segundos después de que el sonido se detenga."
   },
   "state": {
     "playing": "Sonando",

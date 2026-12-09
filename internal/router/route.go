@@ -18,16 +18,25 @@ import (
 	"github.com/yeixio/air-mixer/i18n"
 )
 
-// MixMode is stored with each route for compatibility with existing
-// configurations. All routes that share a destination are currently mixed
-// together regardless of mode; an exclusive mode is on the roadmap. Ducking
-// is set per route with Route.Duck.
+// MixMode says what a route does to the other routes on its destinations.
+// Routes that share a destination are mixed together, except around an
+// exclusive route: while its source has sound, it plays alone there.
+// "replace", "mix" and "add" all mean mixed; they are kept apart only
+// because existing configurations hold them. Ducking is set per route
+// with Route.Duck.
 type MixMode string
 
 const (
 	MixModeReplace MixMode = "replace"
 	MixModeMix     MixMode = "mix"
 	MixModeAdd     MixMode = "add"
+	// MixModeExclusive makes a route take its destinations over while
+	// its source has sound: every other route there is silenced, and
+	// comes back a few seconds after the sound stops. Of several
+	// exclusive routes with sound, the one with the highest priority
+	// plays, or among equals the one whose sound started last.
+	// Announcements (routes that duck) still play over it.
+	MixModeExclusive MixMode = "exclusive"
 )
 
 // Route is a configured connection from one source to one or more
@@ -103,7 +112,7 @@ func (r Route) Validate() error {
 		return invalidRoute("route_duck_range", map[string]any{"duck": *r.Duck})
 	}
 	switch r.MixMode {
-	case "", MixModeReplace, MixModeMix, MixModeAdd:
+	case "", MixModeReplace, MixModeMix, MixModeAdd, MixModeExclusive:
 	default:
 		return invalidRoute("route_mix_mode", map[string]any{"mode": string(r.MixMode)})
 	}

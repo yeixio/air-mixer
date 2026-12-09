@@ -38,6 +38,10 @@ generated from its pull requests.
 
 ### Added
 
+- Exclusive routes. A route with "Take over the speakers" ticked
+  (`"mix_mode": "exclusive"`) plays alone on its speakers while its source
+  has sound, and what played before comes back a few seconds after it
+  stops. Handy for a phone that should interrupt the radio.
 - Home Assistant follows Air-Mixer's event stream, so a change shows in
   Home Assistant at once instead of up to five seconds later. It polls
   only while the stream is down, or against an older Air-Mixer.

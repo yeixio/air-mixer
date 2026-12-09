@@ -148,7 +148,9 @@
     "updateFailed": "Rota değiştirilemedi",
     "loadFailed": "Rotalar yüklenemedi",
     "saved": "Yol kaydedildi",
-    "temporary": "Geçici, bir anons için"
+    "temporary": "Geçici, bir anons için",
+    "exclusive": "Hoparlörleri devral",
+    "exclusiveHint": "Bu kaynaktan ses geldiği sürece bu hoparlörlerdeki diğer her şey susar. Ses kesildikten birkaç saniye sonra geri gelir."
   },
   "state": {
     "playing": "Çalıyor",

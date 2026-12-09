@@ -434,3 +434,113 @@ func TestSinkVolumeScalesEveryRoute(t *testing.T) {
 		t.Fatalf("after clamp got %v, want %v", got, want)
 	}
 }
+
+// linkVolume is the volume a route plays at on a sink right now.
+func linkVolume(r *Router, sinkID, routeID string) float32 {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if l := r.sinks[sinkID].links[routeID]; l != nil {
+		return l.volume
+	}
+	return -1
+}
+
+func eventually(t *testing.T, what string, ok func() bool) {
+	t.Helper()
+	deadline := time.Now().Add(5 * time.Second)
+	for !ok() {
+		if time.Now().After(deadline) {
+			t.Fatalf("timed out waiting until %s", what)
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+}
+
+func exclusive(id, src string, dests ...string) Route {
+	rt := route(id, src, dests...)
+	rt.MixMode = MixModeExclusive
+	return rt
+}
+
+func TestExclusiveRouteTakesOverWhileItHasSound(t *testing.T) {
+	r := newTestRouter(t)
+	r.mu.Lock()
+	r.soundHold = 2 * time.Second
+	r.mu.Unlock()
+	radio := sourceFor(r, "s1", "radio")
+	cast := sourceFor(r, "s2", "cast")
+	kitchen := sinkFor(r, "c1", "kitchen")
+	patio := sinkFor(r, "c2", "patio")
+	if err := r.AddRoute(route("radio", "radio", "kitchen", "patio")); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.AddRoute(exclusive("cast", "cast", "kitchen")); err != nil {
+		t.Fatal(err)
+	}
+
+	// Connected but silent, or sending only zeros: the radio plays on.
+	cast <- []float32{0, 0}
+	radio <- []float32{0.5, 0.5}
+	if got := recv(t, kitchen); !approx(got, []float32{0.5, 0.5}) {
+		t.Fatalf("kitchen = %v before the takeover", got)
+	}
+	recv(t, patio)
+	time.Sleep(2 * soundPoll)
+	if v := linkVolume(r, "c1", "radio"); v != 1 {
+		t.Fatalf("silence took the kitchen over: radio at %v", v)
+	}
+
+	// Sound: the kitchen plays only the cast; the patio keeps the radio.
+	cast <- []float32{0.3, 0.3}
+	radio <- []float32{0.5, 0.5}
+	recv(t, kitchen)
+	recv(t, patio)
+	eventually(t, "the cast takes the kitchen over", func() bool { return linkVolume(r, "c1", "radio") == 0 })
+	if v := linkVolume(r, "c2", "radio"); v != 1 {
+		t.Errorf("patio's radio at %v, want untouched", v)
+	}
+	radio <- []float32{0.5, 0.5}
+	cast <- []float32{0.3, 0.3}
+	if got := recv(t, kitchen); !approx(got, []float32{0.3, 0.3}) {
+		t.Errorf("kitchen = %v during the takeover, want only the cast", got)
+	}
+	if got := recv(t, patio); !approx(got, []float32{0.5, 0.5}) {
+		t.Errorf("patio = %v, want the radio", got)
+	}
+
+	// An announcement still plays over the takeover, and ducks it.
+	a := route("ann", "radio", "kitchen")
+	a.Duck, a.Transient = duck(0.2), true
+	if err := r.AddRoute(a); err != nil {
+		t.Fatal(err)
+	}
+	if ann, c := linkVolume(r, "c1", "ann"), linkVolume(r, "c1", "cast"); ann != 1 || c != 0.2 {
+		t.Errorf("announcement at %v and cast at %v, want 1 and 0.2", ann, c)
+	}
+	if err := r.RemoveRoute("ann"); err != nil {
+		t.Fatal(err)
+	}
+
+	// A second exclusive source that starts later wins among equals; a
+	// higher priority wins whatever the order.
+	phone := sourceFor(r, "s3", "phone")
+	if err := r.AddRoute(exclusive("phone", "phone", "kitchen")); err != nil {
+		t.Fatal(err)
+	}
+	cast <- []float32{0.3, 0.3}
+	phone <- []float32{0.2, 0.2}
+	eventually(t, "the phone takes over from the cast", func() bool {
+		return linkVolume(r, "c1", "cast") == 0 && linkVolume(r, "c1", "phone") == 1
+	})
+	first := exclusive("cast", "cast", "kitchen")
+	first.Priority = 5
+	if err := r.UpdateRoute(first); err != nil {
+		t.Fatal(err)
+	}
+	if c, p := linkVolume(r, "c1", "cast"), linkVolume(r, "c1", "phone"); c != 1 || p != 0 {
+		t.Errorf("cast at %v and phone at %v, want the higher priority to play", c, p)
+	}
+
+	// Quiet again: the radio comes back once the hold has passed.
+	eventually(t, "the radio comes back", func() bool { return linkVolume(r, "c1", "radio") == 1 })
+}

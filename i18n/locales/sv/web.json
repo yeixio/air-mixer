@@ -148,7 +148,9 @@
     "updateFailed": "Det gick inte att ändra rutten",
     "loadFailed": "Det gick inte att läsa in rutterna",
     "saved": "Rutten har sparats",
-    "temporary": "Tillfällig, för ett utrop"
+    "temporary": "Tillfällig, för ett utrop",
+    "exclusive": "Ta över högtalarna",
+    "exclusiveHint": "Medan den här källan har ljud tystnar allt annat på de här högtalarna. Det kommer tillbaka några sekunder efter att ljudet slutar."
   },
   "state": {
     "playing": "Spelar",

@@ -148,7 +148,9 @@
     "updateFailed": "경로를 변경하지 못했습니다",
     "loadFailed": "경로를 불러오지 못했습니다",
     "saved": "경로를 저장했습니다",
-    "temporary": "임시, 안내 방송용"
+    "temporary": "임시, 안내 방송용",
+    "exclusive": "스피커 독점",
+    "exclusiveHint": "이 소스에서 소리가 나는 동안 이 스피커의 다른 소리는 모두 꺼집니다. 소리가 멈추고 몇 초 뒤에 다시 돌아옵니다."
   },
   "state": {
     "playing": "재생 중",

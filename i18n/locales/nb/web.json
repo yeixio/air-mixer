@@ -148,7 +148,9 @@
     "updateFailed": "Kunne ikke endre ruten",
     "loadFailed": "Kunne ikke laste inn rutene",
     "saved": "Ruten er lagret",
-    "temporary": "Midlertidig, for en kunngjøring"
+    "temporary": "Midlertidig, for en kunngjøring",
+    "exclusive": "Ta over høyttalerne",
+    "exclusiveHint": "Mens denne kilden har lyd, blir alt annet på disse høyttalerne stille. Det kommer tilbake noen sekunder etter at lyden stopper."
   },
   "state": {
     "playing": "Spiller",

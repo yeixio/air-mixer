@@ -148,7 +148,9 @@
     "updateFailed": "Reittiä ei voitu muuttaa",
     "loadFailed": "Reittejä ei voitu ladata",
     "saved": "Reitti tallennettu",
-    "temporary": "Tilapäinen, kuulutusta varten"
+    "temporary": "Tilapäinen, kuulutusta varten",
+    "exclusive": "Ota kaiuttimet haltuun",
+    "exclusiveHint": "Kun tästä lähteestä kuuluu ääntä, kaikki muu näissä kaiuttimissa hiljenee. Se palaa muutaman sekunnin kuluttua äänen loputtua."
   },
   "state": {
     "playing": "Soi",

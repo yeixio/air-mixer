@@ -148,7 +148,9 @@
     "updateFailed": "Không thay đổi được tuyến",
     "loadFailed": "Không tải được danh sách tuyến",
     "saved": "Đã lưu tuyến",
-    "temporary": "Tạm thời, cho một thông báo"
+    "temporary": "Tạm thời, cho một thông báo",
+    "exclusive": "Chiếm toàn bộ loa",
+    "exclusiveHint": "Khi nguồn này có âm thanh, mọi thứ khác trên các loa này sẽ im lặng. Chúng trở lại vài giây sau khi âm thanh dừng."
   },
   "state": {
     "playing": "Đang phát",

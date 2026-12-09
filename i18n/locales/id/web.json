@@ -148,7 +148,9 @@
     "updateFailed": "Tidak dapat mengubah rute",
     "loadFailed": "Tidak dapat memuat rute",
     "saved": "Rute disimpan",
-    "temporary": "Sementara, untuk pengumuman"
+    "temporary": "Sementara, untuk pengumuman",
+    "exclusive": "Ambil alih speaker",
+    "exclusiveHint": "Selama sumber ini bersuara, semua yang lain di speaker ini senyap. Semuanya kembali beberapa detik setelah suara berhenti."
   },
   "state": {
     "playing": "Memutar",

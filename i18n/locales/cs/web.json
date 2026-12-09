@@ -148,7 +148,9 @@
     "updateFailed": "Trasu se nepodařilo změnit",
     "loadFailed": "Trasy se nepodařilo načíst",
     "saved": "Trasa uložena",
-    "temporary": "Dočasná, pro hlášení"
+    "temporary": "Dočasná, pro hlášení",
+    "exclusive": "Převzít reproduktory",
+    "exclusiveHint": "Dokud tento zdroj hraje, všechno ostatní na těchto reproduktorech ztichne. Vrátí se několik sekund poté, co zvuk skončí."
   },
   "state": {
     "playing": "Hraje",

@@ -148,7 +148,9 @@
     "updateFailed": "Couldn't change the route",
     "loadFailed": "Couldn't load the routes",
     "saved": "Route saved",
-    "temporary": "Temporary, for an announcement"
+    "temporary": "Temporary, for an announcement",
+    "exclusive": "Take over the speakers",
+    "exclusiveHint": "While this source has sound, everything else on these speakers goes quiet. It comes back a few seconds after the sound stops."
   },
   "state": {
     "playing": "Playing",

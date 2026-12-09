@@ -148,7 +148,9 @@
     "updateFailed": "无法更改路由",
     "loadFailed": "无法加载路由",
     "saved": "已保存路由",
-    "temporary": "临时，用于广播通知"
+    "temporary": "临时，用于广播通知",
+    "exclusive": "独占音箱",
+    "exclusiveHint": "只要这个音源有声音,这些音箱上的其他声音都会静音。声音停止几秒后恢复。"
   },
   "state": {
     "playing": "播放中",
