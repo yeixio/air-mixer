@@ -148,7 +148,9 @@
     "updateFailed": "Nie udało się zmienić trasy",
     "loadFailed": "Nie udało się wczytać tras",
     "saved": "Zapisano trasę",
-    "temporary": "Tymczasowa, dla komunikatu"
+    "temporary": "Tymczasowa, dla komunikatu",
+    "exclusive": "Przejmij głośniki",
+    "exclusiveHint": "Dopóki to źródło gra, wszystko inne na tych głośnikach milknie. Wraca kilka sekund po ustaniu dźwięku."
   },
   "state": {
     "playing": "Gra",

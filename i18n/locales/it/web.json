@@ -148,7 +148,9 @@
     "updateFailed": "Impossibile modificare il percorso",
     "loadFailed": "Impossibile caricare i percorsi",
     "saved": "Percorso salvato",
-    "temporary": "Temporaneo, per un annuncio"
+    "temporary": "Temporaneo, per un annuncio",
+    "exclusive": "Prendi il controllo degli altoparlanti",
+    "exclusiveHint": "Finché questa sorgente ha audio, tutto il resto su questi altoparlanti tace. Torna pochi secondi dopo la fine dell'audio."
   },
   "state": {
     "playing": "In riproduzione",

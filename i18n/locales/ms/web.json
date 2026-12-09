@@ -148,7 +148,9 @@
     "updateFailed": "Tidak dapat mengubah laluan",
     "loadFailed": "Tidak dapat memuatkan laluan",
     "saved": "Laluan disimpan",
-    "temporary": "Sementara, untuk pengumuman"
+    "temporary": "Sementara, untuk pengumuman",
+    "exclusive": "Ambil alih pembesar suara",
+    "exclusiveHint": "Selagi sumber ini berbunyi, semua yang lain pada pembesar suara ini senyap. Semuanya kembali beberapa saat selepas bunyi berhenti."
   },
   "state": {
     "playing": "Bermain",

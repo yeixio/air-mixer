@@ -148,7 +148,9 @@
     "updateFailed": "Ruta nu a putut fi modificată",
     "loadFailed": "Rutele nu au putut fi încărcate",
     "saved": "Rută salvată",
-    "temporary": "Temporară, pentru un anunț"
+    "temporary": "Temporară, pentru un anunț",
+    "exclusive": "Preia difuzoarele",
+    "exclusiveHint": "Cât timp această sursă are sunet, orice altceva de pe aceste difuzoare tace. Revine la câteva secunde după ce sunetul se oprește."
   },
   "state": {
     "playing": "Cântă",

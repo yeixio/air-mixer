@@ -367,8 +367,16 @@ its source and at least one destination are running.
 | DELETE | `/api/routes/{id}` | Delete; returns 204 |
 
 On create, `volume` defaults to 1, `enabled` to `true` and `mix_mode` to
-`replace`. `volume` must be between 0 and 1. All routes into one
-destination are mixed regardless of `mix_mode` for now.
+`replace`. `volume` must be between 0 and 1.
+
+Routes into one destination are mixed, except around a route whose
+`mix_mode` is `exclusive`: while its source has sound, it plays alone on
+its destinations, and the other routes there come back about three
+seconds after the sound stops. A source that is connected but silent
+takes nothing over. Of several exclusive routes with sound, the one with
+the highest `priority` plays, or among equals the one that started last.
+Announcements from `POST /api/play` still play over it. The other modes,
+`replace`, `mix` and `add`, all mean mixed.
 
 Listing and getting add live fields:
 

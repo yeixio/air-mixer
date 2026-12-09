@@ -2201,6 +2201,10 @@
                     <input type="range" name="volume" id="routeVolume" min="0" max="100" value="100">
                     <span id="volumeValue">100%</span>
                 </div>
+                <div class="form-group">
+                    <label class="check-label"><input type="checkbox" id="routeExclusive"> <span data-i18n="routes.exclusive">Take over the speakers</span></label>
+                    <small data-i18n="routes.exclusiveHint">While this source has sound, everything else on these speakers goes quiet. It comes back a few seconds after the sound stops.</small>
+                </div>
                 <button type="submit" class="btn" id="routeSubmit" data-i18n="routes.add">Add Route</button>
             </form>
         </div>
@@ -3812,6 +3816,7 @@
             }
 
             const volume = r ? Math.round(r.volume * 100) : 100;
+            document.getElementById('routeExclusive').checked = !!r && r.mix_mode === 'exclusive';
             document.getElementById('routeVolume').value = volume;
             document.getElementById('volumeValue').textContent = formatPercent(volume);
             setModalMode('routeModalTitle', 'routeSubmit',
@@ -3830,7 +3835,11 @@
             if (!dests.length) return showNotification('warning', t('common.validation'), t('routes.needDestination'));
             const data = { name, source_name: source, dest_names: dests, volume: Number(form.get('volume') || 100) / 100 };
             const editing = editingRouteId;
-            if (!editing) Object.assign(data, { mix_mode: 'replace', enabled: true, priority: 0 });
+            if (!editing) Object.assign(data, { enabled: true, priority: 0 });
+            // Unticked keeps whichever mixing mode the route had.
+            const was = editing ? (live.routes.find(r => r.id === editing) || {}).mix_mode : '';
+            data.mix_mode = document.getElementById('routeExclusive').checked ? 'exclusive'
+                : (was && was !== 'exclusive' ? was : 'replace');
             const url = `${API_BASE}/routes` + (editing ? '/' + encodeURIComponent(editing) : '');
             try {
                 const res = await fetch(url, { method: editing ? 'PUT' : 'POST', headers: JSON_HEADERS, body: JSON.stringify(data) });

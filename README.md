@@ -241,9 +241,6 @@ airmixer version    Print version information
   offers no way to send audio to a Connect speaker from outside its apps.
 - **Synchronisation.** Each output plays with its own buffering, so
   speakers in different rooms are not sample-aligned yet.
-- **Mix modes.** All routes into an output are mixed. The `mix_mode` field
-  is stored but an exclusive mode is not implemented yet; ducking is
-  available for playback (announcements) only.
 
 ## The Yeix ecosystem
 

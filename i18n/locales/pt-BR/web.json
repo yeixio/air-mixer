@@ -148,7 +148,9 @@
     "updateFailed": "Não foi possível alterar a rota",
     "loadFailed": "Não foi possível carregar as rotas",
     "saved": "Rota salva",
-    "temporary": "Temporária, para um anúncio"
+    "temporary": "Temporária, para um anúncio",
+    "exclusive": "Assumir os alto-falantes",
+    "exclusiveHint": "Enquanto esta fonte tiver som, todo o resto nesses alto-falantes fica em silêncio. Ele volta alguns segundos depois que o som para."
   },
   "state": {
     "playing": "Tocando",

@@ -6,6 +6,7 @@ import (
 	"slices"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"github.com/yeixio/air-mixer/internal/audio"
 )
@@ -33,7 +34,20 @@ type Router struct {
 	maxLag   int
 	ramp     int
 	sequence int64 // registration order, to resolve duplicate names
+	// soundHold is how long a source still counts as having sound after
+	// it goes quiet, so the gap between two tracks doesn't end a
+	// takeover.
+	soundHold time.Duration
+	watchStop chan struct{}
+	watchDone chan struct{}
 }
+
+const (
+	defaultSoundHold = 3 * time.Second
+	// soundPoll is how often sources are checked for sound starting or
+	// stopping.
+	soundPoll = 200 * time.Millisecond
+)
 
 type routeState struct {
 	route   Route
@@ -44,6 +58,9 @@ type source struct {
 	id, name string
 	seq      int64
 	hub      *hub
+	// soundSince is when the source last went from silence to sound;
+	// zero while it is silent. Kept by watchSound.
+	soundSince time.Time
 }
 
 type sink struct {
@@ -75,6 +92,8 @@ func New(logger *slog.Logger) *Router {
 		gains:   make(map[string]float32),
 		maxLag:  defaultMaxLag,
 		ramp:    volumeRamp,
+
+		soundHold: defaultSoundHold,
 	}
 }
 
@@ -83,15 +102,65 @@ func (r *Router) Start() {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.running = true
+	if r.watchStop == nil {
+		r.watchStop, r.watchDone = make(chan struct{}), make(chan struct{})
+		go r.watchSound(r.watchStop, r.watchDone)
+	}
 	r.reconcile()
+}
+
+// watchSound follows which sources have sound, for exclusive routes, and
+// reconciles when one starts or stops.
+func (r *Router) watchSound(stop <-chan struct{}, done chan<- struct{}) {
+	defer close(done)
+	tick := time.NewTicker(soundPoll)
+	defer tick.Stop()
+	for {
+		select {
+		case <-stop:
+			return
+		case <-tick.C:
+		}
+		r.mu.Lock()
+		if r.updateSound(time.Now()) {
+			r.reconcile()
+		}
+		r.mu.Unlock()
+	}
+}
+
+// updateSound refreshes every source's soundSince and reports whether a
+// source started or stopped. The caller holds r.mu.
+func (r *Router) updateSound(now time.Time) bool {
+	changed := false
+	for _, src := range r.sources {
+		last := src.hub.lastSound.Load()
+		sounding := last != 0 && now.Sub(time.Unix(0, last)) < r.soundHold
+		if sounding == !src.soundSince.IsZero() {
+			continue
+		}
+		changed = true
+		if sounding {
+			src.soundSince = now
+		} else {
+			src.soundSince = time.Time{}
+		}
+	}
+	return changed
 }
 
 // Stop deactivates every route. Routes and registrations are kept.
 func (r *Router) Stop() {
 	r.mu.Lock()
-	defer r.mu.Unlock()
+	stop, done := r.watchStop, r.watchDone
+	r.watchStop, r.watchDone = nil, nil
 	r.running = false
 	r.reconcile()
+	r.mu.Unlock()
+	if stop != nil {
+		close(stop)
+		<-done
+	}
 }
 
 // Running reports whether the router is started.
@@ -310,6 +379,10 @@ func (r *Router) reconcile() {
 		volume   float32
 		priority int
 		duck     *float32
+		// exclusive is set for an exclusive route whose source has
+		// sound; since is when that sound started.
+		exclusive bool
+		since     time.Time
 	}
 	desired := make(map[string]map[string]want) // sink ID -> route ID -> link
 	if r.running {
@@ -334,7 +407,11 @@ func (r *Router) reconcile() {
 				if g, ok := r.gains[sk.id]; ok {
 					volume *= g
 				}
-				desired[sk.id][rt.ID] = want{src, volume, rt.Priority, rt.Duck}
+				w := want{src: src, volume: volume, priority: rt.Priority, duck: rt.Duck}
+				if rt.MixMode == MixModeExclusive && rt.Duck == nil && !src.soundSince.IsZero() {
+					w.exclusive, w.since = true, src.soundSince
+				}
+				desired[sk.id][rt.ID] = w
 			}
 		}
 	}
@@ -353,6 +430,30 @@ func (r *Router) reconcile() {
 			}
 			if factor != 1 {
 				w.volume *= factor
+				desired[sinkID][id] = w
+			}
+		}
+	}
+
+	// Apply takeovers: on each sink the winning exclusive route with sound
+	// silences every other route but the announcements.
+	for sinkID, links := range desired {
+		winner := ""
+		for id, w := range links {
+			if !w.exclusive {
+				continue
+			}
+			if b, ok := links[winner]; !ok || w.priority > b.priority ||
+				w.priority == b.priority && (w.since.After(b.since) || w.since.Equal(b.since) && id > winner) {
+				winner = id
+			}
+		}
+		if winner == "" {
+			continue
+		}
+		for id, w := range links {
+			if id != winner && w.duck == nil && w.volume != 0 {
+				w.volume = 0
 				desired[sinkID][id] = w
 			}
 		}

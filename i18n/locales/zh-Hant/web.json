@@ -148,7 +148,9 @@
     "updateFailed": "無法變更路由",
     "loadFailed": "無法載入路由",
     "saved": "已儲存路由",
-    "temporary": "暫時，用於廣播通知"
+    "temporary": "暫時，用於廣播通知",
+    "exclusive": "獨佔喇叭",
+    "exclusiveHint": "只要這個音源有聲音,這些喇叭上的其他聲音都會靜音。聲音停止幾秒後恢復。"
   },
   "state": {
     "playing": "播放中",

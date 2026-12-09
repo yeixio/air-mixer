@@ -148,7 +148,9 @@
     "updateFailed": "Nem sikerült módosítani az útvonalat",
     "loadFailed": "Nem sikerült betölteni az útvonalakat",
     "saved": "Útvonal mentve",
-    "temporary": "Ideiglenes, egy bejelentéshez"
+    "temporary": "Ideiglenes, egy bejelentéshez",
+    "exclusive": "Hangszórók átvétele",
+    "exclusiveHint": "Amíg ez a forrás szól, minden más elnémul ezeken a hangszórókon. Néhány másodperccel a hang megszűnése után visszatér."
   },
   "state": {
     "playing": "Szól",

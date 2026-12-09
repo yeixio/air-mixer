@@ -148,7 +148,9 @@
     "updateFailed": "Ruten kunne ikke ændres",
     "loadFailed": "Ruterne kunne ikke indlæses",
     "saved": "Ruten er gemt",
-    "temporary": "Midlertidig, til en meddelelse"
+    "temporary": "Midlertidig, til en meddelelse",
+    "exclusive": "Overtag højttalerne",
+    "exclusiveHint": "Mens denne kilde har lyd, bliver alt andet på disse højttalere stille. Det kommer tilbage få sekunder efter, at lyden stopper."
   },
   "state": {
     "playing": "Spiller",

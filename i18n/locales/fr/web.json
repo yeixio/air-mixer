@@ -148,7 +148,9 @@
     "updateFailed": "Impossible de modifier la route",
     "loadFailed": "Impossible de charger les routes",
     "saved": "Route enregistrée",
-    "temporary": "Temporaire, pour une annonce"
+    "temporary": "Temporaire, pour une annonce",
+    "exclusive": "Prendre la main sur les enceintes",
+    "exclusiveHint": "Tant que cette source émet du son, tout le reste se tait sur ces enceintes. Il revient quelques secondes après l'arrêt du son."
   },
   "state": {
     "playing": "En lecture",

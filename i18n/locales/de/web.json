@@ -148,7 +148,9 @@
     "updateFailed": "Route konnte nicht geändert werden",
     "loadFailed": "Routen konnten nicht geladen werden",
     "saved": "Route gespeichert",
-    "temporary": "Vorübergehend, für eine Durchsage"
+    "temporary": "Vorübergehend, für eine Durchsage",
+    "exclusive": "Lautsprecher übernehmen",
+    "exclusiveHint": "Solange diese Quelle Ton hat, verstummt alles andere auf diesen Lautsprechern. Es kommt wenige Sekunden nach dem Ende des Tons zurück."
   },
   "state": {
     "playing": "Spielt",

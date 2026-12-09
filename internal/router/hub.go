@@ -3,6 +3,7 @@ package router
 import (
 	"sync"
 	"sync/atomic"
+	"time"
 )
 
 // subscriberBuffer is the number of buffers a subscriber may fall behind
@@ -17,6 +18,23 @@ type hub struct {
 	subs   map[*subscription]struct{}
 	closed bool
 	done   chan struct{}
+	// lastSound is when audio that isn't silence last came in, in Unix
+	// nanoseconds; zero before any has.
+	lastSound atomic.Int64
+}
+
+// soundFloor is the level under which audio counts as silence: -80 dBFS.
+// Some senders keep a stream of zeros, or of dither, going while paused.
+const soundFloor = 1e-4
+
+// audible reports whether a buffer holds anything above the sound floor.
+func audible(buf []float32) bool {
+	for _, v := range buf {
+		if v > soundFloor || v < -soundFloor {
+			return true
+		}
+	}
+	return false
 }
 
 type subscription struct {
@@ -34,6 +52,9 @@ func newHub(in <-chan []float32) *hub {
 func (h *hub) run(in <-chan []float32) {
 	defer close(h.done)
 	for buf := range in {
+		if audible(buf) {
+			h.lastSound.Store(time.Now().UnixNano())
+		}
 		h.mu.Lock()
 		for s := range h.subs {
 			select {

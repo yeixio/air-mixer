@@ -148,7 +148,9 @@
     "updateFailed": "Kan de route niet wijzigen",
     "loadFailed": "Kan de routes niet laden",
     "saved": "Route opgeslagen",
-    "temporary": "Tijdelijk, voor een omroep"
+    "temporary": "Tijdelijk, voor een omroep",
+    "exclusive": "Luidsprekers overnemen",
+    "exclusiveHint": "Zolang deze bron geluid geeft, wordt al het andere op deze luidsprekers stil. Het komt enkele seconden nadat het geluid stopt terug."
   },
   "state": {
     "playing": "Speelt",
