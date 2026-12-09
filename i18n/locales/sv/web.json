@@ -298,6 +298,7 @@
     "stop": "Stoppa klicket",
     "delay": "Fördröjning för {{name}} i millisekunder",
     "failed": "Det gick inte att spela upp klicket",
-    "delayFailed": "Det gick inte att ändra fördröjningen"
+    "delayFailed": "Det gick inte att ändra fördröjningen",
+    "auto": "Hålls redan automatiskt tillbaka {{ms}} ms för att passa långsammare högtalare. Fördröjningen här läggs ovanpå."
   }
 }

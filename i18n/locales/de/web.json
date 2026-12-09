@@ -298,6 +298,7 @@
     "stop": "Klicken stoppen",
     "delay": "Verzögerung von {{name}} in Millisekunden",
     "failed": "Das Klicken konnte nicht abgespielt werden",
-    "delayFailed": "Die Verzögerung konnte nicht geändert werden"
+    "delayFailed": "Die Verzögerung konnte nicht geändert werden",
+    "auto": "Wird bereits automatisch um {{ms}} ms verzögert, passend zu langsameren Lautsprechern. Die Verzögerung hier kommt hinzu."
   }
 }

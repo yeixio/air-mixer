@@ -139,6 +139,11 @@ func NewClient(opts ClientOptions) *Client {
 
 func (c *Client) ID() string   { return c.opts.ID }
 func (c *Client) Name() string { return c.opts.Name }
+
+// Latency is the playback delay the receiver is asked to keep, which
+// AirPlay receivers hold to closely.
+func (c *Client) Latency() time.Duration { return c.opts.Latency }
+
 func (c *Client) Protocol() string {
 	if c.opts.AirPlay2 {
 		return "airplay2"

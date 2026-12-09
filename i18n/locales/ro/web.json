@@ -299,6 +299,7 @@
     "stop": "Oprește clicul",
     "delay": "Întârzierea pentru {{name}} în milisecunde",
     "failed": "Clicul nu a putut fi redat",
-    "delayFailed": "Întârzierea nu a putut fi schimbată"
+    "delayFailed": "Întârzierea nu a putut fi schimbată",
+    "auto": "Este deja întârziat automat cu {{ms}} ms, pentru a se potrivi cu difuzoarele mai lente. Întârzierea de aici se adaugă la aceasta."
   }
 }

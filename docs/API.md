@@ -186,7 +186,22 @@ reported by `/api/status`.
 speakers with different latencies: several Bluetooth speakers in one
 room, or a wired speaker next to a Cast device that buffers for seconds.
 It works on every kind of speaker. Give the speakers that play early the
-delay, since nothing can make a late one play sooner. A `pulse` client keeps retrying while its sink is missing, for
+delay, since nothing can make a late one play sooner.
+
+Some of this happens by itself. `airplay`, `airplay2`, `local` and `pulse`
+outputs know how long they take to turn audio into sound (an AirPlay
+speaker buffers two seconds, a sound card a few hundredths), and speakers
+that play the same source are lined up by it: each is held back by what
+the slowest one in the group is behind it, so a wired speaker next to an
+AirPlay one waits about two seconds with no setting. `delay_ms` is added
+on top, for what is left: a Bluetooth speaker's own lag, a room's echo,
+or an output that can't tell its latency, such as Cast, DLNA and
+Snapcast, which are never held back automatically. What each speaker is
+held back by shows as `alignment` in `GET /api/status`. Set
+`server.auto_align: false` (`AIRMIXER_SERVER_AUTO_ALIGN=false`) to turn
+it off and line speakers up with `delay_ms` alone.
+
+A `pulse` client keeps retrying while its sink is missing, for
 example while a Bluetooth speaker is off, and reconnects by itself when
 the speaker drops off and comes back.
 
@@ -552,6 +567,7 @@ named in `requires` is not installed, and creating that protocol fails.
     {"id": "client-2", "name": "Apple TV", "protocol": "airplay", "kind": "client", "state": "failed",
      "error": "airplay: device requires AirPlay 2; add it as an AirPlay 2 output instead: unsupported device"}
   ],
+  "alignment": {"client-3": 1950},
   "version": "v0.2.0",
   "timestamp": 1793037600,
   "clock": "07:30"
@@ -561,6 +577,10 @@ named in `requires` is not installed, and creating that protocol fails.
 Adapter states are `running` (servers), `connecting`, `connected` and
 `failed` (clients). A connecting client may carry the last connection
 error.
+
+`alignment` is how many milliseconds each speaker is being held back to
+play in step with slower speakers on the same source, by client id;
+speakers that aren't held back are left out.
 
 A server that knows what it is playing has `now_playing`:
 

@@ -299,6 +299,7 @@
     "stop": "Detener el clic",
     "delay": "Retardo de {{name}} en milisegundos",
     "failed": "No se pudo reproducir el clic",
-    "delayFailed": "No se pudo cambiar el retardo"
+    "delayFailed": "No se pudo cambiar el retardo",
+    "auto": "Ya se retrasa automáticamente {{ms}} ms para coincidir con altavoces más lentos. El retardo de aquí se suma a eso."
   }
 }

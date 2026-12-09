@@ -88,6 +88,10 @@ func (c *Client) ID() string       { return c.opts.ID }
 func (c *Client) Name() string     { return c.opts.Name }
 func (c *Client) Protocol() string { return "pulse" }
 
+// Latency is the buffer PulseAudio keeps for the stream. A Bluetooth sink
+// adds its own on top, which is what the output's delay is for.
+func (c *Client) Latency() time.Duration { return latency }
+
 // Connected reports whether the stream is open and playing on its sink.
 func (c *Client) Connected() bool {
 	c.mu.Lock()

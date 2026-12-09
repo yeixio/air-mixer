@@ -297,6 +297,7 @@
     "stop": "Dừng tiếng tích",
     "delay": "Độ trễ của {{name}} tính bằng mili giây",
     "failed": "Không thể phát tiếng tích",
-    "delayFailed": "Không thể thay đổi độ trễ"
+    "delayFailed": "Không thể thay đổi độ trễ",
+    "auto": "Đã tự động được giữ chậm {{ms}} ms để khớp với các loa chậm hơn. Độ trễ ở đây được cộng thêm vào đó."
   }
 }

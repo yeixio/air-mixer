@@ -115,3 +115,50 @@ func TestClickSamples(t *testing.T) {
 		}
 	}
 }
+
+func TestSpeakersOnOneSourceAreLinedUp(t *testing.T) {
+	e := newEnv(t, "")
+	ctx := context.Background()
+	if err := e.svc.CreateServer(ctx, &db.Server{Name: "Radio", Protocol: "fake", Enabled: true}); err != nil {
+		t.Fatal(err)
+	}
+	slow := &db.Client{Name: "AirPlay", Protocol: "fake", Address: "2s", Enabled: true}
+	quick := &db.Client{Name: "Desk", Protocol: "fake", Address: "50ms", Enabled: true}
+	for _, c := range []*db.Client{slow, quick} {
+		if err := e.svc.CreateClient(ctx, c); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if st := e.svc.Status(); len(st.Alignment) != 0 {
+		t.Fatalf("held back before anything plays: %v", st.Alignment)
+	}
+	for _, c := range []*db.Client{slow, quick} {
+		if err := e.svc.SetClientSource(ctx, c.ID, "Radio"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if st := e.svc.Status(); len(st.Alignment) != 1 || st.Alignment[quick.ID] != 1950 {
+		t.Errorf("alignment = %v, want the quick speaker held back 1950 ms", st.Alignment)
+	}
+	// The click lines speakers up too, even when they share no source.
+	if err := e.svc.SetClientSource(ctx, quick.ID, ""); err != nil {
+		t.Fatal(err)
+	}
+	if st := e.svc.Status(); len(st.Alignment) != 0 {
+		t.Errorf("alignment after leaving the source = %v", st.Alignment)
+	}
+	if _, err := e.svc.StartClick(ctx, []string{slow.ID, quick.ID}); err != nil {
+		t.Fatal(err)
+	}
+	if st := e.svc.Status(); st.Alignment[quick.ID] != 1950 {
+		t.Errorf("alignment during the click = %v", st.Alignment)
+	}
+	e.svc.StopClick()
+	// A deleted speaker's latency is forgotten.
+	if err := e.svc.DeleteClient(ctx, slow.ID); err != nil {
+		t.Fatal(err)
+	}
+	if st := e.svc.Status(); len(st.Alignment) != 0 {
+		t.Errorf("alignment after deleting the slow speaker = %v", st.Alignment)
+	}
+}

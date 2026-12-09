@@ -299,6 +299,7 @@
     "stop": "Arrêter le clic",
     "delay": "Délai de {{name}} en millisecondes",
     "failed": "Impossible de lancer le clic",
-    "delayFailed": "Impossible de changer le délai"
+    "delayFailed": "Impossible de changer le délai",
+    "auto": "Déjà retardée automatiquement de {{ms}} ms pour s'accorder aux enceintes plus lentes. Le délai réglé ici s'y ajoute."
   }
 }

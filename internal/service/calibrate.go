@@ -117,7 +117,7 @@ func (s *Service) StartClick(ctx context.Context, ids []string) (Click, error) {
 	one := float32(1) // an announcement that turns nothing down
 	err := s.router.AddRoute(router.Route{
 		ID: clickID, Name: "Calibration click", SourceName: clickID, DestNames: names,
-		MixMode: router.MixModeMix, Volume: 1, Enabled: true, Duck: &one, Transient: true,
+		MixMode: router.MixModeMix, Volume: 1, Enabled: true, Duck: &one, Transient: true, Aligns: true,
 	})
 	if err != nil {
 		close(stream)

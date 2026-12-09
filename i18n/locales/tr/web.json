@@ -298,6 +298,7 @@
     "stop": "Tık sesini durdur",
     "delay": "{{name}} gecikmesi, milisaniye cinsinden",
     "failed": "Tık sesi çalınamadı",
-    "delayFailed": "Gecikme değiştirilemedi"
+    "delayFailed": "Gecikme değiştirilemedi",
+    "auto": "Daha yavaş hoparlörlere uyması için zaten otomatik olarak {{ms}} ms geciktiriliyor. Buradaki gecikme bunun üzerine eklenir."
   }
 }

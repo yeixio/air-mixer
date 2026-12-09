@@ -132,6 +132,11 @@ func (s *Service) startClient(v *db.Client) error {
 	}
 	s.applyVolume(v.ID, v.Volume)
 	s.router.SetSinkDelay(v.ID, routerDelay(v))
+	if l, ok := c.(protocols.Latent); ok {
+		s.router.SetSinkLatency(v.ID, l.Latency(), true)
+	} else {
+		s.router.SetSinkLatency(v.ID, 0, false)
+	}
 	return nil
 }
 
@@ -335,6 +340,7 @@ func (s *Service) DeleteClient(ctx context.Context, id string) error {
 	}
 	s.router.SetSinkVolume(id, 1)
 	s.router.SetSinkDelay(id, 0)
+	s.router.SetSinkLatency(id, 0, false)
 	return nil
 }
 
@@ -559,15 +565,29 @@ type Status struct {
 	RouterRunning bool               `json:"router_running"`
 	RoutesActive  int                `json:"routes_active"`
 	Adapters      []protocols.Status `json:"adapters"`
+	// Alignment is how many milliseconds each speaker is held back to
+	// play in step with slower speakers on the same source, by client
+	// ID; speakers that aren't held back are left out.
+	Alignment map[string]int `json:"alignment"`
 }
 
 // Status returns the live state of the router and every adapter.
 func (s *Service) Status() Status {
-	return Status{
+	st := Status{
 		RouterRunning: s.router.Running(),
 		RoutesActive:  s.router.ActiveRoutes(),
 		Adapters:      s.manager.Status(),
+		Alignment:     map[string]int{},
 	}
+	for _, a := range st.Adapters {
+		if a.Kind != "client" {
+			continue
+		}
+		if d := s.router.SinkAlignment(a.ID); d > 0 {
+			st.Alignment[a.ID] = int(d / time.Millisecond)
+		}
+	}
+	return st
 }
 
 // NowPlaying returns what the server id is playing, with its cover if the

@@ -43,6 +43,12 @@ server:
   # Empty means this machine's address on the way to the Matinee server.
   public_url: ""
 
+  # Hold quicker speakers back so they play in step with slower ones on
+  # the same source, for the speaker types whose latency is known
+  # (AirPlay, local, PulseAudio). Set to false to line speakers up with
+  # each speaker's delay alone.
+  auto_align: true
+
 matinee:
   # Matinee server to use until one is set in the web UI, such as
   # http://192.168.1.20:7171. Signing in happens in the web UI.

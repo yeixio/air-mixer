@@ -298,6 +298,7 @@
     "stop": "Tik stoppen",
     "delay": "Vertraging van {{name}} in milliseconden",
     "failed": "Kon de tik niet afspelen",
-    "delayFailed": "Kon de vertraging niet wijzigen"
+    "delayFailed": "Kon de vertraging niet wijzigen",
+    "auto": "Wordt al automatisch {{ms}} ms vertraagd om gelijk te lopen met tragere luidsprekers. De vertraging hier komt daarbovenop."
   }
 }

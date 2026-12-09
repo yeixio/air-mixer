@@ -298,6 +298,7 @@
     "stop": "Pysäytä naksahdus",
     "delay": "Kaiuttimen {{name}} viive millisekunteina",
     "failed": "Naksahduksen toistaminen ei onnistunut",
-    "delayFailed": "Viiveen muuttaminen ei onnistunut"
+    "delayFailed": "Viiveen muuttaminen ei onnistunut",
+    "auto": "Viivästetään jo automaattisesti {{ms}} ms, jotta se vastaa hitaampia kaiuttimia. Tässä asetettu viive lisätään siihen."
   }
 }

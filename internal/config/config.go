@@ -90,6 +90,11 @@ type ServerConfig struct {
 	// cannot be changed in the web UI. Empty leaves the choice to the web
 	// UI's Settings, where a password can be set and removed.
 	Password string `mapstructure:"password"`
+	// AutoAlign holds quicker speakers back so that they play in step
+	// with slower ones on the same source, for the speaker types whose
+	// latency is known (AirPlay, local, PulseAudio). On by default; turn
+	// it off to line speakers up with their delays alone.
+	AutoAlign bool `mapstructure:"auto_align"`
 }
 
 // MatineeConfig holds the Matinee integration's settings.
@@ -165,6 +170,7 @@ func setDefaults(v *viper.Viper) {
 	v.SetDefault("server.interface", "auto")
 	v.SetDefault("server.public_url", "")
 	v.SetDefault("server.password", "")
+	v.SetDefault("server.auto_align", true)
 	v.SetDefault("matinee.url", "")
 	v.SetDefault("database.path", "")
 	v.SetDefault("logging.level", "info")

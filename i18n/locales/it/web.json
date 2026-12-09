@@ -299,6 +299,7 @@
     "stop": "Ferma il clic",
     "delay": "Ritardo di {{name}} in millisecondi",
     "failed": "Impossibile riprodurre il clic",
-    "delayFailed": "Impossibile cambiare il ritardo"
+    "delayFailed": "Impossibile cambiare il ritardo",
+    "auto": "Già ritardato automaticamente di {{ms}} ms per adeguarsi agli altoparlanti più lenti. Il ritardo impostato qui si aggiunge."
   }
 }

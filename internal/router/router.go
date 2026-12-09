@@ -25,13 +25,18 @@ const volumeRamp = audio.SampleRate * audio.Channels / 4
 type Router struct {
 	log *slog.Logger
 
-	mu       sync.Mutex
-	running  bool
-	routes   map[string]*routeState
-	sources  map[string]*source
-	sinks    map[string]*sink
-	gains    map[string]float32       // sink ID -> the speaker's own volume
-	delays   map[string]time.Duration // sink ID -> how long its audio is held back
+	mu      sync.Mutex
+	running bool
+	routes  map[string]*routeState
+	sources map[string]*source
+	sinks   map[string]*sink
+	gains   map[string]float32       // sink ID -> the speaker's own volume
+	delays  map[string]time.Duration // sink ID -> how long its audio is held back
+	// latencies is how long each sink's output takes to turn audio into
+	// sound, by sink ID, for the outputs that know. See align.
+	latencies map[string]time.Duration
+	// noAlign turns lining sinks up by their latencies off.
+	noAlign  bool
 	maxLag   int
 	ramp     int
 	sequence int64 // registration order, to resolve duplicate names
@@ -72,8 +77,11 @@ type sink struct {
 	fwdDone  chan struct{}
 	links    map[string]*link // by route ID
 	// delay is how long forward holds this sink's audio back, in
-	// nanoseconds.
+	// nanoseconds: the delay it was given plus align.
 	delay atomic.Int64
+	// align is the part of delay that lines the sink up with slower
+	// sinks playing the same source. Kept by reconcile.
+	align time.Duration
 }
 
 type link struct {
@@ -89,14 +97,15 @@ func New(logger *slog.Logger) *Router {
 		logger = slog.Default()
 	}
 	return &Router{
-		log:     logger.With("component", "router"),
-		routes:  make(map[string]*routeState),
-		sources: make(map[string]*source),
-		sinks:   make(map[string]*sink),
-		gains:   make(map[string]float32),
-		delays:  make(map[string]time.Duration),
-		maxLag:  defaultMaxLag,
-		ramp:    volumeRamp,
+		log:       logger.With("component", "router"),
+		routes:    make(map[string]*routeState),
+		sources:   make(map[string]*source),
+		sinks:     make(map[string]*sink),
+		gains:     make(map[string]float32),
+		delays:    make(map[string]time.Duration),
+		latencies: make(map[string]time.Duration),
+		maxLag:    defaultMaxLag,
+		ramp:      volumeRamp,
 
 		soundHold: defaultSoundHold,
 	}
@@ -334,7 +343,6 @@ func (r *Router) RegisterSink(id, name string, ch chan<- []float32) {
 	}
 	r.sequence++
 	sk := &sink{id: id, name: name, seq: r.sequence, ch: ch, links: make(map[string]*link)}
-	sk.delay.Store(int64(r.delays[id]))
 	r.sinks[id] = sk
 	r.log.Debug("sink registered", "sink", id, "name", name)
 	r.reconcile()
@@ -464,6 +472,52 @@ func (r *Router) reconcile() {
 				desired[sinkID][id] = w
 			}
 		}
+	}
+
+	// Line sinks up: sinks that play the same source form a group, and
+	// each sink whose output latency is known is held back by what the
+	// slowest known one in its group is behind it. Announcements don't
+	// group sinks, or every speaker's audio would jump when one starts.
+	group := make(map[string]string) // sink ID -> a sink ID standing for its group
+	var find func(string) string
+	find = func(id string) string {
+		if p, ok := group[id]; ok && p != id {
+			group[id] = find(p)
+			return group[id]
+		}
+		group[id] = id
+		return id
+	}
+	if !r.noAlign {
+		first := make(map[string]string) // source ID -> one sink it plays on
+		for sinkID, links := range desired {
+			for routeID, w := range links {
+				if rt := r.routes[routeID].route; rt.Transient && !rt.Aligns {
+					continue
+				}
+				if other, ok := first[w.src.id]; ok {
+					group[find(sinkID)] = find(other)
+				} else {
+					first[w.src.id] = sinkID
+				}
+			}
+		}
+	}
+	slowest := make(map[string]time.Duration) // group -> its longest known latency
+	for id := range group {
+		if l, ok := r.latencies[id]; ok {
+			g := find(id)
+			slowest[g] = max(slowest[g], l)
+		}
+	}
+	for _, sk := range r.sinks {
+		sk.align = 0
+		if l, ok := r.latencies[sk.id]; ok && !r.noAlign {
+			if _, grouped := group[sk.id]; grouped {
+				sk.align = slowest[find(sk.id)] - l
+			}
+		}
+		sk.delay.Store(int64(r.delays[sk.id] + sk.align))
 	}
 
 	for _, sk := range r.sinks {
@@ -604,6 +658,44 @@ func (r *Router) SetSinkDelay(id string, d time.Duration) {
 		r.delays[id] = d
 	}
 	if sk := r.sinks[id]; sk != nil {
-		sk.delay.Store(int64(d))
+		sk.delay.Store(int64(d + sk.align))
 	}
+}
+
+// SetSinkLatency tells the router how long a destination's output takes to
+// turn audio into sound, such as the two seconds an AirPlay speaker
+// buffers. Destinations that play the same source are then lined up: each
+// one with a known latency is held back by what the slowest of them is
+// behind it, on top of its SetSinkDelay. known false forgets the latency;
+// such a destination is neither held back nor waited for. Like the delay,
+// it may be set before the sink registers.
+func (r *Router) SetSinkLatency(id string, d time.Duration, known bool) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if known {
+		r.latencies[id] = max(0, d)
+	} else {
+		delete(r.latencies, id)
+	}
+	r.reconcile()
+}
+
+// SinkAlignment returns how long a destination is being held back to line
+// it up with slower destinations playing the same source.
+func (r *Router) SinkAlignment(id string) time.Duration {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if sk := r.sinks[id]; sk != nil {
+		return sk.align
+	}
+	return 0
+}
+
+// SetAutoAlign turns lining destinations up by their latencies on, the
+// default, or off.
+func (r *Router) SetAutoAlign(on bool) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.noAlign = !on
+	r.reconcile()
 }
