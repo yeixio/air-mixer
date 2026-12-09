@@ -127,8 +127,8 @@ type ClientConfig struct {
 // need ffmpeg.
 var radioSchemes = []string{"http", "https", "rtsp", "rtmp"}
 
-// maxDelayMS bounds delay_ms; more than this is a typo, not a calibration.
-const maxDelayMS = 5000
+// MaxDelayMS bounds delay_ms, in milliseconds; more than this is a typo, not a calibration.
+const MaxDelayMS = 5000
 
 // parseConfig decodes an adapter's JSON config. Unknown fields are kept
 // by the database and ignored here.
@@ -241,8 +241,8 @@ func (f *factory) Client(c *db.Client) (protocols.Client, error) {
 	if err := parseConfig(c.Config, &cfg); err != nil {
 		return nil, err
 	}
-	if cfg.DelayMS < 0 || cfg.DelayMS > maxDelayMS {
-		return nil, invalidCode("delay_range", map[string]any{"max": maxDelayMS})
+	if cfg.DelayMS < 0 || cfg.DelayMS > MaxDelayMS {
+		return nil, invalidCode("delay_range", map[string]any{"max": MaxDelayMS})
 	}
 	switch c.Protocol {
 	case "airplay", "airplay2":

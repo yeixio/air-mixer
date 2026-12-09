@@ -290,5 +290,14 @@
     "scheduleRemoved": "Schedule removed",
     "scheduleFailed": "Couldn't save the schedule",
     "scheduledAt": "Turns on at {{time}}"
+  },
+  "sync": {
+    "title": "Line up speakers",
+    "what": "Play a tick on the speakers you pick here. If one speaker plays it before the others, raise that speaker's delay until the ticks land together.",
+    "start": "Play the tick",
+    "stop": "Stop the tick",
+    "delay": "Delay of {{name}} in milliseconds",
+    "failed": "Couldn't play the tick",
+    "delayFailed": "Couldn't change the delay"
   }
 }

@@ -53,5 +53,6 @@
   "scene_name_taken": "Sudah ada suasana bernama \"{{name}}\"",
   "scene_empty": "Tiada pembesar suara untuk disimpan dalam suasana",
   "sleep_range": "minutes mestilah antara 0 dan {{max}}; 0 mematikan pemasa tidur",
-  "schedule_invalid": "time mestilah waktu seperti 07:30, dan days mestilah nombor dari 0 (Ahad) hingga 6 (Sabtu)"
+  "schedule_invalid": "time mestilah waktu seperti 07:30, dan days mestilah nombor dari 0 (Ahad) hingga 6 (Sabtu)",
+  "click_needs_speakers": "pilih sekurang-kurangnya satu pembesar suara untuk memainkan bunyi klik"
 }

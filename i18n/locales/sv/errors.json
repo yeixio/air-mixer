@@ -53,5 +53,6 @@
   "scene_name_taken": "Det finns redan en scen som heter \"{{name}}\"",
   "scene_empty": "Det finns inga högtalare att spara i scenen",
   "sleep_range": "minutes måste vara mellan 0 och {{max}}; 0 stänger av insomningstimern",
-  "schedule_invalid": "time måste vara ett klockslag som 07:30, och days måste vara tal från 0 (söndag) till 6 (lördag)"
+  "schedule_invalid": "time måste vara ett klockslag som 07:30, och days måste vara tal från 0 (söndag) till 6 (lördag)",
+  "click_needs_speakers": "välj minst en högtalare att spela upp klicket på"
 }

@@ -50,6 +50,12 @@ type Service struct {
 	schedMu   sync.Mutex
 	schedStop chan struct{}
 	schedDone chan struct{}
+
+	// click is the calibration click, while it plays.
+	// clickStart serialises starting one.
+	clickStart sync.Mutex
+	clickMu    sync.Mutex
+	click      *clicker
 }
 
 // New returns a Service. Call Load to start what the database describes.

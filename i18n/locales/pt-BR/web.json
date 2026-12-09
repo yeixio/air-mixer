@@ -291,5 +291,14 @@
     "scheduleRemoved": "Programação removida",
     "scheduleFailed": "Não foi possível salvar a programação",
     "scheduledAt": "Liga às {{time}}"
+  },
+  "sync": {
+    "title": "Alinhar os alto-falantes",
+    "what": "Toque um clique nos alto-falantes que você escolher aqui. Se um alto-falante tocar antes dos outros, aumente o atraso dele até os cliques coincidirem.",
+    "start": "Tocar o clique",
+    "stop": "Parar o clique",
+    "delay": "Atraso de {{name}} em milissegundos",
+    "failed": "Não foi possível tocar o clique",
+    "delayFailed": "Não foi possível mudar o atraso"
   }
 }

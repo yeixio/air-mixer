@@ -290,5 +290,14 @@
     "scheduleRemoved": "Zeitplan entfernt",
     "scheduleFailed": "Der Zeitplan konnte nicht gespeichert werden",
     "scheduledAt": "Schaltet sich um {{time}} ein"
+  },
+  "sync": {
+    "title": "Lautsprecher angleichen",
+    "what": "Spiele ein Klicken auf den Lautsprechern ab, die du hier auswählst. Wenn ein Lautsprecher es vor den anderen abspielt, erhöhe seine Verzögerung, bis die Klicks zusammenfallen.",
+    "start": "Klicken abspielen",
+    "stop": "Klicken stoppen",
+    "delay": "Verzögerung von {{name}} in Millisekunden",
+    "failed": "Das Klicken konnte nicht abgespielt werden",
+    "delayFailed": "Die Verzögerung konnte nicht geändert werden"
   }
 }

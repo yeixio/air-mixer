@@ -290,5 +290,14 @@
     "scheduleRemoved": "Planning verwijderd",
     "scheduleFailed": "De planning kon niet worden bewaard",
     "scheduledAt": "Gaat aan om {{time}}"
+  },
+  "sync": {
+    "title": "Luidsprekers gelijkzetten",
+    "what": "Speel een tik af op de luidsprekers die je hier kiest. Als één luidspreker hem eerder afspeelt dan de andere, verhoog dan de vertraging ervan tot de tikken samenvallen.",
+    "start": "Tik afspelen",
+    "stop": "Tik stoppen",
+    "delay": "Vertraging van {{name}} in milliseconden",
+    "failed": "Kon de tik niet afspelen",
+    "delayFailed": "Kon de vertraging niet wijzigen"
   }
 }

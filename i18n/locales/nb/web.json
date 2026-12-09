@@ -290,5 +290,14 @@
     "scheduleRemoved": "Tidsplan fjernet",
     "scheduleFailed": "Kunne ikke lagre tidsplanen",
     "scheduledAt": "Slås på kl. {{time}}"
+  },
+  "sync": {
+    "title": "Få høyttalerne i takt",
+    "what": "Spill av et klikk på høyttalerne du velger her. Hvis én høyttaler spiller det før de andre, øker du forsinkelsen dens til klikkene faller sammen.",
+    "start": "Spill av klikket",
+    "stop": "Stopp klikket",
+    "delay": "Forsinkelse for {{name}} i millisekunder",
+    "failed": "Kunne ikke spille av klikket",
+    "delayFailed": "Kunne ikke endre forsinkelsen"
   }
 }

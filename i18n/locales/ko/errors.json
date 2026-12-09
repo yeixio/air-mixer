@@ -53,5 +53,6 @@
   "scene_name_taken": "\"{{name}}\"(이)라는 장면이 이미 있습니다",
   "scene_empty": "장면에 저장할 스피커가 없습니다",
   "sleep_range": "minutes는 0에서 {{max}} 사이여야 합니다. 0은 취침 타이머를 끕니다",
-  "schedule_invalid": "time은 07:30과 같은 시간이어야 하고 days는 0(일요일)부터 6(토요일)까지의 숫자여야 합니다"
+  "schedule_invalid": "time은 07:30과 같은 시간이어야 하고 days는 0(일요일)부터 6(토요일)까지의 숫자여야 합니다",
+  "click_needs_speakers": "클릭 소리를 재생할 스피커를 하나 이상 선택하세요"
 }

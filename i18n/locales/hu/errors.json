@@ -53,5 +53,6 @@
   "scene_name_taken": "Már van „{{name}}” nevű jelenet",
   "scene_empty": "Nincs hangszóró, amelyet a jelenetbe lehetne menteni",
   "sleep_range": "A minutes értéke 0 és {{max}} között lehet; a 0 kikapcsolja az elalvásidőzítőt",
-  "schedule_invalid": "A time értéke napszak lehet, például 07:30, a days értékei pedig 0 (vasárnap) és 6 (szombat) közötti számok"
+  "schedule_invalid": "A time értéke napszak lehet, például 07:30, a days értékei pedig 0 (vasárnap) és 6 (szombat) közötti számok",
+  "click_needs_speakers": "válasszon legalább egy hangszórót a kattogáshoz"
 }

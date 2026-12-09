@@ -290,5 +290,14 @@
     "scheduleRemoved": "Zamanlama kaldırıldı",
     "scheduleFailed": "Zamanlama kaydedilemedi",
     "scheduledAt": "{{time}} saatinde açılır"
+  },
+  "sync": {
+    "title": "Hoparlörleri hizala",
+    "what": "Burada seçtiğiniz hoparlörlerde bir tık sesi çalın. Bir hoparlör sesi diğerlerinden önce çalıyorsa, tık sesleri üst üste gelene kadar o hoparlörün gecikmesini artırın.",
+    "start": "Tık sesini çal",
+    "stop": "Tık sesini durdur",
+    "delay": "{{name}} gecikmesi, milisaniye cinsinden",
+    "failed": "Tık sesi çalınamadı",
+    "delayFailed": "Gecikme değiştirilemedi"
   }
 }

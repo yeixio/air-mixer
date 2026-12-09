@@ -1682,6 +1682,51 @@
             flex: none;
         }
 
+        .sync-rows {
+            display: grid;
+            gap: 14px;
+            margin-top: 16px;
+        }
+
+        .sync-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 6px 12px;
+            align-items: center;
+        }
+
+        .sync-row label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .sync-row label input {
+            width: auto;
+            margin: 0;
+        }
+
+        .sync-row .sync-ms {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .sync-row .sync-ms input {
+            width: 84px;
+            margin: 0;
+        }
+
+        .sync-row input[type="range"] {
+            grid-column: 1 / -1;
+            width: 100%;
+        }
+
         .day-picks {
             display: flex;
             flex-wrap: wrap;
@@ -1882,6 +1927,7 @@
                             <div class="section-doc" data-i18n="clients.what">Where audio plays. Pick what each speaker plays, or select several to play one source on all of them.</div>
                         </div>
                         <div class="section-actions">
+                            <button class="btn btn-secondary" id="syncOpen" onclick="showSyncModal()" data-i18n="sync.title" hidden>Line up speakers</button>
                             <button class="btn" onclick="showAddClientModal()" data-i18n="clients.add">Add Speaker</button>
                         </div>
                     </div>
@@ -2079,6 +2125,19 @@
                     <button type="button" class="btn btn-secondary btn-block" id="scheduleRemove" onclick="removeSchedule()" data-i18n="scenes.scheduleRemove">Remove schedule</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Line Up Speakers Modal -->
+    <div id="syncModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('syncModal')" role="button" data-i18n-aria-label="common.close" aria-label="Close">&times;</span>
+            <h2 data-i18n="sync.title">Line up speakers</h2>
+            <div class="section-doc" data-i18n="sync.what">Play a tick on the speakers you pick here. If one speaker plays it before the others, raise that speaker's delay until the ticks land together.</div>
+            <div class="sync-rows" id="syncRows"></div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-block" id="syncToggle" onclick="toggleClick()" data-i18n="sync.start">Play the tick</button>
+            </div>
         </div>
     </div>
 
@@ -3126,6 +3185,103 @@
 
         // ---- Grouping: one source on every selected speaker ----
 
+        // ---- Lining speakers up ----
+        // A tick plays on the picked speakers at once; each speaker's
+        // delay moves while it plays, until the ticks land together.
+
+        const SYNC_SLIDER_MAX = 1000; // ms; the number box goes further
+        let clickPlaying = false;
+
+        function speakerDelay(c) {
+            try { return Number(JSON.parse(c.config || '{}').delay_ms) || 0; } catch { return 0; }
+        }
+
+        function showSyncModal() {
+            const rows = document.getElementById('syncRows');
+            rows.replaceChildren(...live.clients.filter(c => c.enabled).map(c => {
+                const row = document.createElement('div');
+                row.className = 'sync-row';
+                row.dataset.id = c.id;
+                const label = document.createElement('label');
+                const box = Object.assign(document.createElement('input'), { type: 'checkbox', checked: true });
+                box.onchange = () => { if (clickPlaying) startClick(); };
+                const name = document.createElement('span');
+                name.textContent = c.name;
+                label.append(box, name);
+                const ms = document.createElement('span');
+                ms.className = 'sync-ms';
+                const number = Object.assign(document.createElement('input'), { type: 'number', min: 0, max: 5000, step: 1, value: speakerDelay(c) });
+                number.setAttribute('aria-label', t('sync.delay', { name: c.name }));
+                ms.append(number, 'ms');
+                const slider = Object.assign(document.createElement('input'), { type: 'range', min: 0, max: SYNC_SLIDER_MAX, step: 5, value: speakerDelay(c) });
+                slider.setAttribute('aria-label', t('sync.delay', { name: c.name }));
+                let timer = null;
+                const send = value => {
+                    clearTimeout(timer);
+                    timer = setTimeout(() => setSpeakerDelay(c.id, value), 150);
+                };
+                slider.oninput = () => { number.value = slider.value; send(Number(slider.value)); };
+                number.onchange = () => {
+                    const v = Math.max(0, Math.min(5000, Math.round(Number(number.value) || 0)));
+                    number.value = v;
+                    slider.value = Math.min(v, SYNC_SLIDER_MAX);
+                    send(v);
+                };
+                row.append(label, ms, slider);
+                return row;
+            }));
+            setClickPlaying(false);
+            document.getElementById('syncModal').style.display = 'block';
+        }
+
+        function setClickPlaying(playing) {
+            clickPlaying = playing;
+            const button = document.getElementById('syncToggle');
+            button.dataset.i18n = playing ? 'sync.stop' : 'sync.start';
+            button.textContent = t(button.dataset.i18n);
+        }
+
+        async function setSpeakerDelay(id, delay_ms) {
+            try {
+                const res = await fetch(`${API_BASE}/clients/${encodeURIComponent(id)}/delay`, {
+                    method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify({ delay_ms })
+                });
+                if (!res.ok) throw await readError(res);
+            } catch (err) {
+                showNotification('error', t('sync.delayFailed'), apiError(err));
+            }
+        }
+
+        async function startClick() {
+            const clients = [...document.querySelectorAll('#syncRows .sync-row')]
+                .filter(row => row.querySelector('input[type="checkbox"]').checked).map(row => row.dataset.id);
+            if (!clients.length) return stopClick();
+            try {
+                const res = await fetch(`${API_BASE}/calibration/click`, {
+                    method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ clients })
+                });
+                if (!res.ok) throw await readError(res);
+                const state = await res.json();
+                setClickPlaying(true);
+                // It stops by itself after a few minutes.
+                const until = Date.parse(state.until);
+                setTimeout(() => { if (clickPlaying && Date.now() >= until) setClickPlaying(false); }, Math.max(0, until - Date.now()) + 500);
+            } catch (err) {
+                setClickPlaying(false);
+                showNotification('error', t('sync.failed'), apiError(err));
+            }
+        }
+
+        async function stopClick() {
+            if (!clickPlaying) return;
+            setClickPlaying(false);
+            try { await fetch(`${API_BASE}/calibration/click`, { method: 'DELETE' }); } catch { /* it stops by itself */ }
+        }
+
+        function toggleClick() {
+            return clickPlaying ? stopClick() : startClick();
+        }
+
         // ---- Scenes ----
 
         let scenesSig = null;
@@ -3133,6 +3289,7 @@
         function renderScenes() {
             const bar = document.getElementById('sceneBar');
             bar.hidden = !live.clients.length;
+            document.getElementById('syncOpen').hidden = !live.clients.some(c => c.enabled);
             document.getElementById('sceneHint').hidden = live.scenes.length > 0;
             const sig = JSON.stringify(live.scenes.map(s => [s.id, s.name, s.schedule])) + language;
             if (sig === scenesSig) return;
@@ -3858,6 +4015,7 @@
             const modal = document.getElementById(modalId);
             if (!modal) return;
             modal.style.display = 'none';
+            if (modalId === 'syncModal') stopClick();
             if (modalId === 'serverModal') editingServerId = null;
             if (modalId === 'clientModal') editingClientId = null;
             if (modalId === 'routeModal') editingRouteId = null;

@@ -290,5 +290,14 @@
     "scheduleRemoved": "Tidsplan fjernet",
     "scheduleFailed": "Tidsplanen kunne ikke gemmes",
     "scheduledAt": "Tænder kl. {{time}}"
+  },
+  "sync": {
+    "title": "Få højttalerne i takt",
+    "what": "Afspil et klik på de højttalere, du vælger her. Hvis én højttaler afspiller det før de andre, så øg dens forsinkelse, indtil klikkene falder sammen.",
+    "start": "Afspil klikket",
+    "stop": "Stop klikket",
+    "delay": "Forsinkelse for {{name}} i millisekunder",
+    "failed": "Kunne ikke afspille klikket",
+    "delayFailed": "Kunne ikke ændre forsinkelsen"
   }
 }

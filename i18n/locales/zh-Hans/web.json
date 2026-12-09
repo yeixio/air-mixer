@@ -289,5 +289,14 @@
     "scheduleRemoved": "定时已移除",
     "scheduleFailed": "无法保存定时",
     "scheduledAt": "{{time}} 开启"
+  },
+  "sync": {
+    "title": "对齐音箱",
+    "what": "在这里选中的音箱上播放滴答声。如果某个音箱比其他音箱先响，就调大它的延迟，直到滴答声重合。",
+    "start": "播放滴答声",
+    "stop": "停止滴答声",
+    "delay": "{{name}} 的延迟（毫秒）",
+    "failed": "无法播放滴答声",
+    "delayFailed": "无法更改延迟"
   }
 }

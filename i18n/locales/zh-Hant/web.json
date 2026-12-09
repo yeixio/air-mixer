@@ -289,5 +289,14 @@
     "scheduleRemoved": "排程已移除",
     "scheduleFailed": "無法儲存排程",
     "scheduledAt": "{{time}} 開啟"
+  },
+  "sync": {
+    "title": "對齊喇叭",
+    "what": "在這裡選取的喇叭上播放滴答聲。如果某個喇叭比其他喇叭先響，就調大它的延遲，直到滴答聲重合。",
+    "start": "播放滴答聲",
+    "stop": "停止滴答聲",
+    "delay": "{{name}} 的延遲（毫秒）",
+    "failed": "無法播放滴答聲",
+    "delayFailed": "無法變更延遲"
   }
 }

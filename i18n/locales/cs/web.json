@@ -292,5 +292,14 @@
     "scheduleRemoved": "Plán zrušen",
     "scheduleFailed": "Plán se nepodařilo uložit",
     "scheduledAt": "Zapne se v {{time}}"
+  },
+  "sync": {
+    "title": "Sladit reproduktory",
+    "what": "Přehrajte tikání na reproduktorech, které tu vyberete. Když ho některý reproduktor přehraje dřív než ostatní, zvyšujte jeho zpoždění, dokud tiknutí nesplynou.",
+    "start": "Přehrát tikání",
+    "stop": "Zastavit tikání",
+    "delay": "Zpoždění reproduktoru {{name}} v milisekundách",
+    "failed": "Tikání se nepodařilo přehrát",
+    "delayFailed": "Zpoždění se nepodařilo změnit"
   }
 }

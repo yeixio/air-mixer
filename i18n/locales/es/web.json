@@ -291,5 +291,14 @@
     "scheduleRemoved": "Programación quitada",
     "scheduleFailed": "No se pudo guardar la programación",
     "scheduledAt": "Se activa a las {{time}}"
+  },
+  "sync": {
+    "title": "Alinear altavoces",
+    "what": "Reproduce un clic en los altavoces que elijas aquí. Si un altavoz lo reproduce antes que los demás, sube su retardo hasta que los clics coincidan.",
+    "start": "Reproducir el clic",
+    "stop": "Detener el clic",
+    "delay": "Retardo de {{name}} en milisegundos",
+    "failed": "No se pudo reproducir el clic",
+    "delayFailed": "No se pudo cambiar el retardo"
   }
 }

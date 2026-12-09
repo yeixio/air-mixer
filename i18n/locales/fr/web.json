@@ -291,5 +291,14 @@
     "scheduleRemoved": "Programmation supprimée",
     "scheduleFailed": "Impossible d'enregistrer la programmation",
     "scheduledAt": "S'active à {{time}}"
+  },
+  "sync": {
+    "title": "Aligner les enceintes",
+    "what": "Faites entendre un clic sur les enceintes que vous choisissez ici. Si une enceinte le joue avant les autres, augmentez son délai jusqu'à ce que les clics coïncident.",
+    "start": "Lancer le clic",
+    "stop": "Arrêter le clic",
+    "delay": "Délai de {{name}} en millisecondes",
+    "failed": "Impossible de lancer le clic",
+    "delayFailed": "Impossible de changer le délai"
   }
 }

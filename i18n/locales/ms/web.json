@@ -289,5 +289,14 @@
     "scheduleRemoved": "Jadual dibuang",
     "scheduleFailed": "Tidak dapat menyimpan jadual",
     "scheduledAt": "Hidup pada {{time}}"
+  },
+  "sync": {
+    "title": "Selaraskan pembesar suara",
+    "what": "Mainkan bunyi klik pada pembesar suara yang anda pilih di sini. Jika satu pembesar suara memainkannya lebih awal daripada yang lain, tambah lengahannya sehingga bunyi klik kedengaran serentak.",
+    "start": "Mainkan bunyi klik",
+    "stop": "Hentikan bunyi klik",
+    "delay": "Lengahan {{name}} dalam milisaat",
+    "failed": "Tidak dapat memainkan bunyi klik",
+    "delayFailed": "Tidak dapat menukar lengahan"
   }
 }

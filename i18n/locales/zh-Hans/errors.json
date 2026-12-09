@@ -53,5 +53,6 @@
   "scene_name_taken": "已有名为“{{name}}”的场景",
   "scene_empty": "没有可保存到场景的扬声器",
   "sleep_range": "minutes 必须在 0 到 {{max}} 之间;0 表示关闭睡眠定时",
-  "schedule_invalid": "time 必须是一天中的时间,例如 07:30;days 必须是 0(周日)到 6(周六)之间的数字"
+  "schedule_invalid": "time 必须是一天中的时间,例如 07:30;days 必须是 0(周日)到 6(周六)之间的数字",
+  "click_needs_speakers": "请至少选择一个音箱来播放滴答声"
 }

@@ -53,5 +53,6 @@
   "scene_name_taken": "Der findes allerede en scene, der hedder \"{{name}}\"",
   "scene_empty": "Der er ingen højttalere at gemme i scenen",
   "sleep_range": "minutes skal være mellem 0 og {{max}}; 0 slår sleeptimeren fra",
-  "schedule_invalid": "time skal være et klokkeslæt som 07:30, og days skal være tal fra 0 (søndag) til 6 (lørdag)"
+  "schedule_invalid": "time skal være et klokkeslæt som 07:30, og days skal være tal fra 0 (søndag) til 6 (lørdag)",
+  "click_needs_speakers": "vælg mindst én højttaler at afspille klikket på"
 }
