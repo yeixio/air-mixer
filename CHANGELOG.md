@@ -8,6 +8,10 @@ generated from its pull requests.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-09
+
+The first release.
+
 ### Changed
 
 - A speaker's volume is now sent to AirPlay and AirPlay 2 speakers, the
@@ -176,4 +180,5 @@ generated from its pull requests.
   directions and local playback. AirPlay 2 pairing, which never worked,
   was removed until it can be done properly.
 
-[Unreleased]: https://github.com/yeixio/air-mixer/commits/master
+[Unreleased]: https://github.com/yeixio/air-mixer/compare/v0.1.0...master
+[0.1.0]: https://github.com/yeixio/air-mixer/releases/tag/v0.1.0
