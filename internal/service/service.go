@@ -14,6 +14,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/yeixio/air-mixer/internal/db"
 	"github.com/yeixio/air-mixer/internal/protocols"
@@ -124,7 +125,22 @@ func (s *Service) startClient(v *db.Client) error {
 		return err
 	}
 	s.applyVolume(v.ID, v.Volume)
+	s.router.SetSinkDelay(v.ID, routerDelay(v))
 	return nil
+}
+
+// routerDelay is how long the router holds a speaker's audio back for its
+// delay_ms. Local and pulse outputs hold it back themselves, next to the
+// sound card, so the router adds nothing for them.
+func routerDelay(v *db.Client) time.Duration {
+	if v.Protocol == "local" || v.Protocol == "pulse" {
+		return 0
+	}
+	var cfg ClientConfig
+	if err := parseConfig(v.Config, &cfg); err != nil {
+		return 0
+	}
+	return time.Duration(cfg.DelayMS) * time.Millisecond
 }
 
 // applyVolume sets a speaker's volume where it works best: on the device
@@ -312,6 +328,7 @@ func (s *Service) DeleteClient(ctx context.Context, id string) error {
 		return err
 	}
 	s.router.SetSinkVolume(id, 1)
+	s.router.SetSinkDelay(id, 0)
 	return nil
 }
 

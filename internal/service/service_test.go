@@ -397,6 +397,10 @@ func TestFactory(t *testing.T) {
 			t.Errorf("pulse %s = %v", bad, err)
 		}
 	}
+	// The delay's range holds for every kind of speaker.
+	if _, err := f.Client(&db.Client{Protocol: "cast", Address: "10.0.0.9", Config: `{"delay_ms":60000}`}); !isInvalid(err) {
+		t.Errorf("cast with a delay of a minute = %v", err)
+	}
 	if _, err := f.Client(&db.Client{Protocol: "cast"}); !isInvalid(err) {
 		t.Errorf("unknown protocol = %v", err)
 	}

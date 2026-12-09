@@ -72,8 +72,9 @@ AirPlay 2 output, for HomePods and recent Apple TVs, is experimental.
 - **Local output.** Plays on the server's own default audio device.
 - **PulseAudio and Bluetooth output.** Plays to any PulseAudio or PipeWire
   sink, picked by name or by a Bluetooth speaker's address, so one
-  Air-Mixer can drive every Bluetooth speaker paired with its host. Each
-  output can be delayed to line up speakers with different latencies.
+  Air-Mixer can drive every Bluetooth speaker paired with its host.
+- **Per-speaker delay.** Any speaker, whatever its type, can be held back
+  by some milliseconds to line it up with speakers that play later.
 - **Kubernetes native.** A [Helm chart](deploy/helm/airmixer) runs the main
   Air-Mixer plus a speaker agent on each node that has speakers paired,
   such as a Raspberry Pi in a room. See [Kubernetes](docs/KUBERNETES.md).

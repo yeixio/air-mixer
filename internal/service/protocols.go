@@ -76,16 +76,20 @@ var protocolCatalog = []Protocol{
 
 	{Name: "airplay", Kind: "client", Title: "AirPlay", Description: "protocols.airplayClient", Discovery: true, Fields: []Field{
 		{Key: "address", Type: "text", Required: true, Label: "common.address", Hint: "clients.addressHint", Placeholder: "192.168.1.100:7000"},
+		fieldDelay,
 	}},
 	{Name: "airplay2", Kind: "client", Title: "AirPlay 2", Description: "protocols.airplay2Client", Discovery: true, Fields: []Field{
 		{Key: "address", Type: "text", Required: true, Label: "common.address", Hint: "fields.airplay2AddressHint", Placeholder: "192.168.1.60:7000"},
+		fieldDelay,
 	}},
 	{Name: "cast", Kind: "client", Title: "Google Cast", Description: "protocols.castClient", Discovery: true, Fields: []Field{
 		{Key: "address", Type: "text", Required: true, Label: "common.address", Hint: "fields.castAddressHint", Placeholder: "192.168.1.40:8009"},
+		fieldDelay,
 	}},
 	{Name: "upnp", Kind: "client", Title: "UPnP/DLNA", Description: "protocols.upnpClient", Discovery: true, Fields: []Field{
 		{Key: "address", Type: "text", Required: true, Label: "common.address", Hint: "fields.upnpAddressHint", Placeholder: "http://192.168.1.50:1400/xml/device_description.xml"},
 		{Key: "format", Type: "text", Label: "fields.format", Hint: "fields.formatHint", Placeholder: "wav"},
+		fieldDelay,
 	}},
 	{Name: "pulse", Kind: "client", Title: "PipeWire / PulseAudio", Description: "protocols.pulseClient", Fields: []Field{
 		{Key: "sink", Type: "text", Label: "fields.sink", Hint: "fields.sinkHint", Placeholder: "AA:BB:CC:DD:EE:FF"},
@@ -94,11 +98,13 @@ var protocolCatalog = []Protocol{
 	{Name: "snapcast", Kind: "client", Title: "Snapcast", Description: "protocols.snapcastClient", Discovery: true, Fields: []Field{
 		{Key: "address", Type: "text", Required: true, Label: "common.address", Hint: "fields.snapcastAddressHint", Placeholder: "snapserver.local:4953"},
 		{Key: "sample_rate", Type: "number", Label: "fields.sampleRate", Hint: "fields.sampleRateHint", Placeholder: "48000"},
+		fieldDelay,
 	}},
 	{Name: "matinee", Kind: "client", Title: "Matinee", Description: "protocols.matineeClient", Fields: []Field{
 		{Key: "address", Type: "text", Required: true, Label: "common.address"},
+		fieldDelay,
 	}},
-	{Name: "stream", Kind: "client", Title: "Stream", Description: "protocols.streamClient", Fields: []Field{}},
+	{Name: "stream", Kind: "client", Title: "Stream", Description: "protocols.streamClient", Fields: []Field{fieldDelay}},
 	{Name: "local", Kind: "client", Title: "Local", Description: "protocols.localClient", Fields: []Field{fieldDelay}},
 }
 

@@ -171,10 +171,11 @@ reported by `/api/status`.
 
 | Protocol | `address` | `config` keys |
 |----------|-----------|---------------|
+| every protocol | | `delay_ms` |
 | `airplay` | `host` or `host:port` (default port 5000) | `latency_ms` (default 2000), `disable_encryption` |
 | `airplay2` | `host` or `host:port` (default port 7000), as discovery gives it | `latency_ms` (default 2000) |
-| `local` | ignored | `delay_ms` |
-| `pulse` | ignored | `sink` (name, description or Bluetooth address; default sink if empty), `server` (PulseAudio server string; default `$PULSE_SERVER`), `delay_ms` |
+| `local` | ignored | none |
+| `pulse` | ignored | `sink` (name, description or Bluetooth address; default sink if empty), `server` (PulseAudio server string; default `$PULSE_SERVER`) |
 | `cast` | the Cast device's `host` or `host:port` (default port 8009; speaker groups have their own port, which discovery gives) | none |
 | `upnp` | the renderer's device description URL, as discovery gives it; a bare host or `host:port` means a Sonos player | `format`: `wav`, `mp3` (needs ffmpeg), or empty for MP3 on Sonos with ffmpeg installed and WAV otherwise |
 | `snapcast` | snapserver's `host` or `host:port` of its TCP source (default port 4953) | `sample_rate` (default 48000, snapserver's default) |
@@ -182,8 +183,10 @@ reported by `/api/status`.
 | `matinee` | the Matinee player's id, from `/api/matinee/players` | `library_id`: the music library its station goes in (default: the first) |
 
 `delay_ms` (0 to 5000) holds audio back on that output, to line up
-speakers with different latencies, such as several Bluetooth speakers in
-one room. A `pulse` client keeps retrying while its sink is missing, for
+speakers with different latencies: several Bluetooth speakers in one
+room, or a wired speaker next to a Cast device that buffers for seconds.
+It works on every kind of speaker. Give the speakers that play early the
+delay, since nothing can make a late one play sooner. A `pulse` client keeps retrying while its sink is missing, for
 example while a Bluetooth speaker is off, and reconnects by itself when
 the speaker drops off and comes back.
 
