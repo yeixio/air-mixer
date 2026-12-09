@@ -15,6 +15,10 @@ generated from its pull requests.
   turns up or down. Other speakers are scaled as before.
 - When several sources play on one speaker and their sum is too loud, a
   limiter turns the mix down for a moment instead of clipping it.
+- Sources that are not at 44.1 kHz are converted with a windowed-sinc
+  filter instead of straight-line interpolation: treble stays clear, and
+  what a lower rate can't hold is filtered out rather than folded back as
+  noise.
 
 ### Removed
 

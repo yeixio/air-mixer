@@ -31,12 +31,14 @@ updates for Home Assistant and exclusive routes.
 
 ## Then: rooms in step
 
+Done from this list: a delay for every speaker type and a windowed-sinc
+resampler.
+
 | Feature | Size | Notes |
 |---------|------|-------|
 | Delay calibration | S | Every speaker type now takes `delay_ms`. Still to do: a test click and a slider, so the delay can be set by ear instead of by typing numbers. |
 | Shared clock and synchronised start | L | Schedule every output against one timeline, using AirPlay sync packets and per-device latency, so rooms play in step. |
 | Clock-drift compensation | M | Resample very slightly to follow each output's real clock rate, so long sessions do not drift apart. |
-| Better resampling | S | Replace linear interpolation with a windowed-sinc or polyphase resampler for sources not at 44.1 kHz. |
 
 ## Later
 
