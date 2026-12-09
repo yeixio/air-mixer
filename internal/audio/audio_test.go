@@ -221,40 +221,127 @@ func TestRemixChannels(t *testing.T) {
 	}
 }
 
-func TestResamplerUpsampleIsContinuousAcrossChunks(t *testing.T) {
-	r, err := NewResampler(1, 2, 1)
+// tone is n frames of a sine at freq Hz, sampled at rate, on every channel.
+func tone(freq float64, rate, n, channels int) []float32 {
+	out := make([]float32, 0, n*channels)
+	for i := range n {
+		v := float32(0.5 * math.Sin(2*math.Pi*freq*float64(i)/float64(rate)))
+		for range channels {
+			out = append(out, v)
+		}
+	}
+	return out
+}
+
+// settled is the first output frame whose filter no longer reaches back
+// into the silence before the stream.
+func settled(r *Resampler, from, to int) int {
+	return 2*r.Delay()*to/from + 2
+}
+
+// level is the loudest sample of a channel-0 stretch, skipping the start,
+// where the filter is still filling.
+func level(samples []float32, channels, skip int) float32 {
+	var peak float32
+	for i := skip * channels; i < len(samples); i += channels {
+		peak = max(peak, float32(math.Abs(float64(samples[i]))))
+	}
+	return peak
+}
+
+func TestResamplerKeepsATone(t *testing.T) {
+	for _, rates := range [][2]int{{48000, 44100}, {44100, 48000}, {22050, 44100}, {96000, 44100}} {
+		from, to := rates[0], rates[1]
+		r, err := NewResampler(from, to, 2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		const freq = 1000
+		out, err := r.Process(tone(freq, from, from/2, 2))
+		if err != nil {
+			t.Fatal(err)
+		}
+		// Output frame n is the input at time n/to, held back by Delay.
+		delay := float64(r.Delay()) / float64(from)
+		var worst float64
+		for n := settled(r, from, to); n < len(out)/2; n++ {
+			want := 0.5 * math.Sin(2*math.Pi*freq*(float64(n)/float64(to)-delay))
+			for c := range 2 {
+				worst = max(worst, math.Abs(float64(out[2*n+c])-want))
+			}
+		}
+		if worst > 1e-3 {
+			t.Errorf("%d -> %d Hz: a 1 kHz tone is off by up to %g", from, to, worst)
+		}
+	}
+}
+
+func TestResamplerIsTheSameInChunks(t *testing.T) {
+	in := tone(3000, 48000, 4800, 2)
+	whole, _ := NewResampler(48000, 44100, 2)
+	want, err := whole.Process(in)
 	if err != nil {
 		t.Fatal(err)
 	}
+	pieces, _ := NewResampler(48000, 44100, 2)
 	var got []float32
-	for _, chunk := range [][]float32{{0, 1}, {2, 3}, {4}} {
-		out, err := r.Process(chunk)
+	for len(in) > 0 {
+		n := min(len(in), 2*(1+len(got)%97)) // uneven chunks, down to one frame
+		out, err := pieces.Process(in[:n])
 		if err != nil {
 			t.Fatal(err)
 		}
 		got = append(got, out...)
+		in = in[n:]
 	}
-	// A ramp stays a ramp, including across chunk boundaries.
-	want := []float32{0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5}
 	if !equal(got, want) {
-		t.Errorf("got %v, want %v", got, want)
+		t.Errorf("chunked output differs from one piece: %d and %d samples", len(got), len(want))
 	}
 }
 
-func TestResamplerDownsampleStereo(t *testing.T) {
-	r, _ := NewResampler(4, 2, 2)
-	out, err := r.Process([]float32{0, 10, 1, 11, 2, 12, 3, 13, 4, 14})
+func TestResamplerFiltersWhatTheNewRateCannotHold(t *testing.T) {
+	// 12 kHz does not fit in 16 kHz audio. Left in, it would come out as
+	// a loud false tone at 4 kHz.
+	r, _ := NewResampler(48000, 16000, 1)
+	out, err := r.Process(tone(12000, 48000, 24000, 1))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := []float32{0, 10, 2, 12}; !equal(out, want) {
-		t.Errorf("got %v, want %v", out, want)
+	if peak := level(out, 1, 4*r.Delay()); peak > 0.5/1000 { // 60 dB down
+		t.Errorf("a 12 kHz tone leaks into 16 kHz audio at %g", peak)
+	}
+	// What fits passes at full level.
+	r, _ = NewResampler(48000, 16000, 1)
+	out, _ = r.Process(tone(3000, 48000, 24000, 1))
+	if peak := level(out, 1, 4*r.Delay()); peak < 0.49 || peak > 0.51 {
+		t.Errorf("a 3 kHz tone comes out at %g, want 0.5", peak)
+	}
+}
+
+func TestResamplerSteadyLevelAndErrors(t *testing.T) {
+	r, _ := NewResampler(44100, 48000, 2)
+	in := make([]float32, 2*4410)
+	for i := range in {
+		in[i] = 0.25
+	}
+	out, err := r.Process(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := 2 * settled(r, 44100, 48000); i < len(out); i++ {
+		if d := out[i] - 0.25; d > 1e-5 || d < -1e-5 {
+			t.Fatalf("a steady 0.25 came out as %v at sample %d", out[i], i)
+		}
 	}
 	if _, err := r.Process([]float32{1}); err == nil {
 		t.Error("expected misaligned input to fail")
 	}
 	if _, err := NewResampler(0, 1, 1); err == nil {
 		t.Error("expected invalid rate to fail")
+	}
+	same, _ := NewResampler(44100, 44100, 2)
+	if out, _ := same.Process([]float32{0.1, 0.2}); !equal(out, []float32{0.1, 0.2}) || same.Delay() != 0 {
+		t.Errorf("equal rates changed the audio: %v", out)
 	}
 }
 

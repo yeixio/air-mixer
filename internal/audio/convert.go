@@ -1,6 +1,9 @@
 package audio
 
-import "fmt"
+import (
+	"fmt"
+	"math"
+)
 
 // RemixChannels converts interleaved samples between channel counts. Mono is
 // copied to every output channel; downmixing to mono averages all channels;
@@ -38,22 +41,102 @@ func RemixChannels(samples []float32, from, to int) ([]float32, error) {
 	return out, nil
 }
 
-// Resampler converts interleaved audio between sample rates with linear
-// interpolation. It keeps state between calls so that a stream processed in
-// chunks has no discontinuities at the chunk boundaries. It is not safe for
-// concurrent use.
+// Resampler converts interleaved audio between sample rates with a
+// windowed-sinc filter: each output sample is a weighted sum of the input
+// samples around it, which keeps high frequencies that straight-line
+// interpolation dulls and, when the rate goes down, removes what the new
+// rate can't hold instead of folding it back as noise.
+//
+// It keeps state between calls, so a stream processed in chunks comes out
+// the same as in one piece, and it delays the audio by Delay input frames,
+// a fraction of a millisecond. It is not safe for concurrent use.
 type Resampler struct {
 	from, to, channels int
-	pos                float64   // read position relative to the start of the next input chunk
-	last               []float32 // final frame of the previous chunk
+	half               int       // input frames the filter reaches each way
+	table              []float32 // (resamplerPhases+1) rows of 2*half weights
+	buf                []float32 // input frames still needed, interleaved
+	// The next output frame sits at frame idx + num/to of buf. Whole
+	// numbers keep a long stream from drifting.
+	idx, num int
 }
+
+const (
+	// resamplerZeros is how many zero crossings of the sinc the filter
+	// keeps on each side: more is sharper and slower.
+	resamplerZeros = 16
+	// resamplerRolloff puts the filter's edge a little under half the
+	// lower rate, so its slope ends before aliasing starts.
+	resamplerRolloff = 0.92
+	// resamplerBeta shapes the Kaiser window: about 80 dB down outside
+	// the passband.
+	resamplerBeta = 8.0
+	// resamplerPhases is how finely positions between two input frames
+	// are tabulated; in between, the weights are interpolated.
+	resamplerPhases = 512
+)
 
 // NewResampler returns a resampler from one rate to another.
 func NewResampler(from, to, channels int) (*Resampler, error) {
 	if from <= 0 || to <= 0 || channels <= 0 {
 		return nil, fmt.Errorf("audio: invalid resampler parameters %d Hz -> %d Hz, %d channels", from, to, channels)
 	}
-	return &Resampler{from: from, to: to, channels: channels}, nil
+	r := &Resampler{from: from, to: to, channels: channels}
+	if from == to {
+		return r, nil
+	}
+	// cutoff is the filter's edge as a fraction of the input rate's
+	// Nyquist frequency.
+	cutoff := resamplerRolloff * math.Min(1, float64(to)/float64(from))
+	r.half = int(math.Ceil(resamplerZeros / cutoff))
+	taps := 2 * r.half
+	r.table = make([]float32, (resamplerPhases+1)*taps)
+	i0beta := bessel0(resamplerBeta)
+	row := make([]float64, taps)
+	for p := 0; p <= resamplerPhases; p++ {
+		frac := float64(p) / resamplerPhases
+		var sum float64
+		for k := range taps {
+			// d is how far the output sits from tap k, in input frames.
+			d := frac + float64(r.half-1-k)
+			w := 0.0
+			if x := d / float64(r.half); x > -1 && x < 1 {
+				w = bessel0(resamplerBeta*math.Sqrt(1-x*x)) / i0beta
+			}
+			row[k] = sinc(cutoff*d) * w
+			sum += row[k]
+		}
+		for k, v := range row {
+			r.table[p*taps+k] = float32(v / sum) // a steady level stays that level
+		}
+	}
+	// Silence stands in for what came before the stream.
+	r.buf = make([]float32, (taps-1)*channels)
+	r.idx = r.half - 1
+	return r, nil
+}
+
+// Delay returns how many input frames the resampler holds audio back by.
+func (r *Resampler) Delay() int { return r.half }
+
+func sinc(x float64) float64 {
+	if x == 0 {
+		return 1
+	}
+	return math.Sin(math.Pi*x) / (math.Pi * x)
+}
+
+// bessel0 is the modified Bessel function of the first kind, order zero,
+// by its power series.
+func bessel0(x float64) float64 {
+	sum, term := 1.0, 1.0
+	for k := 1.0; k < 60; k++ {
+		term *= (x / (2 * k)) * (x / (2 * k))
+		sum += term
+		if term < 1e-12*sum {
+			break
+		}
+	}
+	return sum
 }
 
 // Process resamples one chunk of interleaved samples.
@@ -64,41 +147,36 @@ func (r *Resampler) Process(samples []float32) ([]float32, error) {
 	if r.from == r.to {
 		return samples, nil
 	}
-	frames := len(samples) / r.channels
-	if frames == 0 {
+	if len(samples) == 0 {
 		return nil, nil
 	}
-
-	// Treat the previous chunk's last frame as frame -1 so interpolation
-	// can span the boundary.
-	frame := func(i int) []float32 {
-		if i < 0 {
-			return r.last
+	ch, taps := r.channels, 2*r.half
+	r.buf = append(r.buf, samples...)
+	frames := len(r.buf) / ch
+	out := make([]float32, 0, (len(samples)/ch*r.to/r.from+2)*ch)
+	for r.idx+r.half < frames {
+		phase := float64(r.num) * resamplerPhases / float64(r.to)
+		p := int(phase)
+		mix := float32(phase - float64(p))
+		w0 := r.table[p*taps : (p+1)*taps]
+		w1 := r.table[(p+1)*taps : (p+2)*taps]
+		in := r.buf[(r.idx-r.half+1)*ch:]
+		for c := range ch {
+			var v float32
+			for k := range taps {
+				v += in[k*ch+c] * (w0[k] + (w1[k]-w0[k])*mix)
+			}
+			out = append(out, v)
 		}
-		return samples[i*r.channels : (i+1)*r.channels]
+		r.num += r.from
+		r.idx += r.num / r.to
+		r.num %= r.to
 	}
-	if r.last == nil {
-		r.last = make([]float32, r.channels)
-		copy(r.last, frame(0))
+	// Keep only the frames the next output still reaches back to.
+	if drop := min(r.idx-r.half+1, frames); drop > 0 {
+		r.buf = r.buf[:copy(r.buf, r.buf[drop*ch:])]
+		r.idx -= drop
 	}
-
-	step := float64(r.from) / float64(r.to)
-	out := make([]float32, 0, int(float64(frames)/step+1)*r.channels)
-	pos := r.pos
-	for pos < float64(frames-1) {
-		i := int(pos)
-		if pos < 0 {
-			i = -1
-		}
-		frac := float32(pos - float64(i))
-		a, b := frame(i), frame(i+1)
-		for c := range r.channels {
-			out = append(out, a[c]+(b[c]-a[c])*frac)
-		}
-		pos += step
-	}
-	r.pos = pos - float64(frames)
-	copy(r.last, frame(frames-1))
 	return out, nil
 }
 
