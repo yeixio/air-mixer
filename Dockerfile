@@ -21,7 +21,7 @@ RUN GOOS=${TARGETOS:-$(go env GOOS)} GOARCH=${TARGETARCH:-$(go env GOARCH)} GOAR
 
 # librespot, for the Spotify Connect input in the "full" image. Rust
 # cross-compiles, like the Go build above.
-FROM --platform=$BUILDPLATFORM tonistiigi/xx:1.6.1 AS xx
+FROM --platform=$BUILDPLATFORM tonistiigi/xx:1.10.0 AS xx
 FROM --platform=$BUILDPLATFORM rust:1-alpine3.22 AS librespot
 COPY --from=xx / /
 RUN apk add --no-cache clang lld
