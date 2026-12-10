@@ -84,12 +84,25 @@ func NewResampler(from, to, channels int) (*Resampler, error) {
 	if from == to {
 		return r, nil
 	}
-	// cutoff is the filter's edge as a fraction of the input rate's
-	// Nyquist frequency.
-	cutoff := resamplerRolloff * math.Min(1, float64(to)/float64(from))
-	r.half = int(math.Ceil(resamplerZeros / cutoff))
+	// The filter's edge is a little under half the lower rate.
+	r.half, r.table = sincTable(resamplerRolloff * math.Min(1, float64(to)/float64(from)))
 	taps := 2 * r.half
-	r.table = make([]float32, (resamplerPhases+1)*taps)
+	// Silence stands in for what came before the stream.
+	r.buf = make([]float32, (taps-1)*channels)
+	r.idx = r.half - 1
+	return r, nil
+}
+
+// sincTable tabulates a Kaiser-windowed sinc low-pass filter whose edge is
+// cutoff, as a fraction of the Nyquist frequency. It returns how many
+// input frames the filter reaches each way and resamplerPhases+1 rows of
+// twice that many weights: row p is for an output sitting p/resamplerPhases
+// of the way from one input frame to the next, and the weight of the
+// input frame just before it is at index half-1.
+func sincTable(cutoff float64) (half int, table []float32) {
+	half = int(math.Ceil(resamplerZeros / cutoff))
+	taps := 2 * half
+	table = make([]float32, (resamplerPhases+1)*taps)
 	i0beta := bessel0(resamplerBeta)
 	row := make([]float64, taps)
 	for p := 0; p <= resamplerPhases; p++ {
@@ -97,22 +110,19 @@ func NewResampler(from, to, channels int) (*Resampler, error) {
 		var sum float64
 		for k := range taps {
 			// d is how far the output sits from tap k, in input frames.
-			d := frac + float64(r.half-1-k)
+			d := frac + float64(half-1-k)
 			w := 0.0
-			if x := d / float64(r.half); x > -1 && x < 1 {
+			if x := d / float64(half); x > -1 && x < 1 {
 				w = bessel0(resamplerBeta*math.Sqrt(1-x*x)) / i0beta
 			}
 			row[k] = sinc(cutoff*d) * w
 			sum += row[k]
 		}
 		for k, v := range row {
-			r.table[p*taps+k] = float32(v / sum) // a steady level stays that level
+			table[p*taps+k] = float32(v / sum) // a steady level stays that level
 		}
 	}
-	// Silence stands in for what came before the stream.
-	r.buf = make([]float32, (taps-1)*channels)
-	r.idx = r.half - 1
-	return r, nil
+	return half, table
 }
 
 // Delay returns how many input frames the resampler holds audio back by.

@@ -77,7 +77,7 @@ func Run(ctx context.Context, opts Options) error {
 		firstPort, lastPort := cfg.Server.AirPlayPorts()
 		factory = service.NewFactory(service.Defaults{
 			AirPlayPort: firstPort, AirPlayLastPort: lastPort, Interface: cfg.Server.Interface,
-			DataDir: cfg.Server.DataDir,
+			DataDir: cfg.Server.DataDir, FixedSpeed: !cfg.Server.FollowDevices,
 			Version: opts.Version, WebPort: cfg.Server.WebPort, PublicURL: cfg.Server.PublicURL,
 			Streams: streams, Matinee: account, Settings: store,
 		}, log)

@@ -93,6 +93,13 @@ reached through a socket mounted into a container. Both queue audio in an
 `audio.Playout`, which can hold it back by a fixed `delay_ms` to line up
 speakers. For every other kind of output the router holds the audio back
 instead (`Router.SetSinkDelay`), by time, before it reaches the output.
+A sound card's clock is never exactly the rate audio arrives at, so both
+also follow the device (`Playout.FollowDevice`): the queue is held at a
+small margin by playing up to 0.3% faster or slower through a
+windowed-sinc filter, and is copied untouched while the two are in step.
+Without it the queue of a slow device fills until audio is dropped and a
+fast one keeps running dry, and how late the speaker plays wanders by up
+to half a second.
 Outputs that know their latency implement `protocols.Latent`; the router
 groups the sinks that play the same source and holds each one back by
 what the slowest known one is behind it (`Router.SetSinkLatency`), on top

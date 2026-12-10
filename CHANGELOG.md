@@ -16,6 +16,12 @@ generated from its pull requests.
   so a wired speaker next to an AirPlay one no longer needs a two-second
   delay typed in. `GET /api/status` shows it as `alignment`, and the
   "Line up speakers" dialog says how much each speaker is held back.
+- Local and PulseAudio outputs follow their sound card's clock. A card
+  that runs slightly fast or slow used to drift: its lag wandered by up
+  to half a second, with a dropout each time the queue filled or ran
+  dry. Now the audio is played up to 0.3% faster or slower to hold a
+  steady 20 ms queue, and untouched while card and source agree. Turn
+  it off with `server.follow_devices: false`.
 
 ### Changed
 

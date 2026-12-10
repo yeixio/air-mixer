@@ -39,8 +39,11 @@ type Options struct {
 	Sink string
 	// Delay holds audio back before playing it, to line this output up
 	// with slower ones.
-	Delay  time.Duration
-	Logger *slog.Logger
+	Delay time.Duration
+	// FixedSpeed plays audio at exactly the speed it arrives, instead of
+	// a touch faster or slower to stay in step with the device's clock.
+	FixedSpeed bool
+	Logger     *slog.Logger
 }
 
 // stream is an open playback stream.
@@ -77,11 +80,15 @@ func NewClient(o Options) *Client {
 	if o.Logger == nil {
 		o.Logger = slog.Default()
 	}
-	return &Client{
+	c := &Client{
 		opts: o,
 		log:  o.Logger.With("component", "pulse-client", "client", o.ID),
 		buf:  audio.NewPlayout(maxBuffered, audio.Samples(o.Delay)),
 	}
+	if !o.FixedSpeed {
+		c.buf.FollowDevice()
+	}
+	return c
 }
 
 func (c *Client) ID() string       { return c.opts.ID }
@@ -90,7 +97,12 @@ func (c *Client) Protocol() string { return "pulse" }
 
 // Latency is the buffer PulseAudio keeps for the stream. A Bluetooth sink
 // adds its own on top, which is what the output's delay is for.
-func (c *Client) Latency() time.Duration { return latency }
+func (c *Client) Latency() time.Duration {
+	if c.opts.FixedSpeed {
+		return latency
+	}
+	return latency + audio.PlayoutMargin
+}
 
 // Connected reports whether the stream is open and playing on its sink.
 func (c *Client) Connected() bool {
