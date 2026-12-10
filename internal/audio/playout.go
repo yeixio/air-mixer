@@ -48,6 +48,21 @@ type Playout struct {
 	low, played int
 	steady      bool
 	lastPush    time.Time
+
+	// The rest is for audio that comes with the time to play it at; see
+	// PushAt.
+	timed   bool
+	latency time.Duration // how long the device takes to play what Fill hands it
+	tail    time.Time     // when the frame after the last queued one is due
+	running bool          // the queue's first frame has been lined up with the device
+	// slip is how much later than asked everything is played, because
+	// the queue kept running dry at the time it was asked for.
+	slip time.Duration
+	// offSum adds up how many frames early each Fill of a window was,
+	// and offN counts them.
+	offSum float64
+	offN   int
+	missed int // times the queue ran dry since the last calm window
 }
 
 const (
@@ -109,6 +124,10 @@ func NewPlayout(limit, delay int) *Playout {
 func (p *Playout) Push(samples []float32) bool {
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	if p.timed {
+		p.timed = false
+		p.restart()
+	}
 	lead := 0
 	if !p.playing && len(p.queue) == 0 {
 		lead = p.delay + p.margin
@@ -132,6 +151,15 @@ func (p *Playout) Push(samples []float32) bool {
 func (p *Playout) Fill(dst []float32) int {
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	if p.timed {
+		return p.fillTimed(dst, time.Now())
+	}
+	return p.fill(dst)
+}
+
+// fill is Fill for audio that is played as soon as possible. The caller
+// holds p.mu.
+func (p *Playout) fill(dst []float32) int {
 	var n int
 	whole := len(dst)%Channels == 0 && len(p.queue)%Channels == 0
 	if p.follow && whole && (p.ratio != 1 || p.frac != 0) {
@@ -254,11 +282,18 @@ func (p *Playout) steer(frames int, dry bool) {
 	}
 	off := (p.low - p.delay - p.margin) / Channels // frames over the margin
 	p.low, p.played, p.steady = -1, 0, true
+	p.setSpeed(off, followSlack, followOver)
+}
+
+// setSpeed sets the playing speed from how many frames more than it
+// should the queue holds; within slack frames it is left alone. over is
+// how many frames the difference is given to play out.
+func (p *Playout) setSpeed(off, slack, over int) {
 	switch {
-	case off < -followSlack || off > followSlack:
+	case off < -slack || off > slack:
 		p.settling = false
 		p.trim = max(-followMax, min(followMax, p.trim+float64(off)/followTrim))
-		p.ratio = 1 + max(-followMax, min(followMax, float64(off)/followOver+p.trim))
+		p.ratio = 1 + max(-followMax, min(followMax, float64(off)/float64(over)+p.trim))
 	case p.trim > 1e-6 || p.trim < -1e-6:
 		// Where it should be, at the speed that holds it there.
 		p.settling = false
@@ -274,14 +309,22 @@ func (p *Playout) steer(frames int, dry bool) {
 // Reset empties the queue.
 func (p *Playout) Reset() {
 	p.mu.Lock()
-	p.queue, p.playing = nil, false
+	p.restart()
+	p.slip, p.trim, p.missed = 0, 0, 0
+	p.mu.Unlock()
+}
+
+// restart empties the queue and forgets what was learned about the
+// device's speed.
+func (p *Playout) restart() {
+	p.queue, p.playing, p.running = nil, false, false
+	p.offSum, p.offN = 0, 0
+	p.played, p.steady = 0, false
 	if p.follow {
 		p.ratio, p.frac, p.settling = 1, 0, false
-		p.low, p.played, p.steady = -1, 0, false
-		p.trim = 0
+		p.low = -1
 		clear(p.hist)
 	}
-	p.mu.Unlock()
 }
 
 // Len returns the number of queued samples, including any delay.

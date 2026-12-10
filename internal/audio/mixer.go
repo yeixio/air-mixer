@@ -3,6 +3,7 @@ package audio
 import (
 	"errors"
 	"sync"
+	"time"
 )
 
 // ErrInputExists is returned when adding an input whose ID is already in use.
@@ -25,6 +26,10 @@ var ErrInvalidVolume = errors.New("audio: volume must be between 0 and 1")
 // moment instead of clipping it. When an input's
 // channel closes, the samples it already delivered are still played.
 //
+// Buffers that come with a time keep it: each mixed buffer carries the time
+// of the input that leads, which is the one that has been playing longest
+// among those that don't merely follow. See AddTimedInput.
+//
 // All inputs must share one sample format, and every buffer must hold whole
 // frames.
 type Mixer struct {
@@ -32,7 +37,7 @@ type Mixer struct {
 	// limiter keeps the sum of several inputs from clipping.
 	limiter *Limiter
 	ramp    int // samples a full-scale volume change takes; 0 is immediate
-	out     chan []float32
+	out     chan Timed
 	events  chan mixerEvent
 	done    chan struct{}
 	exited  chan struct{}
@@ -40,12 +45,18 @@ type Mixer struct {
 	mu     sync.Mutex
 	inputs map[string]*mixerInput
 	closed bool
+	added  int // inputs added so far, to tell which came first
 }
 
 type mixerInput struct {
 	volume  float32 // target volume
 	gain    float32 // current volume, moving towards volume
 	pending []float32
+	// at is the time of the first pending frame; zero when the input's
+	// audio comes without times.
+	at      time.Time
+	follows bool // its times only count when no other input has any
+	seq     int
 	ended   bool // the input's channel closed; remove once drained
 	stop    chan struct{}
 }
@@ -54,6 +65,7 @@ type mixerEvent struct {
 	id      string
 	in      *mixerInput
 	samples []float32
+	at      time.Time
 	eof     bool
 }
 
@@ -68,7 +80,7 @@ func NewMixer(maxLag int) *Mixer {
 		maxLag: maxLag,
 		// A quarter second, the same stretch maxLag is usually set to.
 		limiter: NewLimiter(limiterRelease),
-		out:     make(chan []float32, 16),
+		out:     make(chan Timed, 16),
 		events:  make(chan mixerEvent),
 		done:    make(chan struct{}),
 		exited:  make(chan struct{}),
@@ -79,11 +91,23 @@ func NewMixer(maxLag int) *Mixer {
 }
 
 // Output returns the mixed stream. It is closed after Close.
-func (m *Mixer) Output() <-chan []float32 { return m.out }
+func (m *Mixer) Output() <-chan Timed { return m.out }
 
 // AddInput starts mixing samples from ch at the given volume. The input is
 // removed automatically when ch is closed.
 func (m *Mixer) AddInput(id string, ch <-chan []float32, volume float32) error {
+	return addInput(m, id, ch, volume, false, func(s []float32) Timed { return Timed{Samples: s} })
+}
+
+// AddTimedInput is AddInput for audio that comes with times. The mixed
+// stream takes its times from such an input. With follows set, it only
+// does so while no other input has times: an announcement played over
+// music must not move the music's times.
+func (m *Mixer) AddTimedInput(id string, ch <-chan Timed, volume float32, follows bool) error {
+	return addInput(m, id, ch, volume, follows, func(b Timed) Timed { return b })
+}
+
+func addInput[T any](m *Mixer, id string, ch <-chan T, volume float32, follows bool, timed func(T) Timed) error {
 	if volume < 0 || volume > 1 {
 		return ErrInvalidVolume
 	}
@@ -95,9 +119,10 @@ func (m *Mixer) AddInput(id string, ch <-chan []float32, volume float32) error {
 	if _, ok := m.inputs[id]; ok {
 		return ErrInputExists
 	}
-	in := &mixerInput{volume: volume, gain: volume, stop: make(chan struct{})}
+	m.added++
+	in := &mixerInput{volume: volume, gain: volume, follows: follows, seq: m.added, stop: make(chan struct{})}
 	m.inputs[id] = in
-	go m.read(id, in, ch)
+	go readInput(m, id, in, ch, timed)
 	return nil
 }
 
@@ -160,7 +185,7 @@ func (m *Mixer) Close() {
 	<-m.exited
 }
 
-func (m *Mixer) read(id string, in *mixerInput, ch <-chan []float32) {
+func readInput[T any](m *Mixer, id string, in *mixerInput, ch <-chan T, timed func(T) Timed) {
 	for {
 		var ev mixerEvent
 		select {
@@ -169,7 +194,8 @@ func (m *Mixer) read(id string, in *mixerInput, ch <-chan []float32) {
 		case <-m.done:
 			return
 		case s, ok := <-ch:
-			ev = mixerEvent{id: id, in: in, samples: s, eof: !ok}
+			b := timed(s)
+			ev = mixerEvent{id: id, in: in, samples: b.Samples, at: b.At, eof: !ok}
 		}
 		select {
 		case m.events <- ev:
@@ -193,7 +219,7 @@ func (m *Mixer) loop() {
 			return
 		case ev := <-m.events:
 			buf := m.handle(ev)
-			if buf == nil {
+			if buf.Samples == nil {
 				continue
 			}
 			select {
@@ -205,17 +231,23 @@ func (m *Mixer) loop() {
 	}
 }
 
-// handle queues an event's samples and returns the next mixed buffer, if
-// one is ready.
-func (m *Mixer) handle(ev mixerEvent) []float32 {
+// handle queues an event's samples and returns the next mixed buffer; its
+// Samples are nil when none is ready.
+func (m *Mixer) handle(ev mixerEvent) Timed {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if m.inputs[ev.id] != ev.in {
-		return nil // removed or replaced since the event was read
+		return Timed{} // removed or replaced since the event was read
 	}
 	if ev.eof {
 		ev.in.ended = true
 	} else {
+		// The newest buffer's time is the best there is: count back
+		// from it to the first frame still pending.
+		ev.in.at = ev.at
+		if !ev.at.IsZero() {
+			ev.in.at = ev.at.Add(-FramesDuration(int64(len(ev.in.pending) / Channels)))
+		}
 		ev.in.pending = append(ev.in.pending, ev.samples...)
 	}
 
@@ -233,7 +265,7 @@ func (m *Mixer) handle(ev mixerEvent) []float32 {
 		most = max(most, len(in.pending))
 	}
 	if len(m.inputs) == 0 {
-		return nil
+		return Timed{}
 	}
 	n := ready
 	switch {
@@ -241,7 +273,7 @@ func (m *Mixer) handle(ev mixerEvent) []float32 {
 		n = most // only ended inputs are left: drain them
 	case n == 0:
 		if most < m.maxLag {
-			return nil
+			return Timed{}
 		}
 		n = most // a lagging input is silent for this stretch
 	}
@@ -252,10 +284,18 @@ func (m *Mixer) handle(ev mixerEvent) []float32 {
 		step = 1 / float32(m.ramp)
 	}
 	mixed := 0
+	var lead *mixerInput
+	var at time.Time
 	for id, in := range m.inputs {
 		k := min(n, len(in.pending))
 		if k > 0 {
 			mixed++
+			if !in.at.IsZero() {
+				if lead == nil || in.follows != lead.follows && lead.follows || in.follows == lead.follows && in.seq < lead.seq {
+					lead, at = in, in.at
+				}
+				in.at = in.at.Add(FramesDuration(int64(k / Channels)))
+			}
 		}
 		if in.gain == in.volume {
 			for i, s := range in.pending[:k] {
@@ -281,5 +321,5 @@ func (m *Mixer) handle(ev mixerEvent) []float32 {
 	if mixed > 1 || m.limiter.Active() {
 		m.limiter.Process(out)
 	}
-	return out
+	return Timed{Samples: out, At: at}
 }

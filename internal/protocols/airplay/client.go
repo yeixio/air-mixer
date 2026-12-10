@@ -34,11 +34,9 @@ const (
 	// handshakeTimeout bounds Connect when ctx has no deadline.
 	handshakeTimeout = 10 * time.Second
 
-	// prebuffer is how much audio is queued before playback starts or
-	// resumes after an underrun, absorbing jitter in the source.
+	// prebuffer is how far ahead of the moment it is sent audio should
+	// reach the sender, absorbing jitter in the source.
 	prebuffer = 100 * time.Millisecond
-	// maxQueue bounds latency when the source runs faster than real time.
-	maxQueue = 500 * time.Millisecond
 	// maxCatchUp is how many packets are sent at once after a stall.
 	maxCatchUp = 32
 	// historySize is how many sent packets are kept for retransmission.
@@ -107,7 +105,7 @@ type Client struct {
 	uri     string
 	session string
 	headers textproto.MIMEHeader
-	input   chan []float32
+	input   chan audio.Timed
 	stop    chan struct{}
 	wg      sync.WaitGroup
 	udp     []*net.UDPConn
@@ -142,7 +140,7 @@ func (c *Client) Name() string { return c.opts.Name }
 
 // Latency is the playback delay the receiver is asked to keep, which
 // AirPlay receivers hold to closely.
-func (c *Client) Latency() time.Duration { return c.opts.Latency }
+func (c *Client) Latency() time.Duration { return c.opts.Latency + prebuffer }
 
 func (c *Client) Protocol() string {
 	if c.opts.AirPlay2 {
@@ -306,7 +304,7 @@ func (c *Client) open(ctx context.Context) (err error) {
 // start runs the session's goroutines, lets Send queue audio and sets the
 // receiver's volume. keepAlive runs until its channel closes.
 func (c *Client) start(st *stream, keepAlive func(stop <-chan struct{})) {
-	input := make(chan []float32, 64)
+	input := make(chan audio.Timed, 64)
 	stop := make(chan struct{})
 	c.stop, c.stream = stop, st
 	c.wg.Add(4)
@@ -634,7 +632,7 @@ func (c *Client) Send(p protocols.Packet) error {
 		return nil
 	}
 	select {
-	case input <- p.Samples:
+	case input <- audio.Timed{Samples: p.Samples, At: p.PlayAt}:
 		return nil
 	default:
 		return protocols.ErrBufferFull
@@ -661,30 +659,36 @@ type stream struct {
 	history   [historySize][]byte
 }
 
-func (s *stream) run(input <-chan []float32, stop <-chan struct{}) {
+// run sends a packet for every slot of real time. What goes in a packet is
+// the audio due to be heard one latency after its slot, which is when the
+// receiver plays it: the sync packets tell it so.
+func (s *stream) run(input <-chan audio.Timed, stop <-chan struct{}) {
 	const (
 		frameLen   = framesPerPkt * audio.Channels
 		pktPerSync = audio.SampleRate / framesPerPkt // about one per second
 	)
-	samplesFor := func(d time.Duration) int {
-		return int(d.Seconds()*audio.SampleRate) * audio.Channels
-	}
+	latency := audio.FramesDuration(int64(s.latency))
 	var (
-		queue     []float32
-		buffering = true
-		start     = time.Now()
-		sent      int
-		ticker    = time.NewTicker(5 * time.Millisecond)
-		silence   = make([]float32, frameLen)
+		// play holds audio until its slot, and plays a touch faster or
+		// slower when the source's clock and this machine's differ.
+		play = audio.NewPlayout(0, 0).FollowDevice().SetLatency(latency)
+		// clock times audio that comes without a time: as soon as the
+		// receiver can play it.
+		clock  audio.Clock
+		start  = time.Now()
+		sent   int
+		resync bool
+		ticker = time.NewTicker(5 * time.Millisecond)
+		frame  = make([]float32, frameLen)
 	)
 	defer ticker.Stop()
 
-	enqueue := func(buf []float32) {
-		queue = append(queue, buf...)
-		if over := len(queue) - samplesFor(maxQueue); over > 0 {
-			over += (frameLen - over%frameLen) % frameLen
-			queue = queue[over:]
+	enqueue := func(buf audio.Timed) {
+		at := buf.At
+		if at.IsZero() {
+			at = clock.Stamp(time.Now(), len(buf.Samples)).Add(latency + prebuffer)
 		}
+		play.PushAt(buf.Samples, at) // when full, the audio is dropped
 	}
 	for {
 		select {
@@ -710,21 +714,17 @@ func (s *stream) run(input <-chan []float32, stop <-chan struct{}) {
 		due := int(time.Since(start).Seconds() * audio.SampleRate / framesPerPkt)
 		if behind := due - sent; behind > maxCatchUp {
 			// Stalled (for example the machine slept). Skip the gap rather
-			// than bursting audio; the next sync packet realigns playback.
+			// than bursting audio, and tell the receiver where playback
+			// is now.
 			sent = due - maxCatchUp
+			resync = true
 		}
 		for ; sent < due; sent++ {
-			if buffering && len(queue) >= samplesFor(prebuffer) {
-				buffering = false
-			}
-			frame := silence
-			if !buffering && len(queue) >= frameLen {
-				frame, queue = queue[:frameLen], queue[frameLen:]
-			} else {
-				buffering = true
-			}
-			if sent%pktPerSync == 0 {
-				s.sendSync(sent == 0)
+			slot := start.Add(audio.FramesDuration(int64(sent) * framesPerPkt))
+			play.FillAt(frame, slot)
+			if sent%pktPerSync == 0 || resync {
+				s.sendSync(sent == 0, slot)
+				resync = false
 			}
 			if err := s.sendFrame(frame, sent == 0); err != nil {
 				s.log.Debug("send audio", "err", err)
@@ -764,8 +764,10 @@ func (s *stream) sendFrame(samples []float32, first bool) error {
 }
 
 // sendSync tells the receiver which RTP timestamp is playing now, so it can
-// schedule playback latency samples later.
-func (s *stream) sendSync(first bool) {
+// schedule playback latency samples later. slot is when the next packet
+// belongs; the sync packet usually leaves a little after that, and says so,
+// which keeps the receiver's timing free of this loop's jitter.
+func (s *stream) sendSync(first bool, slot time.Time) {
 	if s.remoteControl == nil {
 		return
 	}
@@ -776,8 +778,10 @@ func (s *stream) sendSync(first bool) {
 	}
 	b[1] = 0x80 | ptSync
 	binary.BigEndian.PutUint16(b[2:4], 7)
-	binary.BigEndian.PutUint32(b[4:8], s.rtpTime-s.latency)
-	binary.BigEndian.PutUint64(b[8:16], ntpTime(time.Now()))
+	now := time.Now()
+	playing := s.rtpTime + uint32(int32(audio.Frames(now.Sub(slot)))) - s.latency
+	binary.BigEndian.PutUint32(b[4:8], playing)
+	binary.BigEndian.PutUint64(b[8:16], ntpTime(now))
 	binary.BigEndian.PutUint32(b[16:20], s.rtpTime)
 	if _, err := s.control.WriteToUDP(b, s.remoteControl); err != nil {
 		s.log.Debug("send sync", "err", err)

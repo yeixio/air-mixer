@@ -217,8 +217,9 @@ script:
 
 - There is no mute, pause or next track: Air-Mixer passes audio on and
   can't tell the phone or station that sends it what to do.
-- Outputs are not sample-synchronised yet (see the roadmap), so the same
-  announcement in two rooms can be slightly out of step.
+- Only AirPlay, local and PulseAudio speakers play in step by
+  themselves. On other kinds the same announcement in two rooms can be
+  slightly out of step.
 - Only MP3 and WAV are decoded.
 
 ## Development

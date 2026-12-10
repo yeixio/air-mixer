@@ -83,7 +83,7 @@ func NewClient(o Options) *Client {
 	c := &Client{
 		opts: o,
 		log:  o.Logger.With("component", "pulse-client", "client", o.ID),
-		buf:  audio.NewPlayout(maxBuffered, audio.Samples(o.Delay)),
+		buf:  audio.NewPlayout(maxBuffered, audio.Samples(o.Delay)).SetLatency(latency),
 	}
 	if !o.FixedSpeed {
 		c.buf.FollowDevice()
@@ -97,12 +97,7 @@ func (c *Client) Protocol() string { return "pulse" }
 
 // Latency is the buffer PulseAudio keeps for the stream. A Bluetooth sink
 // adds its own on top, which is what the output's delay is for.
-func (c *Client) Latency() time.Duration {
-	if c.opts.FixedSpeed {
-		return latency
-	}
-	return latency + audio.PlayoutMargin
-}
+func (c *Client) Latency() time.Duration { return latency + audio.TimedMargin }
 
 // Connected reports whether the stream is open and playing on its sink.
 func (c *Client) Connected() bool {
@@ -207,7 +202,7 @@ func (c *Client) Send(p protocols.Packet) error {
 	case lost != nil:
 		return fmt.Errorf("pulse: %w: %w", protocols.ErrConnectionLost, lost)
 	}
-	if !c.buf.Push(p.Samples) {
+	if !c.buf.PushAt(p.Samples, p.PlayAt) {
 		return protocols.ErrBufferFull
 	}
 	return nil

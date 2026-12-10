@@ -17,7 +17,7 @@ import (
 type Router interface {
 	RegisterSource(id, name string, stream <-chan []float32)
 	UnregisterSource(id string)
-	RegisterSink(id, name string, ch chan<- []float32)
+	RegisterTimedSink(id, name string, ch chan<- audio.Timed)
 	UnregisterSink(id string)
 }
 
@@ -198,8 +198,8 @@ func (m *Manager) AddClient(c Client) error {
 		cancel()
 		return err
 	}
-	sink := make(chan []float32, streamBuffer)
-	m.router.RegisterSink(c.ID(), c.Name(), sink)
+	sink := make(chan audio.Timed, streamBuffer)
+	m.router.RegisterTimedSink(c.ID(), c.Name(), sink)
 	go func() {
 		defer close(a.done)
 		for m.connect(ctx, a) {
@@ -253,7 +253,7 @@ func (m *Manager) connect(ctx context.Context, a *adapter) bool {
 // pumpClient sends the sink's audio to the client until ctx is done, when
 // it returns nil, or the client reports ErrConnectionLost, which it
 // returns.
-func (m *Manager) pumpClient(ctx context.Context, c Client, in <-chan []float32) error {
+func (m *Manager) pumpClient(ctx context.Context, c Client, in <-chan audio.Timed) error {
 	// Audio queued while connecting is stale; start from now.
 	for len(in) > 0 {
 		<-in
@@ -264,7 +264,7 @@ func (m *Manager) pumpClient(ctx context.Context, c Client, in <-chan []float32)
 		case <-ctx.Done():
 			return nil
 		case buf := <-in:
-			err := c.Send(Packet{Samples: buf, Format: audio.Internal})
+			err := c.Send(Packet{Samples: buf.Samples, Format: audio.Internal, PlayAt: buf.At})
 			switch {
 			case errors.Is(err, ErrConnectionLost):
 				return err

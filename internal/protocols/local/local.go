@@ -75,7 +75,6 @@ type Client struct {
 	id, name string
 	log      *slog.Logger
 	buf      *audio.Playout
-	margin   time.Duration // audio the queue keeps on purpose
 
 	mu        sync.Mutex
 	player    player
@@ -90,11 +89,10 @@ func NewClient(o Options) *Client {
 	c := &Client{
 		id: o.ID, name: o.Name,
 		log: o.Logger.With("component", "local-client", "client", o.ID),
-		buf: audio.NewPlayout(maxBuffered, audio.Samples(o.Delay)),
+		buf: audio.NewPlayout(maxBuffered, audio.Samples(o.Delay)).SetLatency(deviceLatency),
 	}
 	if !o.FixedSpeed {
 		c.buf.FollowDevice()
-		c.margin = audio.PlayoutMargin
 	}
 	return c
 }
@@ -108,8 +106,8 @@ func (c *Client) Protocol() string { return "local" }
 const deviceLatency = 50 * time.Millisecond
 
 // Latency is roughly how long the sound card takes to play what it is
-// given.
-func (c *Client) Latency() time.Duration { return deviceLatency + c.margin }
+// given, plus what the output keeps in hand.
+func (c *Client) Latency() time.Duration { return deviceLatency + audio.TimedMargin }
 
 // Connected reports whether the device is open.
 func (c *Client) Connected() bool {
@@ -162,7 +160,7 @@ func (c *Client) Send(p protocols.Packet) error {
 	if !connected {
 		return protocols.ErrNotConnected
 	}
-	if !c.buf.Push(p.Samples) {
+	if !c.buf.PushAt(p.Samples, p.PlayAt) {
 		return protocols.ErrBufferFull
 	}
 	return nil

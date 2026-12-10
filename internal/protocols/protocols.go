@@ -18,6 +18,11 @@ import (
 type Packet struct {
 	Samples []float32
 	Format  audio.Format
+	// PlayAt is when the first frame should be heard, for a Client that
+	// reports its latency (see Latent). Every such Client playing the
+	// same audio is given the same time, so they play together. Zero
+	// means as soon as possible. Servers leave it zero.
+	PlayAt time.Time
 }
 
 // Server is an audio input.
@@ -87,11 +92,14 @@ type VolumeSetter interface {
 }
 
 // Latent is a Client that knows about how long its device takes to turn
-// audio it was sent into sound. Speakers that play the same source are
-// lined up by it: the quicker ones are held back to meet the slowest.
-// Outputs that can't tell, such as Cast devices, don't implement it and
-// are lined up by hand with their delay.
+// audio it was sent into sound, and plays a Packet at its PlayAt. Speakers
+// that play the same source are lined up by it: each is asked to play at
+// the time the slowest can make. Outputs that can't tell, such as Cast
+// devices, don't implement it and are lined up by hand with their delay.
 type Latent interface {
+	// Latency is the soonest after getting a Packet the Client can have
+	// it heard: what the device takes plus what the Client needs in
+	// hand to play without gaps.
 	Latency() time.Duration
 }
 

@@ -69,7 +69,11 @@ HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
 # 320), then runs Air-Mixer as the airmixer user. Started as another user
 # it skips those, and only the AirPlay 2 input is lost.
 FROM base AS full
-RUN apk add --no-cache avahi dbus su-exec popt libconfig soxr libplist libsodium libgcrypt libuuid \
+# dbus-libs is already in the base stage, as something ffmpeg needs. Take
+# it again here with the daemon: a base layer built before a D-Bus update
+# otherwise leaves a daemon newer than its library, which won't start.
+RUN apk add --no-cache --upgrade dbus dbus-libs \
+    && apk add --no-cache avahi su-exec popt libconfig soxr libplist libsodium libgcrypt libuuid \
     && rm -f /etc/avahi/services/*.service \
     && mkdir -p /run/dbus
 COPY --from=librespot /out/bin/librespot /usr/local/bin/librespot

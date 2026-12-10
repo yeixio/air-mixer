@@ -16,6 +16,20 @@ generated from its pull requests.
   so a wired speaker next to an AirPlay one no longer needs a two-second
   delay typed in. `GET /api/status` shows it as `alignment`, and the
   "Line up speakers" dialog says how much each speaker is held back.
+- One timeline for AirPlay, AirPlay 2, local and PulseAudio outputs.
+  Every buffer of a source is given a time on that source's clock, and
+  each of these outputs is told when it is to be heard instead of being
+  handed it "about now": the same moment for every speaker on the source.
+  The AirPlay sender picks the audio for each packet by that time and its
+  sync packets say exactly which sample is playing, where it used to send
+  whatever was next in a queue that could be 100 to 500 ms deep. Local
+  and PulseAudio outputs wait in silence for audio that isn't due, skip
+  what is late, and play up to 0.3% faster or slower to stay within about
+  a millisecond of the time. Speakers that started together used to stay
+  only as close as their queues happened to be; now they start together
+  and stay there. It has been checked in simulation and end to end in
+  tests, not yet on real speakers: how long a sound card takes to play
+  what it is handed is still an estimate.
 - Local and PulseAudio outputs follow their sound card's clock. A card
   that runs slightly fast or slow used to drift: its lag wandered by up
   to half a second, with a dropout each time the queue filled or ran
@@ -25,6 +39,9 @@ generated from its pull requests.
 
 ### Changed
 
+- AirPlay speakers play 2.1 s after the audio comes in, always; local
+  outputs 90 ms and PulseAudio outputs 190 ms when on their own. Before,
+  AirPlay was between 2.1 and 2.5 s and the other two 20 ms quicker.
 - If you had given a local or PulseAudio speaker a `delay_ms` to match an
   AirPlay speaker, that delay now comes on top of the automatic one: set
   it back to 0, or to the small rest that is still needed. To keep the

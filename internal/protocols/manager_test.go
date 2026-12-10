@@ -19,11 +19,11 @@ var quiet = slog.New(slog.NewTextHandler(io.Discard, nil))
 type fakeRouter struct {
 	mu      sync.Mutex
 	sources map[string]<-chan []float32
-	sinks   map[string]chan<- []float32
+	sinks   map[string]chan<- audio.Timed
 }
 
 func newFakeRouter() *fakeRouter {
-	return &fakeRouter{sources: map[string]<-chan []float32{}, sinks: map[string]chan<- []float32{}}
+	return &fakeRouter{sources: map[string]<-chan []float32{}, sinks: map[string]chan<- audio.Timed{}}
 }
 
 func (r *fakeRouter) RegisterSource(id, _ string, s <-chan []float32) {
@@ -32,7 +32,7 @@ func (r *fakeRouter) RegisterSource(id, _ string, s <-chan []float32) {
 	r.sources[id] = s
 }
 func (r *fakeRouter) UnregisterSource(id string) { r.mu.Lock(); delete(r.sources, id); r.mu.Unlock() }
-func (r *fakeRouter) RegisterSink(id, _ string, c chan<- []float32) {
+func (r *fakeRouter) RegisterTimedSink(id, _ string, c chan<- audio.Timed) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.sinks[id] = c
@@ -45,7 +45,7 @@ func (r *fakeRouter) source(id string) <-chan []float32 {
 	return r.sources[id]
 }
 
-func (r *fakeRouter) sink(id string) chan<- []float32 {
+func (r *fakeRouter) sink(id string) chan<- audio.Timed {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	return r.sinks[id]
@@ -202,7 +202,7 @@ func TestClientLifecycle(t *testing.T) {
 	}
 	waitState(t, m, "c1", StateConnected)
 
-	r.sink("c1") <- []float32{0.5, 0.5}
+	r.sink("c1") <- audio.Timed{Samples: []float32{0.5, 0.5}}
 	select {
 	case got := <-c.sent:
 		if got[0] != 0.5 {
@@ -291,7 +291,7 @@ func TestClientReconnectsAfterLoss(t *testing.T) {
 		t.Fatal(err)
 	}
 	waitState(t, m, "c1", StateConnected)
-	r.sink("c1") <- []float32{1, 1}
+	r.sink("c1") <- audio.Timed{Samples: []float32{1, 1}}
 	<-c.sent // reported lost
 
 	// The Manager disconnects and connects again, then resumes sending.
@@ -313,7 +313,7 @@ func TestClientReconnectsAfterLoss(t *testing.T) {
 	deadline = time.Now().Add(5 * time.Second)
 	for {
 		select {
-		case r.sink("c1") <- []float32{0.5, 0.5}:
+		case r.sink("c1") <- audio.Timed{Samples: []float32{0.5, 0.5}}:
 		default:
 		}
 		select {

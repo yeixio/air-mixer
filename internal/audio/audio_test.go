@@ -7,25 +7,25 @@ import (
 	"time"
 )
 
-func recv(t *testing.T, ch <-chan []float32) []float32 {
+func recv(t *testing.T, ch <-chan Timed) []float32 {
 	t.Helper()
 	select {
 	case b, ok := <-ch:
 		if !ok {
 			t.Fatal("channel closed")
 		}
-		return b
+		return b.Samples
 	case <-time.After(2 * time.Second):
 		t.Fatal("timed out waiting for samples")
 	}
 	return nil
 }
 
-func expectNothing(t *testing.T, ch <-chan []float32) {
+func expectNothing(t *testing.T, ch <-chan Timed) {
 	t.Helper()
 	select {
 	case b := <-ch:
-		t.Fatalf("unexpected buffer %v", b)
+		t.Fatalf("unexpected buffer %v", b.Samples)
 	case <-time.After(50 * time.Millisecond):
 	}
 }
@@ -476,5 +476,120 @@ func TestLimiter(t *testing.T) {
 	}
 	if tail[0] >= 0.5 {
 		t.Errorf("gain jumped back at once: first %v", tail[0])
+	}
+}
+
+func TestMixerKeepsTimes(t *testing.T) {
+	m := NewMixer(1000)
+	defer m.Close()
+	next := func() Timed {
+		t.Helper()
+		select {
+		case b := <-m.Output():
+			return b
+		case <-time.After(2 * time.Second):
+			t.Fatal("timed out waiting for samples")
+			return Timed{}
+		}
+	}
+	t0 := time.Unix(1_700_000_000, 0)
+	music, bell, plain := make(chan Timed, 4), make(chan Timed, 4), make(chan []float32, 4)
+
+	// An announcement alone gives its own times.
+	if err := m.AddTimedInput("bell", bell, 1, true); err != nil {
+		t.Fatal(err)
+	}
+	bell <- Timed{[]float32{0.1, 0.1}, t0}
+	if b := next(); !b.At.Equal(t0) {
+		t.Errorf("announcement alone: at %v, want its own time", b.At.Sub(t0))
+	}
+
+	// Music joins: its times lead although it came second, and a buffer
+	// that starts part way into one of its own is timed from there.
+	if err := m.AddTimedInput("music", music, 1, false); err != nil {
+		t.Fatal(err)
+	}
+	t1 := t0.Add(time.Hour)
+	music <- Timed{[]float32{0.2, 0.2, 0.2, 0.2, 0.2, 0.2}, t1}
+	bell <- Timed{[]float32{0.1, 0.1}, t0.Add(time.Second)}
+	if b := next(); len(b.Samples) != 2 || !b.At.Equal(t1) {
+		t.Errorf("music and announcement: %d samples at %v, want the music's time", len(b.Samples), b.At.Sub(t1))
+	}
+	bell <- Timed{[]float32{0.1, 0.1, 0.1, 0.1}, t0.Add(2 * time.Second)}
+	if b := next(); len(b.Samples) != 4 || !b.At.Equal(t1.Add(FramesDuration(1))) {
+		t.Errorf("second buffer: %d samples at %v, want one frame into the music", len(b.Samples), b.At.Sub(t1))
+	}
+
+	// Audio without times mixes in and changes nothing; alone it has none.
+	if err := m.RemoveInput("bell"); err != nil {
+		t.Fatal(err)
+	}
+	if err := m.AddInput("plain", plain, 1); err != nil {
+		t.Fatal(err)
+	}
+	t2 := t1.Add(time.Minute)
+	plain <- []float32{0.3, 0.3}
+	music <- Timed{[]float32{0.2, 0.2}, t2}
+	if b := next(); !b.At.Equal(t2) {
+		t.Errorf("with untimed audio: at %v, want the music's time", b.At.Sub(t2))
+	}
+	if err := m.RemoveInput("music"); err != nil {
+		t.Fatal(err)
+	}
+	plain <- []float32{0.3, 0.3}
+	if b := next(); !b.At.IsZero() {
+		t.Errorf("untimed audio alone: at %v, want no time", b.At)
+	}
+}
+
+func TestClock(t *testing.T) {
+	var c Clock
+	t0 := time.Unix(1_700_000_000, 0)
+	const n = SampleRate / 100 // 10 ms buffers
+	buf := n * Channels
+	span := FramesDuration(n)
+
+	// Evenly arriving audio gets its arrival times.
+	now := t0
+	for i := range 100 {
+		if at := c.Stamp(now, buf); at.Sub(now).Abs() > time.Microsecond {
+			t.Fatalf("buffer %d stamped %v off its arrival", i, at.Sub(now))
+		}
+		now = now.Add(span)
+	}
+	// Bursts are spaced out evenly: five buffers at once are 10 ms apart.
+	first := c.Stamp(now, buf)
+	for i := 1; i < 5; i++ {
+		if at := c.Stamp(now, buf); at.Sub(first)-time.Duration(i)*span > time.Microsecond {
+			t.Fatalf("burst buffer %d is %v after the first", i, at.Sub(first))
+		}
+	}
+	now = now.Add(5 * span)
+	// One buffer 30 ms late barely moves the times, so nothing jumps.
+	late := c.Stamp(now.Add(30*time.Millisecond), buf)
+	if d := late.Sub(now); d < 0 || d > time.Millisecond {
+		t.Errorf("a late buffer moved the times by %v, want a slow slew", d)
+	}
+	// Audio that keeps arriving late pulls the times after it.
+	now = now.Add(span)
+	var at time.Time
+	for range 3000 {
+		at = c.Stamp(now.Add(30*time.Millisecond), buf)
+		now = now.Add(span)
+	}
+	if d := at.Sub(now.Add(-span)); d < 29*time.Millisecond || d > 31*time.Millisecond {
+		t.Errorf("after 30s of late audio the times are %v behind arrival-free time, want the 30ms", d)
+	}
+	// A pause starts again from now.
+	now = now.Add(10 * time.Second)
+	if at := c.Stamp(now, buf); !at.Equal(now) {
+		t.Errorf("after a pause stamped %v from now", at.Sub(now))
+	}
+	// A source that sends far faster than it plays is cut back to now.
+	for range 200 {
+		at = c.Stamp(now, buf)
+	}
+	if d := at.Sub(now); d > clockEarly+span {
+		t.Errorf("a flood ran the times %v ahead", d)
 	}
 }

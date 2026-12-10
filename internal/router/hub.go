@@ -4,6 +4,8 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+
+	"github.com/yeixio/air-mixer/internal/audio"
 )
 
 // subscriberBuffer is the number of buffers a subscriber may fall behind
@@ -13,6 +15,10 @@ const subscriberBuffer = 64
 // hub copies every buffer from one source to all of its subscribers.
 // Buffers are shared, never modified. A slow subscriber loses buffers rather
 // than delaying the others.
+//
+// Each buffer is given its time on the source's clock before it is copied,
+// so every subscriber sees the same time for the same audio. That shared
+// time is what outputs line up on.
 type hub struct {
 	mu     sync.Mutex
 	subs   map[*subscription]struct{}
@@ -38,7 +44,7 @@ func audible(buf []float32) bool {
 }
 
 type subscription struct {
-	ch      chan []float32
+	ch      chan audio.Timed
 	counter *atomic.Int64 // samples delivered, shared per route
 	dropped atomic.Int64
 }
@@ -51,14 +57,17 @@ func newHub(in <-chan []float32) *hub {
 
 func (h *hub) run(in <-chan []float32) {
 	defer close(h.done)
+	var clock audio.Clock
 	for buf := range in {
+		now := time.Now()
 		if audible(buf) {
-			h.lastSound.Store(time.Now().UnixNano())
+			h.lastSound.Store(now.UnixNano())
 		}
+		timed := audio.Timed{Samples: buf, At: clock.Stamp(now, len(buf))}
 		h.mu.Lock()
 		for s := range h.subs {
 			select {
-			case s.ch <- buf:
+			case s.ch <- timed:
 				s.counter.Add(int64(len(buf)))
 			default:
 				s.dropped.Add(int64(len(buf)))
@@ -78,7 +87,7 @@ func (h *hub) run(in <-chan []float32) {
 // subscribe returns a new subscription. If the source has ended, its
 // channel is already closed.
 func (h *hub) subscribe(counter *atomic.Int64) *subscription {
-	s := &subscription{ch: make(chan []float32, subscriberBuffer), counter: counter}
+	s := &subscription{ch: make(chan audio.Timed, subscriberBuffer), counter: counter}
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	if h.closed {
