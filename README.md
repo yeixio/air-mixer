@@ -245,8 +245,11 @@ airmixer version    Print version information
 - **Google Cast input, Spotify Connect output.** Neither can be built:
   a Cast receiver needs device certificates signed by Google, and Spotify
   offers no way to send audio to a Connect speaker from outside its apps.
-- **Synchronisation.** Each output plays with its own buffering, so
-  speakers in different rooms are not sample-aligned yet.
+- **Synchronisation.** AirPlay, local and PulseAudio outputs play to one
+  timeline and stay in step with each other. Cast, DLNA, Sonos, Snapcast
+  and HTTP outputs buffer on their own, so they are lined up by hand with
+  a delay and can drift. A sound card's own lag is an estimate, so a
+  local speaker may still need a few milliseconds of delay by ear.
 
 ## The Yeix ecosystem
 

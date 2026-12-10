@@ -93,6 +93,10 @@ reached through a socket mounted into a container. Both queue audio in an
 `audio.Playout`, which can hold it back by a fixed `delay_ms` to line up
 speakers. For every other kind of output the router holds the audio back
 instead (`Router.SetSinkDelay`), by time, before it reaches the output.
+When a buffer comes with the time it is to be heard (`Packet.PlayAt`,
+see the timeline below), the `Playout` plays to that time instead
+(`PushAt`): silence until audio is due, late audio skipped, and the
+playing speed steered by how far off its time each `Fill` was.
 A sound card's clock is never exactly the rate audio arrives at, so both
 also follow the device (`Playout.FollowDevice`): the queue is held at a
 small margin by playing up to 0.3% faster or slower through a
@@ -196,6 +200,33 @@ removes the difference, so registration order never matters.
   so one stalled source cannot stall the rest. Output is clamped to
   [-1, 1].
 - A forwarder moves mixed audio to the sink's channel without blocking.
+
+**The timeline.** The hub gives every buffer a time on the source's own
+clock (`audio.Clock`). The clock counts frames instead of reading the
+time for each buffer, so audio that arrives in bursts still gets evenly
+spaced times; it leans towards the buffers that arrive latest, slewing by
+at most 0.2%, and starts again from now after a pause. Every link from the
+source carries the same time for the same audio (`audio.Timed`), and the
+mixer passes on the time of its leading input, which is the longest
+playing one that isn't an announcement.
+
+A sink registered with `RegisterTimedSink` whose latency is known is not
+held back by the forwarder. Its buffers go out at once with the time they
+are to be heard: the source time plus the longest latency in its group
+(sinks that share a source) plus its own `delay_ms`. The Manager puts
+that in `Packet.PlayAt`. Outputs that implement `protocols.Latent`
+(AirPlay, local, PulseAudio) play to it through an `audio.Playout`; the
+AirPlay sender asks the `Playout` for the audio of each packet's slot and
+tells the receiver in its sync packets which timestamp plays when. Other
+sinks get buffers without a time, held back by the forwarder as before,
+and so does every sink when `server.auto_align` is off.
+
+Each output's latency is what its device takes plus what it needs in
+hand: 2 s plus 100 ms for AirPlay, and an estimated 50 ms (local) or
+150 ms (PulseAudio) plus `audio.TimedMargin`. If audio still reaches a
+`Playout` too late to play on time three times in a row, it plays
+everything 10 ms later from then on (`Playout.Slip`), which costs that
+output its exact place on the timeline but not its audio.
 
 ### `internal/playback`
 

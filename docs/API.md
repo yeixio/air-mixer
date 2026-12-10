@@ -191,15 +191,20 @@ delay, since nothing can make a late one play sooner.
 Some of this happens by itself. `airplay`, `airplay2`, `local` and `pulse`
 outputs know how long they take to turn audio into sound (an AirPlay
 speaker buffers two seconds, a sound card a few hundredths), and speakers
-that play the same source are lined up by it: each is held back by what
+that play the same source are lined up by it: each waits for what
 the slowest one in the group is behind it, so a wired speaker next to an
-AirPlay one waits about two seconds with no setting. `delay_ms` is added
+AirPlay one waits about two seconds with no setting. They are not merely
+started together: every buffer carries the time it is to be heard, the
+same for each of these speakers, and each output plays to that time,
+waiting, skipping or playing up to 0.3% faster or slower as needed. So
+they stay together for as long as they play. `delay_ms` is added
 on top, for what is left: a Bluetooth speaker's own lag, a room's echo,
 or an output that can't tell its latency, such as Cast, DLNA and
 Snapcast, which are never held back automatically. What each speaker is
 held back by shows as `alignment` in `GET /api/status`. Set
 `server.auto_align: false` (`AIRMIXER_SERVER_AUTO_ALIGN=false`) to turn
-it off and line speakers up with `delay_ms` alone.
+it off and line speakers up with `delay_ms` alone; outputs then play
+audio as soon as they get it, as before.
 
 `local` and `pulse` outputs also stay in step over time. A sound card's
 clock runs a little fast or slow, so they play a few tenths of a percent

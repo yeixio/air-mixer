@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"math"
 	"testing"
+	"time"
 
 	"github.com/yeixio/air-mixer/internal/audio"
 	"github.com/yeixio/air-mixer/internal/protocols"
@@ -112,5 +113,51 @@ func TestConnectError(t *testing.T) {
 	c := NewClient(Options{ID: "l1", Name: "Speakers"})
 	if err := c.Connect(context.Background()); err == nil || c.Connected() {
 		t.Errorf("Connect = %v", err)
+	}
+}
+
+func TestClientPlaysAtThePacketsTime(t *testing.T) {
+	fp := withFakePlayer(t)
+	c := NewClient(Options{ID: "l1", Name: "Speakers", Logger: slog.New(slog.NewTextHandler(io.Discard, nil))})
+	if got := c.Latency(); got != deviceLatency+audio.TimedMargin {
+		t.Errorf("Latency = %v", got)
+	}
+	if err := c.Connect(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	defer c.Disconnect()
+
+	// Due in a second: the device gets silence, and the audio waits.
+	sound := make([]float32, 512)
+	for i := range sound {
+		sound[i] = 0.5
+	}
+	if err := c.Send(protocols.Packet{Samples: sound, Format: audio.Internal, PlayAt: time.Now().Add(time.Second)}); err != nil {
+		t.Fatal(err)
+	}
+	for _, v := range read(t, fp.r, 256) {
+		if v != 0 {
+			t.Fatal("audio played a second before its time")
+		}
+	}
+	// Already past its time: skipped, not played late.
+	if err := c.Send(protocols.Packet{Samples: sound, Format: audio.Internal, PlayAt: time.Now().Add(-time.Second)}); err != nil {
+		t.Fatal(err)
+	}
+	for _, v := range read(t, fp.r, 256) {
+		if v != 0 {
+			t.Fatal("audio played a second after its time")
+		}
+	}
+	// Due as the device plays what it is handed now: played.
+	if err := c.Send(protocols.Packet{Samples: sound, Format: audio.Internal, PlayAt: time.Now().Add(deviceLatency)}); err != nil {
+		t.Fatal(err)
+	}
+	heard := false
+	for _, v := range read(t, fp.r, 512) {
+		heard = heard || v != 0
+	}
+	if !heard {
+		t.Error("audio due now was not played")
 	}
 }

@@ -763,3 +763,54 @@ func TestClientKeepAlive(t *testing.T) {
 	}
 	level(t, srv, c, 0.25)
 }
+
+func TestClientSendsAudioForItsTime(t *testing.T) {
+	const latency = 300 * time.Millisecond
+	srv, c := connectTo(t, ClientOptions{Latency: latency, DisableEncryption: true})
+	if got := c.Latency(); got != latency+prebuffer {
+		t.Errorf("Latency = %v, want the receiver's plus what the sender keeps in hand", got)
+	}
+	// sentAfter sends a burst of sound to be heard at playAt and returns
+	// how long it took to leave for the receiver.
+	sentAfter := func(playAt func(now time.Time) time.Time) time.Duration {
+		t.Helper()
+		// Let the silence of the last round through first.
+		quietUntil := time.Now().Add(200 * time.Millisecond)
+		for time.Now().Before(quietUntil) {
+			select {
+			case <-srv.Audio():
+			case <-time.After(10 * time.Millisecond):
+			}
+		}
+		signal := testSignal(framesPerPkt * 16)
+		start := time.Now()
+		if err := c.Send(protocols.Packet{Samples: signal, Format: audio.Internal, PlayAt: playAt(start)}); err != nil {
+			t.Fatal(err)
+		}
+		deadline := time.After(5 * time.Second)
+		for {
+			select {
+			case p := <-srv.Audio():
+				for _, s := range p.Samples {
+					if s != 0 {
+						return time.Since(start)
+					}
+				}
+			case <-deadline:
+				t.Fatal("no sound arrived")
+			}
+		}
+	}
+
+	// A receiver plays a packet one latency after it is sent, so audio
+	// for 400 ms past that is sent 400 ms from now.
+	d := sentAfter(func(now time.Time) time.Time { return now.Add(latency + 400*time.Millisecond) })
+	if d < 380*time.Millisecond || d > 550*time.Millisecond {
+		t.Errorf("audio due in latency+400ms left after %v, want about 400ms", d)
+	}
+	// Without a time it goes as soon as the sender has enough in hand.
+	d = sentAfter(func(time.Time) time.Time { return time.Time{} })
+	if d < 80*time.Millisecond || d > 250*time.Millisecond {
+		t.Errorf("untimed audio left after %v, want about 100ms", d)
+	}
+}

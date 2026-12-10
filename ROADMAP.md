@@ -33,12 +33,16 @@ updates for Home Assistant and exclusive routes.
 
 Done from this list: a delay for every speaker type, setting it by ear
 with a tick and a slider, a windowed-sinc resampler, lining speakers up by
-their known latency (AirPlay, local and PulseAudio outputs), and
-clock-drift compensation for local and PulseAudio outputs.
+their known latency (AirPlay, local and PulseAudio outputs), clock-drift
+compensation for local and PulseAudio outputs, and one timeline that
+AirPlay, local and PulseAudio outputs all play to: every buffer says when
+it is to be heard, AirPlay sync packets carry that to the speaker, and
+each output plays a touch faster or slower to stay on it.
 
 | Feature | Size | Notes |
 |---------|------|-------|
-| Shared clock and synchronised start | L | Speakers are lined up by a fixed latency per type today. Still to do: schedule every output against one timeline, with AirPlay sync packets and the latency each device reports (PulseAudio and Bluetooth sinks, Snapcast, Cast), so rooms play in step to the millisecond. |
+| Measured device latency | M | The timeline is exact, but how long a sound card or Bluetooth sink takes to play what it is handed is still a fixed figure per type (50 ms local, 150 ms PulseAudio). Ask PulseAudio for the sink's real latency, and check the AirPlay figures against real speakers. |
+| Timeline for Snapcast and Cast | M | Snapcast chunks carry a play time of their own and Cast reports its buffer; both could be scheduled like AirPlay instead of lined up by hand. |
 
 ## Later
 

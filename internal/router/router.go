@@ -72,13 +72,21 @@ type source struct {
 type sink struct {
 	id, name string
 	seq      int64
-	ch       chan<- []float32
-	mixer    *audio.Mixer
-	fwdDone  chan struct{}
-	links    map[string]*link // by route ID
+	// A sink takes its audio on ch, or on timed when it can play audio
+	// at a given time.
+	ch      chan<- []float32
+	timed   chan<- audio.Timed
+	mixer   *audio.Mixer
+	fwdDone chan struct{}
+	links   map[string]*link // by route ID
 	// delay is how long forward holds this sink's audio back, in
 	// nanoseconds: the delay it was given plus align.
 	delay atomic.Int64
+	// lead is used instead of delay for a sink that plays audio at a
+	// given time: how long after its time on the source's clock audio is
+	// to be heard, in nanoseconds. Zero when the sink is held back by
+	// delay instead.
+	lead atomic.Int64
 	// align is the part of delay that lines the sink up with slower
 	// sinks playing the same source. Kept by reconcile.
 	align time.Duration
@@ -335,6 +343,20 @@ func (r *Router) dropSource(src *source) {
 // RegisterSink makes a destination channel available under a name. The
 // router never blocks on ch: when it is full, audio is dropped.
 func (r *Router) RegisterSink(id, name string, ch chan<- []float32) {
+	r.registerSink(id, name, ch, nil)
+}
+
+// RegisterTimedSink is RegisterSink for a destination that can play audio
+// at a given time. While its latency is known (see SetSinkLatency) and
+// lining up is on, its audio is not held back; each buffer says when it is
+// to be heard instead, and every such destination playing the same source
+// is told the same time. Otherwise buffers carry no time and are held back
+// as for RegisterSink.
+func (r *Router) RegisterTimedSink(id, name string, ch chan<- audio.Timed) {
+	r.registerSink(id, name, nil, ch)
+}
+
+func (r *Router) registerSink(id, name string, ch chan<- []float32, timed chan<- audio.Timed) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if old, ok := r.sinks[id]; ok {
@@ -342,7 +364,7 @@ func (r *Router) RegisterSink(id, name string, ch chan<- []float32) {
 		r.dropSink(old)
 	}
 	r.sequence++
-	sk := &sink{id: id, name: name, seq: r.sequence, ch: ch, links: make(map[string]*link)}
+	sk := &sink{id: id, name: name, seq: r.sequence, ch: ch, timed: timed, links: make(map[string]*link)}
 	r.sinks[id] = sk
 	r.log.Debug("sink registered", "sink", id, "name", name)
 	r.reconcile()
@@ -517,7 +539,7 @@ func (r *Router) reconcile() {
 				sk.align = slowest[find(sk.id)] - l
 			}
 		}
-		sk.delay.Store(int64(r.delays[sk.id] + sk.align))
+		r.setTiming(sk)
 	}
 
 	for _, sk := range r.sinks {
@@ -541,15 +563,32 @@ func (r *Router) reconcile() {
 	}
 }
 
+// setTiming works out how a sink's audio is timed from its delay, its
+// latency and its align. The caller holds r.mu.
+func (r *Router) setTiming(sk *sink) {
+	if l, ok := r.latencies[sk.id]; ok && sk.timed != nil && !r.noAlign {
+		// Heard when the slowest sink of its group can play it: its own
+		// latency plus what it waits for the others.
+		sk.delay.Store(0)
+		sk.lead.Store(int64(max(l+sk.align+r.delays[sk.id], 1)))
+		return
+	}
+	sk.lead.Store(0)
+	sk.delay.Store(int64(r.delays[sk.id] + sk.align))
+}
+
 func (r *Router) link(sk *sink, routeID string, src *source, volume float32) {
 	if sk.mixer == nil {
 		sk.mixer = audio.NewMixer(r.maxLag)
 		sk.mixer.SetRamp(r.ramp)
 		sk.fwdDone = make(chan struct{})
-		go forward(sk.mixer.Output(), sk.ch, sk.fwdDone, &sk.delay)
+		go forward(sk.mixer.Output(), sk.send, sk.fwdDone, &sk.delay, &sk.lead)
 	}
+	// An announcement over music must not move the music's times.
+	rt := r.routes[routeID].route
+	follows := rt.Transient && !rt.Aligns
 	sub := src.hub.subscribe(&r.routes[routeID].samples)
-	if err := sk.mixer.AddInput(routeID, sub.ch, volume); err != nil {
+	if err := sk.mixer.AddTimedInput(routeID, sub.ch, volume, follows); err != nil {
 		src.hub.unsubscribe(sub)
 		r.log.Error("link route", "route", routeID, "sink", sk.id, "err", err)
 		return
@@ -571,8 +610,26 @@ func (r *Router) unlink(sk *sink, routeID string) {
 	}
 }
 
+// send hands a buffer to the sink, or drops it when the sink is behind.
+func (sk *sink) send(buf audio.Timed) {
+	if sk.timed != nil {
+		select {
+		case sk.timed <- buf:
+		default:
+		}
+		return
+	}
+	select {
+	case sk.ch <- buf.Samples:
+	default:
+	}
+}
+
 // forward copies mixed audio to a sink without ever blocking the mixer.
-func forward(in <-chan []float32, out chan<- []float32, done chan<- struct{}, delay *atomic.Int64) {
+// With a lead, each buffer goes on at once, saying when it is to be heard:
+// lead after its time on the source's clock. Otherwise it is held back by
+// delay and goes on without a time.
+func forward(in <-chan audio.Timed, out func(audio.Timed), done chan<- struct{}, delay, lead *atomic.Int64) {
 	defer close(done)
 	type held struct {
 		buf []float32
@@ -582,12 +639,7 @@ func forward(in <-chan []float32, out chan<- []float32, done chan<- struct{}, de
 	timer := time.NewTimer(time.Hour)
 	timer.Stop()
 	defer timer.Stop()
-	send := func(buf []float32) {
-		select {
-		case out <- buf:
-		default:
-		}
-	}
+	send := func(buf []float32) { out(audio.Timed{Samples: buf}) }
 	for {
 		var wait <-chan time.Time
 		if len(queue) > 0 {
@@ -605,9 +657,18 @@ func forward(in <-chan []float32, out chan<- []float32, done chan<- struct{}, de
 				default:
 				}
 			}
+			if l := time.Duration(lead.Load()); l > 0 && !buf.At.IsZero() {
+				// Anything still held was meant to play before this.
+				for _, h := range queue {
+					send(h.buf)
+				}
+				queue = nil
+				out(audio.Timed{Samples: buf.Samples, At: buf.At.Add(l)})
+				continue
+			}
 			d := time.Duration(delay.Load())
 			if d <= 0 && len(queue) == 0 {
-				send(buf)
+				send(buf.Samples)
 				continue
 			}
 			// Held audio keeps its order: a buffer is never due
@@ -620,7 +681,7 @@ func forward(in <-chan []float32, out chan<- []float32, done chan<- struct{}, de
 			if len(queue) >= maxHeld {
 				queue = queue[1:] // far behind: drop the oldest
 			}
-			queue = append(queue, held{buf, due})
+			queue = append(queue, held{buf.Samples, due})
 		case <-wait:
 			now := time.Now()
 			for len(queue) > 0 && !queue[0].due.After(now) {
@@ -658,7 +719,7 @@ func (r *Router) SetSinkDelay(id string, d time.Duration) {
 		r.delays[id] = d
 	}
 	if sk := r.sinks[id]; sk != nil {
-		sk.delay.Store(int64(d + sk.align))
+		r.setTiming(sk)
 	}
 }
 
@@ -666,7 +727,9 @@ func (r *Router) SetSinkDelay(id string, d time.Duration) {
 // turn audio into sound, such as the two seconds an AirPlay speaker
 // buffers. Destinations that play the same source are then lined up: each
 // one with a known latency is held back by what the slowest of them is
-// behind it, on top of its SetSinkDelay. known false forgets the latency;
+// behind it, on top of its SetSinkDelay. One registered with
+// RegisterTimedSink is told when to play instead of being held back, which
+// lines it up exactly. known false forgets the latency;
 // such a destination is neither held back nor waited for. Like the delay,
 // it may be set before the sink registers.
 func (r *Router) SetSinkLatency(id string, d time.Duration, known bool) {

@@ -4,9 +4,12 @@ import (
 	"errors"
 	"io"
 	"log/slog"
+	"math"
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/yeixio/air-mixer/internal/audio"
 )
 
 func newTestRouter(t *testing.T) *Router {
@@ -670,4 +673,214 @@ func TestSinksAreLinedUpByLatency(t *testing.T) {
 	check("switched off", nil)
 	r.SetAutoAlign(true)
 	check("switched on again", map[string]time.Duration{"loc": 1950 * time.Millisecond})
+}
+
+func TestTimedSinksAreToldWhenToPlay(t *testing.T) {
+	r := newTestRouter(t)
+	src := sourceFor(r, "s1", "radio")
+	air, loc := make(chan audio.Timed, 64), make(chan audio.Timed, 64)
+	r.RegisterTimedSink("air", "airplay", air)
+	r.RegisterTimedSink("loc", "local", loc)
+	cast := sinkFor(r, "cast", "cast")
+	r.SetSinkLatency("air", 2*time.Second, true)
+	r.SetSinkLatency("loc", 50*time.Millisecond, true)
+	r.SetSinkDelay("loc", 30*time.Millisecond)
+	if err := r.AddRoute(route("r1", "radio", "airplay", "local", "cast")); err != nil {
+		t.Fatal(err)
+	}
+	next := func(ch chan audio.Timed) audio.Timed {
+		t.Helper()
+		select {
+		case b := <-ch:
+			return b
+		case <-time.After(2 * time.Second):
+			t.Fatal("timed out waiting for audio")
+			return audio.Timed{}
+		}
+	}
+
+	// Nothing is held back: both get the buffer at once, with the time
+	// the slow speaker can make. The local one adds its own delay.
+	sent := time.Now()
+	src <- []float32{0.1, 0.1}
+	a, l := next(air), next(loc)
+	recv(t, cast)
+	if d := time.Since(sent); d > 200*time.Millisecond {
+		t.Fatalf("timed sinks took %v, want no holding back", d)
+	}
+	if d := a.At.Sub(sent); d < 2*time.Second || d > 2200*time.Millisecond {
+		t.Errorf("the slow speaker plays %v after the audio came in, want its 2s", d)
+	}
+	if d := l.At.Sub(a.At); d != 30*time.Millisecond {
+		t.Errorf("the local speaker plays %v after the slow one, want only its own 30ms", d)
+	}
+	if got := r.SinkAlignment("loc"); got != 1950*time.Millisecond {
+		t.Errorf("alignment of the local speaker = %v", got)
+	}
+
+	// The next buffer follows on exactly, on both.
+	src <- []float32{0.2, 0.2, 0.2, 0.2}
+	a2, l2 := next(air), next(loc)
+	if d := a2.At.Sub(a.At) - audio.FramesDuration(1); d.Abs() > time.Microsecond {
+		t.Errorf("second buffer is a frame and %v after the first, want one frame", d)
+	}
+	if d := l2.At.Sub(a2.At); d != 30*time.Millisecond {
+		t.Errorf("second buffer: local %v after the slow one", d)
+	}
+
+	// On its own a speaker plays after its own latency.
+	if err := r.UpdateRoute(route("r1", "radio", "local")); err != nil {
+		t.Fatal(err)
+	}
+	sent = time.Now()
+	src <- []float32{0.3, 0.3}
+	if d := next(loc).At.Sub(sent); d < 0 || d > 250*time.Millisecond {
+		t.Errorf("alone, the local speaker plays %v after the audio came in, want its 80ms", d)
+	}
+
+	// With lining up off, buffers carry no time and its delay holds it.
+	r.SetAutoAlign(false)
+	sent = time.Now()
+	src <- []float32{0.4, 0.4}
+	b := next(loc)
+	if !b.At.IsZero() {
+		t.Errorf("lining up is off but the buffer has a time")
+	}
+	if d := time.Since(sent); d < 30*time.Millisecond {
+		t.Errorf("held back %v, want its 30ms", d)
+	}
+}
+
+// TestTimedSinksPlayTogether runs real audio through the router to two
+// outputs with different latencies and device buffers, and checks that
+// both would be heard at the same moment.
+func TestTimedSinksPlayTogether(t *testing.T) {
+	if testing.Short() {
+		t.Skip("takes three seconds of real time")
+	}
+	r := newTestRouter(t)
+	src := sourceFor(r, "s1", "radio")
+	type output struct {
+		latency time.Duration
+		pull    int
+		in      chan audio.Timed
+		play    *audio.Playout
+		// heard maps a frame of the signal to when it would be heard,
+		// in nanoseconds since start.
+		heard map[int]time.Duration
+	}
+	outs := []*output{
+		{latency: 50 * time.Millisecond, pull: 256},
+		{latency: 150 * time.Millisecond, pull: 1024},
+	}
+	for i, o := range outs {
+		id := string(rune('a' + i))
+		o.in = make(chan audio.Timed, 256)
+		o.play = audio.NewPlayout(0, 0).FollowDevice().SetLatency(o.latency)
+		o.heard = make(map[int]time.Duration)
+		r.RegisterTimedSink(id, id, o.in)
+		r.SetSinkLatency(id, o.latency+audio.TimedMargin, true)
+	}
+	if err := r.AddRoute(route("r1", "radio", "a", "b")); err != nil {
+		t.Fatal(err)
+	}
+
+	const step = 1.0 / (1 << 21) // frame i of the signal is (i+1)*step
+	const chunk = audio.SampleRate / 100
+	start := time.Now()
+	stop := make(chan struct{})
+	var wg sync.WaitGroup
+	for _, o := range outs {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			tick := time.NewTicker(2 * time.Millisecond)
+			defer tick.Stop()
+			dst := make([]float32, o.pull*audio.Channels)
+			pulled := 0
+			for {
+				select {
+				case <-stop:
+					return
+				case b := <-o.in:
+					o.play.PushAt(b.Samples, b.At)
+					continue
+				case <-tick.C:
+				}
+				for len(o.in) > 0 {
+					b := <-o.in
+					o.play.PushAt(b.Samples, b.At)
+				}
+				// The device takes audio by its own steady clock.
+				for due := audio.Frames(time.Since(start)); pulled+o.pull <= due; pulled += o.pull {
+					at := audio.FramesDuration(int64(pulled))
+					o.play.FillAt(dst, start.Add(at))
+					for j := 0; j < o.pull; j += 32 {
+						if v := dst[2*j]; v != 0 {
+							frame := int(math.Round(float64(v)/step)) - 1
+							o.heard[frame] = at + audio.FramesDuration(int64(j)) + o.latency
+						}
+					}
+				}
+			}
+		}()
+	}
+
+	// The source sends 10 ms buffers, paced by a ticker like a real one.
+	tick := time.NewTicker(10 * time.Millisecond)
+	sent := 0
+	for time.Since(start) < 3*time.Second {
+		<-tick.C
+		for due := audio.Frames(time.Since(start)); sent+chunk <= due; sent += chunk {
+			buf := make([]float32, chunk*audio.Channels)
+			for i := range chunk {
+				v := float32(sent+i+1) * step
+				buf[2*i], buf[2*i+1] = v, v
+			}
+			src <- buf
+		}
+	}
+	tick.Stop()
+	close(stop)
+	wg.Wait()
+
+	// Compare when the same frames were heard on both, after a second to
+	// settle. Frames were sampled every 32, on different grids, so look
+	// for the nearest one on the other output.
+	var sum, worst time.Duration
+	n := 0
+	for frame, a := range outs[0].heard {
+		if frame < audio.SampleRate {
+			continue
+		}
+		for near := frame - 16; near <= frame+16; near++ {
+			b, ok := outs[1].heard[near]
+			if !ok {
+				continue
+			}
+			d := a - b + audio.FramesDuration(int64(near-frame))
+			sum += d
+			worst = max(worst, d.Abs())
+			n++
+			break
+		}
+	}
+	for i, o := range outs {
+		if s := o.play.Slip(); s != 0 {
+			// The machine was too busy to get audio to an output in
+			// time, which this test is not about.
+			t.Skipf("output %d played %v late on purpose", i, s)
+		}
+	}
+	if n < 500 {
+		t.Fatalf("only %d frames were heard on both outputs", n)
+	}
+	if mean := sum / time.Duration(n); mean.Abs() > 2*time.Millisecond || worst > 5*time.Millisecond {
+		t.Errorf("the outputs are %v apart on average and %v at worst, want them together", mean, worst)
+	}
+	for i, o := range outs {
+		if s := o.play.Slip(); s != 0 {
+			t.Logf("output %d slipped %v", i, s)
+		}
+	}
 }
