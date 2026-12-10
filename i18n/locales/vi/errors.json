@@ -54,5 +54,9 @@
   "scene_empty": "Không có loa nào để lưu vào cảnh",
   "sleep_range": "minutes phải nằm trong khoảng từ 0 đến {{max}}; 0 sẽ tắt hẹn giờ ngủ",
   "schedule_invalid": "time phải là giờ trong ngày như 07:30, và days phải là các số từ 0 (Chủ nhật) đến 6 (Thứ bảy)",
-  "click_needs_speakers": "hãy chọn ít nhất một loa để phát tiếng tích"
+  "click_needs_speakers": "hãy chọn ít nhất một loa để phát tiếng tích",
+  "pairing_not_supported": "chỉ loa AirPlay 2 mới ghép đôi bằng mã",
+  "pairing_not_started": "loa không còn hiện mã; hãy bắt đầu ghép đôi lại",
+  "pairing_wrong_code": "loa không chấp nhận mã đó",
+  "pairing_failed": "ghép đôi thất bại: {{detail}}"
 }

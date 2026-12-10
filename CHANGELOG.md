@@ -10,6 +10,16 @@ generated from its pull requests.
 
 ### Added
 
+- Pairing with a code for AirPlay 2 speakers. An Apple TV refuses a
+  sender it hasn't been paired with, whatever its "Allow Access" setting.
+  Such a speaker now shows a "Pair" button: the TV displays a four-digit
+  code, you type it into Air-Mixer once, and the keys the two swap are
+  kept with the speaker and used on every connect. They never leave the
+  server. Over the API: `POST`, `PUT`, `GET` and `DELETE
+  /api/clients/{id}/pairing`. A speaker waiting to be paired is no longer
+  retried every few seconds, and says what it needs instead of telling
+  you to change a setting that doesn't help.
+
 - Speakers that play the same source are lined up by themselves where
   Air-Mixer knows how late each plays: AirPlay, AirPlay 2, local and
   PulseAudio outputs. The quicker ones are held back to meet the slowest,

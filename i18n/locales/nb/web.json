@@ -300,5 +300,18 @@
     "failed": "Kunne ikke spille av klikket",
     "delayFailed": "Kunne ikke endre forsinkelsen",
     "auto": "Holdes allerede automatisk tilbake {{ms}} ms for å passe til tregere høyttalere. Forsinkelsen her kommer i tillegg."
+  },
+  "pair": {
+    "button": "Koble sammen",
+    "needed": "Denne høyttaleren ber om en kode første gang. Koble den sammen for å spille her.",
+    "title": "Koble sammen med {{name}}",
+    "what": "Høyttaleren viser en firesifret kode på skjermen. Skriv den her. Dette gjøres bare én gang.",
+    "asking": "Ber høyttaleren vise en kode…",
+    "code": "Kode",
+    "submit": "Koble sammen",
+    "again": "Vis en ny kode",
+    "done": "Koblet sammen med {{name}}",
+    "failed": "Kunne ikke koble sammen",
+    "wrong": "Den koden ble ikke godtatt. Høyttaleren viser en ny."
   }
 }

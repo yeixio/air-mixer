@@ -18,6 +18,14 @@ var migrations = []func(context.Context, *sql.Tx) error{
 	migrateScenes,
 	migrateClientSleep,
 	migrateSceneSchedule,
+	migrateClientPairing,
+}
+
+// migrateClientPairing adds the keys a speaker and Air-Mixer swapped when
+// they were paired with a code.
+func migrateClientPairing(ctx context.Context, tx *sql.Tx) error {
+	_, err := tx.ExecContext(ctx, `ALTER TABLE clients ADD COLUMN pairing TEXT NOT NULL DEFAULT ''`)
+	return err
 }
 
 // migrateSceneSchedule adds the time of day a scene turns itself on.

@@ -54,5 +54,9 @@
   "scene_empty": "Nie ma głośników do zapisania w scenie",
   "sleep_range": "minutes musi mieścić się między 0 a {{max}}; 0 wyłącza wyłącznik czasowy",
   "schedule_invalid": "time musi być godziną, np. 07:30, a days liczbami od 0 (niedziela) do 6 (sobota)",
-  "click_needs_speakers": "wybierz co najmniej jeden głośnik, na którym ma być odtwarzane tykanie"
+  "click_needs_speakers": "wybierz co najmniej jeden głośnik, na którym ma być odtwarzane tykanie",
+  "pairing_not_supported": "tylko głośniki AirPlay 2 paruje się kodem",
+  "pairing_not_started": "głośnik nie pokazuje już kodu; zacznij parowanie od nowa",
+  "pairing_wrong_code": "głośnik nie przyjął tego kodu",
+  "pairing_failed": "parowanie nie powiodło się: {{detail}}"
 }

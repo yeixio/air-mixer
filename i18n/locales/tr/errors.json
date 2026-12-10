@@ -54,5 +54,9 @@
   "scene_empty": "Sahneye kaydedilecek hoparlör yok",
   "sleep_range": "minutes 0 ile {{max}} arasında olmalıdır; 0 uyku zamanlayıcısını kapatır",
   "schedule_invalid": "time 07:30 gibi bir saat, days ise 0 (Pazar) ile 6 (Cumartesi) arasında sayılar olmalıdır",
-  "click_needs_speakers": "tık sesinin çalınacağı en az bir hoparlör seçin"
+  "click_needs_speakers": "tık sesinin çalınacağı en az bir hoparlör seçin",
+  "pairing_not_supported": "yalnızca AirPlay 2 hoparlörler kodla eşlenir",
+  "pairing_not_started": "hoparlör artık kod göstermiyor; eşlemeyi yeniden başlat",
+  "pairing_wrong_code": "hoparlör bu kodu kabul etmedi",
+  "pairing_failed": "eşleme başarısız oldu: {{detail}}"
 }

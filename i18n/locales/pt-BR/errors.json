@@ -54,5 +54,9 @@
   "scene_empty": "Não há caixas de som para salvar na cena",
   "sleep_range": "minutes deve estar entre 0 e {{max}}; 0 desativa o timer de desligamento",
   "schedule_invalid": "time deve ser um horário como 07:30, e days devem ser números de 0 (domingo) a 6 (sábado)",
-  "click_needs_speakers": "escolha pelo menos um alto-falante para tocar o clique"
+  "click_needs_speakers": "escolha pelo menos um alto-falante para tocar o clique",
+  "pairing_not_supported": "só alto-falantes AirPlay 2 são pareados com um código",
+  "pairing_not_started": "o alto-falante não está mais mostrando um código; inicie o pareamento de novo",
+  "pairing_wrong_code": "o alto-falante não aceitou esse código",
+  "pairing_failed": "o pareamento falhou: {{detail}}"
 }

@@ -54,5 +54,9 @@
   "scene_empty": "Aucune enceinte à enregistrer dans la scène",
   "sleep_range": "minutes doit être compris entre 0 et {{max}} ; 0 désactive la minuterie de sommeil",
   "schedule_invalid": "time doit être une heure de la journée comme 07:30, et days des nombres de 0 (dimanche) à 6 (samedi)",
-  "click_needs_speakers": "choisissez au moins une enceinte sur laquelle jouer le clic"
+  "click_needs_speakers": "choisissez au moins une enceinte sur laquelle jouer le clic",
+  "pairing_not_supported": "seules les enceintes AirPlay 2 se jumellent avec un code",
+  "pairing_not_started": "l'enceinte n'affiche plus de code ; relancez le jumelage",
+  "pairing_wrong_code": "l'enceinte n'a pas accepté ce code",
+  "pairing_failed": "échec du jumelage : {{detail}}"
 }

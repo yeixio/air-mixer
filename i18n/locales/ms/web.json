@@ -299,5 +299,18 @@
     "failed": "Tidak dapat memainkan bunyi klik",
     "delayFailed": "Tidak dapat menukar lengahan",
     "auto": "Sudah ditahan secara automatik {{ms}} ms supaya sepadan dengan pembesar suara yang lebih perlahan. Lengahan di sini ditambah kepada itu."
+  },
+  "pair": {
+    "button": "Gandingkan",
+    "needed": "Pembesar suara ini meminta kod pada kali pertama. Gandingkan untuk memainkan di sini.",
+    "title": "Gandingkan dengan {{name}}",
+    "what": "Pembesar suara memaparkan kod empat digit pada skrinnya. Taip di sini. Ini dilakukan sekali sahaja.",
+    "asking": "Meminta pembesar suara memaparkan kod…",
+    "code": "Kod",
+    "submit": "Gandingkan",
+    "again": "Paparkan kod baharu",
+    "done": "Digandingkan dengan {{name}}",
+    "failed": "Tidak dapat menggandingkan",
+    "wrong": "Kod itu tidak diterima. Pembesar suara memaparkan kod baharu."
   }
 }

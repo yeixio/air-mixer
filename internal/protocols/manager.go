@@ -37,6 +37,9 @@ type Status struct {
 	Kind     string `json:"kind"` // "server" or "client"
 	State    string `json:"state"`
 	Error    string `json:"error,omitempty"`
+	// NeedsPairing is set for a client whose device wants to be paired
+	// with before it plays.
+	NeedsPairing bool `json:"needs_pairing,omitempty"`
 	// NowPlaying is what a server is playing, when it knows.
 	NowPlaying *NowPlaying `json:"now_playing,omitempty"`
 }
@@ -234,6 +237,11 @@ func (m *Manager) connect(ctx context.Context, a *adapter) bool {
 		if ctx.Err() != nil {
 			return false
 		}
+		if errors.Is(err, ErrPairingRequired) {
+			a.set(StateFailed, err)
+			m.log.Warn("client needs pairing", "id", c.ID(), "err", err)
+			return false
+		}
 		if errors.Is(err, ErrUnsupportedDevice) {
 			a.set(StateFailed, err)
 			m.log.Error("client cannot be used", "id", c.ID(), "err", err)
@@ -355,6 +363,7 @@ func (m *Manager) Status() []Status {
 		st.State = a.state
 		if a.err != nil {
 			st.Error = a.err.Error()
+			st.NeedsPairing = errors.Is(a.err, ErrPairingRequired)
 		}
 		a.mu.Unlock()
 		if st.State == "" {

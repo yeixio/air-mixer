@@ -300,5 +300,18 @@
     "failed": "Nem sikerült lejátszani a kattogást",
     "delayFailed": "Nem sikerült módosítani a késleltetést",
     "auto": "Már automatikusan {{ms}} ms-mal késleltetve van, hogy a lassabb hangszórókhoz igazodjon. Az itteni késleltetés ehhez adódik hozzá."
+  },
+  "pair": {
+    "button": "Párosítás",
+    "needed": "Ez a hangszóró első alkalommal kódot kér. Párosítsd, hogy itt játszhass le.",
+    "title": "Párosítás ezzel: {{name}}",
+    "what": "A hangszóró négyjegyű kódot mutat a képernyőjén. Írd be ide. Ezt csak egyszer kell megtenni.",
+    "asking": "Kód kérése a hangszórótól…",
+    "code": "Kód",
+    "submit": "Párosítás",
+    "again": "Új kód mutatása",
+    "done": "Párosítva ezzel: {{name}}",
+    "failed": "Nem sikerült párosítani",
+    "wrong": "Ezt a kódot nem fogadta el. A hangszóró újat mutat."
   }
 }

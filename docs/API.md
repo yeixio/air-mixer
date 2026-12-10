@@ -219,14 +219,32 @@ the speaker drops off and comes back.
 
 An `airplay2` client is **experimental** and has not been tried on
 Apple hardware yet. It plays on receivers that refuse classic AirPlay,
-such as HomePods and recent Apple TVs: it pairs with HomeKit's transient
-pairing (the receiver must allow "Anyone on the same network", without a
-password), encrypts the RTSP connection with ChaCha20-Poly1305, and sends
+such as HomePods and recent Apple TVs. A receiver that allows it is
+paired with silently (HomeKit's transient pairing). One that doesn't,
+which Apple TVs don't whatever their "Allow Access" setting, shows a
+four-digit code once: see pairing below. Either way the RTSP connection
+is encrypted with ChaCha20-Poly1305, and it sends
 ALAC audio as a realtime stream, each packet sealed with the session key.
 It uses NTP timing, so receivers that only accept PTP, such as
 shairport-sync's AirPlay 2 mode, do not play; those speak classic AirPlay
-anyway. A receiver that wants a PIN fails with "refused transient
-pairing". Please report what works with the device report form.
+anyway. Please report what works with the device report form.
+
+**Pairing with a code.** A speaker that wants one goes to `failed` with
+`"needs_pairing": true` in `GET /api/status`, and is not retried until it
+is paired:
+
+| Method | Path | Body | Description |
+|--------|------|------|-------------|
+| POST | `/api/clients/{id}/pairing` | | Makes the speaker show its code, for three minutes; again for a new code |
+| PUT | `/api/clients/{id}/pairing` | `{"code": "1234"}` | Pairs with the code shown, and connects the speaker; returns the client |
+| GET | `/api/clients/{id}/pairing` | | `waiting` (a code is showing, `until`) and `paired` |
+| DELETE | `/api/clients/{id}/pairing` | | Forgets the pairing, and gives up one in progress |
+
+A wrong code answers `pairing_wrong_code` and ends that pairing; start
+again for a new code. The keys the two swap are stored with the speaker
+and stand in for the code from then on. They are never returned: a
+client only says `"paired": true`. Editing a speaker keeps them. The web
+UI shows a "Pair" button on a speaker that needs it.
 
 A `cast` client plays on a Google Cast device (Chromecast, Nest and
 Google Home speakers, speaker groups, TVs with Chromecast built in). It

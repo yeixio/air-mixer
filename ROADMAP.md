@@ -48,7 +48,7 @@ each output plays a touch faster or slower to stay on it.
 
 | Feature | Size | Notes |
 |---------|------|-------|
-| AirPlay 2 output, beyond experimental | L | The `airplay2` output does transient pairing, the encrypted channel and realtime audio with NTP timing. Still to do: confirm it on HomePods and Apple TVs, PTP timing (needed by some receivers), PIN pairing for receivers that require it, and buffered audio for multi-room sync. |
+| AirPlay 2 output, beyond experimental | L | The `airplay2` output does transient pairing, the encrypted channel and realtime audio with NTP timing. Receivers that ask for a code, such as Apple TVs, can be paired with from the web UI. Still to do: confirm it on HomePods and Apple TVs, PTP timing (needed by some receivers), and buffered audio for multi-room sync. |
 | First-run setup | M | On an empty install, find every speaker on the network, let the user tick the ones to add, and create one AirPlay source. |
 | Per-speaker tone and loudness | M | Bass, treble and a level trim per speaker, and stereo pairs from two mono speakers. |
 | Intercom and paging | M | Talk to chosen rooms from the web UI, on top of the announcement ducking, and a text-to-speech call that needs no Home Assistant. |

@@ -54,5 +54,9 @@
   "scene_empty": "Nejsou žádné reproduktory, které by šlo do scény uložit",
   "sleep_range": "minutes musí být mezi 0 a {{max}}; 0 časovač vypnutí zruší",
   "schedule_invalid": "time musí být čas dne, například 07:30, a days musí být čísla od 0 (neděle) do 6 (sobota)",
-  "click_needs_speakers": "vyberte alespoň jeden reproduktor, na kterém se má tikání přehrát"
+  "click_needs_speakers": "vyberte alespoň jeden reproduktor, na kterém se má tikání přehrát",
+  "pairing_not_supported": "kódem se párují jen reproduktory AirPlay 2",
+  "pairing_not_started": "reproduktor už kód nezobrazuje; spusťte párování znovu",
+  "pairing_wrong_code": "reproduktor tento kód nepřijal",
+  "pairing_failed": "párování selhalo: {{detail}}"
 }

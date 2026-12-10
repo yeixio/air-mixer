@@ -54,5 +54,9 @@
   "scene_empty": "장면에 저장할 스피커가 없습니다",
   "sleep_range": "minutes는 0에서 {{max}} 사이여야 합니다. 0은 취침 타이머를 끕니다",
   "schedule_invalid": "time은 07:30과 같은 시간이어야 하고 days는 0(일요일)부터 6(토요일)까지의 숫자여야 합니다",
-  "click_needs_speakers": "클릭 소리를 재생할 스피커를 하나 이상 선택하세요"
+  "click_needs_speakers": "클릭 소리를 재생할 스피커를 하나 이상 선택하세요",
+  "pairing_not_supported": "AirPlay 2 스피커만 코드로 페어링합니다",
+  "pairing_not_started": "스피커가 더 이상 코드를 표시하지 않습니다. 페어링을 다시 시작하세요",
+  "pairing_wrong_code": "스피커가 그 코드를 받아들이지 않았습니다",
+  "pairing_failed": "페어링 실패: {{detail}}"
 }

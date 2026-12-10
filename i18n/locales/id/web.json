@@ -299,5 +299,18 @@
     "failed": "Tidak dapat memutar bunyi klik",
     "delayFailed": "Tidak dapat mengubah jeda",
     "auto": "Sudah ditahan otomatis {{ms}} md agar sesuai dengan speaker yang lebih lambat. Jeda di sini ditambahkan ke angka itu."
+  },
+  "pair": {
+    "button": "Pasangkan",
+    "needed": "Speaker ini meminta kode saat pertama kali. Pasangkan untuk memutar di sini.",
+    "title": "Pasangkan dengan {{name}}",
+    "what": "Speaker menampilkan kode empat digit di layarnya. Ketik di sini. Ini hanya dilakukan sekali.",
+    "asking": "Meminta speaker menampilkan kode…",
+    "code": "Kode",
+    "submit": "Pasangkan",
+    "again": "Tampilkan kode baru",
+    "done": "Dipasangkan dengan {{name}}",
+    "failed": "Tidak dapat memasangkan",
+    "wrong": "Kode itu tidak diterima. Speaker menampilkan kode baru."
   }
 }

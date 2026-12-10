@@ -302,5 +302,18 @@
     "failed": "Nie udało się odtworzyć tykania",
     "delayFailed": "Nie udało się zmienić opóźnienia",
     "auto": "Już automatycznie opóźniony o {{ms}} ms, aby dopasować się do wolniejszych głośników. Ustawione tu opóźnienie jest do tego dodawane."
+  },
+  "pair": {
+    "button": "Sparuj",
+    "needed": "Ten głośnik za pierwszym razem prosi o kod. Sparuj go, aby tu odtwarzać.",
+    "title": "Sparuj z {{name}}",
+    "what": "Głośnik pokazuje na ekranie czterocyfrowy kod. Wpisz go tutaj. Robi się to tylko raz.",
+    "asking": "Proszę głośnik o pokazanie kodu…",
+    "code": "Kod",
+    "submit": "Sparuj",
+    "again": "Pokaż nowy kod",
+    "done": "Sparowano z {{name}}",
+    "failed": "Nie udało się sparować",
+    "wrong": "Ten kod nie został przyjęty. Głośnik pokazuje nowy."
   }
 }

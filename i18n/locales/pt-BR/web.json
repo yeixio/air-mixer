@@ -301,5 +301,18 @@
     "failed": "Não foi possível tocar o clique",
     "delayFailed": "Não foi possível mudar o atraso",
     "auto": "Já é atrasado automaticamente em {{ms}} ms para acompanhar alto-falantes mais lentos. O atraso daqui é somado a isso."
+  },
+  "pair": {
+    "button": "Parear",
+    "needed": "Este alto-falante pede um código na primeira vez. Pareie com ele para tocar aqui.",
+    "title": "Parear com {{name}}",
+    "what": "O alto-falante está mostrando um código de quatro dígitos na tela. Digite-o aqui. Isso só é feito uma vez.",
+    "asking": "Pedindo ao alto-falante que mostre um código…",
+    "code": "Código",
+    "submit": "Parear",
+    "again": "Mostrar um novo código",
+    "done": "Pareado com {{name}}",
+    "failed": "Não foi possível parear",
+    "wrong": "Esse código não foi aceito. O alto-falante está mostrando um novo."
   }
 }

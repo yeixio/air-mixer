@@ -264,6 +264,7 @@ func (f *factory) Client(c *db.Client) (protocols.Client, error) {
 			Latency:           time.Duration(cfg.LatencyMS) * time.Millisecond,
 			DisableEncryption: cfg.DisableEncryption,
 			AirPlay2:          c.Protocol == "airplay2",
+			Pairing:           storedPairing(c),
 			Logger:            f.log,
 		}), nil
 	case "local", "pulse":

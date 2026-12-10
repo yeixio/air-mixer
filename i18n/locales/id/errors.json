@@ -54,5 +54,9 @@
   "scene_empty": "Tidak ada speaker untuk disimpan dalam suasana",
   "sleep_range": "minutes harus antara 0 dan {{max}}; 0 mematikan timer tidur",
   "schedule_invalid": "time harus berupa waktu seperti 07:30, dan days harus berupa angka dari 0 (Minggu) hingga 6 (Sabtu)",
-  "click_needs_speakers": "pilih setidaknya satu speaker untuk memutar bunyi klik"
+  "click_needs_speakers": "pilih setidaknya satu speaker untuk memutar bunyi klik",
+  "pairing_not_supported": "hanya speaker AirPlay 2 yang dipasangkan dengan kode",
+  "pairing_not_started": "speaker tidak lagi menampilkan kode; mulai pemasangan lagi",
+  "pairing_wrong_code": "speaker tidak menerima kode itu",
+  "pairing_failed": "pemasangan gagal: {{detail}}"
 }

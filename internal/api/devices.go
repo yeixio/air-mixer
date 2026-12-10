@@ -257,6 +257,51 @@ func (a *API) setClientDelay(w http.ResponseWriter, r *http.Request) {
 	a.getClient(w, r)
 }
 
+// pairingState reports whether a speaker is paired or showing a code.
+func (a *API) pairingState(w http.ResponseWriter, r *http.Request) {
+	st, err := a.svc.PairingState(r.Context(), r.PathValue("id"))
+	if err != nil {
+		a.fail(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, st)
+}
+
+// startPairing makes a speaker show its pairing code.
+func (a *API) startPairing(w http.ResponseWriter, r *http.Request) {
+	st, err := a.svc.StartPairing(r.Context(), r.PathValue("id"))
+	if err != nil {
+		a.fail(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, st)
+}
+
+// finishPairing completes a pairing with the code the speaker shows:
+// {"code": "1234"}.
+func (a *API) finishPairing(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Code string `json:"code"`
+	}
+	if !decode(w, r, &req) {
+		return
+	}
+	if err := a.svc.FinishPairing(r.Context(), r.PathValue("id"), req.Code); err != nil {
+		a.fail(w, r, err)
+		return
+	}
+	a.getClient(w, r)
+}
+
+// unpair forgets a speaker's pairing, and gives up one in progress.
+func (a *API) unpair(w http.ResponseWriter, r *http.Request) {
+	if err := a.svc.Unpair(r.Context(), r.PathValue("id")); err != nil {
+		a.fail(w, r, err)
+		return
+	}
+	a.getClient(w, r)
+}
+
 // clickState reports the calibration click.
 func (a *API) clickState(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusOK, a.svc.ClickState())

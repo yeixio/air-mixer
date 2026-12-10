@@ -54,5 +54,9 @@
   "scene_empty": "No hay altavoces que guardar en la escena",
   "sleep_range": "minutes debe estar entre 0 y {{max}}; 0 desactiva el temporizador de apagado",
   "schedule_invalid": "time debe ser una hora del día como 07:30, y days deben ser números del 0 (domingo) al 6 (sábado)",
-  "click_needs_speakers": "elige al menos un altavoz para reproducir el clic"
+  "click_needs_speakers": "elige al menos un altavoz para reproducir el clic",
+  "pairing_not_supported": "solo los altavoces AirPlay 2 se emparejan con un código",
+  "pairing_not_started": "el altavoz ya no muestra un código; inicia el emparejamiento de nuevo",
+  "pairing_wrong_code": "el altavoz no aceptó ese código",
+  "pairing_failed": "el emparejamiento falló: {{detail}}"
 }

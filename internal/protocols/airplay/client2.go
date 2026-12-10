@@ -23,6 +23,7 @@ import (
 
 	"github.com/yeixio/air-mixer/internal/audio"
 	"github.com/yeixio/air-mixer/internal/audio/alac"
+	"github.com/yeixio/air-mixer/internal/protocols"
 )
 
 const (
@@ -40,9 +41,32 @@ const (
 	compressionALAC = 2
 )
 
-// ErrPairingRefused means the receiver wants a PIN or a HomeKit owner,
-// rather than accepting transient pairing.
-var ErrPairingRefused = errors.New("airplay2: the receiver refused transient pairing; allow \"Anyone on the same network\" in its AirPlay settings")
+// ErrPairingRefused means the receiver does not take transient pairing:
+// it wants to be paired with first, with the code it shows. Apple TVs do,
+// whatever their "Allow Access" setting.
+var ErrPairingRefused = fmt.Errorf("airplay2: the receiver wants to be paired with first, with a code it shows: %w", protocols.ErrPairingRequired)
+
+// pairingPost returns a function that sends one pairing message to path
+// and returns the answer. hkp is the pairing kind: 4 for transient, 3 for
+// pairing with a code.
+func pairingPost(request func(method, uri string, h textproto.MIMEHeader, body []byte) (*response, error), path, hkp string) func([]byte) ([]byte, error) {
+	return func(body []byte) ([]byte, error) {
+		h := textproto.MIMEHeader{}
+		h.Set("Content-Type", "application/octet-stream")
+		h.Set("X-Apple-HKP", hkp)
+		resp, err := request("POST", path, h, body)
+		if err != nil {
+			return nil, err
+		}
+		switch resp.StatusCode {
+		case 200:
+			return resp.Body, nil
+		case 401, 403, 470:
+			return nil, ErrPairingRefused
+		}
+		return nil, fmt.Errorf("airplay2: %s answered %d %s", strings.TrimPrefix(path, "/"), resp.StatusCode, resp.Reason)
+	}
+}
 
 func (c *Client) connectAirPlay2(local, remote net.IP, sessionID uint32, addr string) error {
 	c.headers.Set("User-Agent", userAgent2)
@@ -55,22 +79,16 @@ func (c *Client) connectAirPlay2(local, remote net.IP, sessionID uint32, addr st
 		c.log.Debug("GET /info failed", "status", resp.StatusCode)
 	}
 
-	secret, err := pairTransient(func(body []byte) ([]byte, error) {
-		h := textproto.MIMEHeader{}
-		h.Set("Content-Type", "application/octet-stream")
-		h.Set("X-Apple-HKP", "4")
-		resp, err := c.request("POST", "/pair-setup", h, body)
-		if err != nil {
-			return nil, err
-		}
-		switch resp.StatusCode {
-		case 200:
-			return resp.Body, nil
-		case 401, 403, 470:
-			return nil, ErrPairingRefused
-		}
-		return nil, fmt.Errorf("airplay2: pair-setup answered %d %s", resp.StatusCode, resp.Reason)
-	}, rand.Reader)
+	// A receiver that was paired with by code is shown that pairing;
+	// any other is asked for transient pairing. Either way the two end
+	// up with a secret, 32 bytes or more, that keys everything after.
+	var secret []byte
+	var err error
+	if c.opts.Pairing.Valid() {
+		secret, err = pairVerify(pairingPost(c.request, "/pair-verify", "3"), c.opts.Pairing, rand.Reader)
+	} else {
+		secret, err = pairTransient(pairingPost(c.request, "/pair-setup", "4"), rand.Reader)
+	}
 	if err != nil {
 		return err
 	}

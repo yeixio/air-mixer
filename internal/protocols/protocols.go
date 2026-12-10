@@ -116,4 +116,8 @@ var (
 	// not fix, such as a device that needs a protocol version Air-Mixer
 	// does not speak.
 	ErrUnsupportedDevice = errors.New("unsupported device")
+	// ErrPairingRequired is wrapped by Connect errors from a device that
+	// wants to be paired with first, such as an Apple TV that shows a
+	// code. Retrying will not fix it; pairing will.
+	ErrPairingRequired = errors.New("pairing required")
 )

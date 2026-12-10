@@ -300,5 +300,18 @@
     "failed": "Couldn't play the tick",
     "delayFailed": "Couldn't change the delay",
     "auto": "Already held back {{ms}} ms automatically, to match slower speakers. The delay here is added to that."
+  },
+  "pair": {
+    "button": "Pair",
+    "needed": "This speaker asks for a code the first time. Pair with it to play here.",
+    "title": "Pair with {{name}}",
+    "what": "The speaker is showing a four-digit code on its screen. Type it here. You only do this once.",
+    "asking": "Asking the speaker to show a code…",
+    "code": "Code",
+    "submit": "Pair",
+    "again": "Show a new code",
+    "done": "Paired with {{name}}",
+    "failed": "Couldn't pair",
+    "wrong": "That code wasn't accepted. The speaker is showing a new one."
   }
 }
