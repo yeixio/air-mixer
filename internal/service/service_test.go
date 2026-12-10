@@ -77,7 +77,7 @@ func (f *fakeFactory) Server(v *db.Server) (protocols.Server, error) {
 }
 
 func (f *fakeFactory) Client(v *db.Client) (protocols.Client, error) {
-	if v.Protocol != "fake" {
+	if v.Protocol != "fake" && v.Protocol != "airplay2" {
 		return nil, invalid("unsupported client protocol %q", v.Protocol)
 	}
 	f.mu.Lock()

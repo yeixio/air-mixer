@@ -300,5 +300,18 @@
     "failed": "Det gick inte att spela upp klicket",
     "delayFailed": "Det gick inte att ändra fördröjningen",
     "auto": "Hålls redan automatiskt tillbaka {{ms}} ms för att passa långsammare högtalare. Fördröjningen här läggs ovanpå."
+  },
+  "pair": {
+    "button": "Parkoppla",
+    "needed": "Den här högtalaren ber om en kod första gången. Parkoppla den för att spela här.",
+    "title": "Parkoppla med {{name}}",
+    "what": "Högtalaren visar en fyrsiffrig kod på sin skärm. Skriv den här. Det görs bara en gång.",
+    "asking": "Ber högtalaren visa en kod…",
+    "code": "Kod",
+    "submit": "Parkoppla",
+    "again": "Visa en ny kod",
+    "done": "Parkopplad med {{name}}",
+    "failed": "Det gick inte att parkoppla",
+    "wrong": "Den koden godtogs inte. Högtalaren visar en ny."
   }
 }

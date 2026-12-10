@@ -302,5 +302,18 @@
     "failed": "Tikání se nepodařilo přehrát",
     "delayFailed": "Zpoždění se nepodařilo změnit",
     "auto": "Už je automaticky zpožděn o {{ms}} ms, aby odpovídal pomalejším reproduktorům. Zdejší zpoždění se k tomu přičítá."
+  },
+  "pair": {
+    "button": "Spárovat",
+    "needed": "Tento reproduktor poprvé žádá o kód. Spárujte ho, aby zde mohl hrát.",
+    "title": "Spárovat s {{name}}",
+    "what": "Reproduktor zobrazuje na obrazovce čtyřmístný kód. Napište ho sem. Dělá se to jen jednou.",
+    "asking": "Žádám reproduktor o zobrazení kódu…",
+    "code": "Kód",
+    "submit": "Spárovat",
+    "again": "Zobrazit nový kód",
+    "done": "Spárováno s {{name}}",
+    "failed": "Spárování se nezdařilo",
+    "wrong": "Tento kód nebyl přijat. Reproduktor zobrazuje nový."
   }
 }

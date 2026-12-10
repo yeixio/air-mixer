@@ -44,8 +44,9 @@ AirPlay 2 output, for HomePods and recent Apple TVs, is experimental.
 - **AirPlay sender.** Plays to AirPort Express, shairport-sync, most
   AV receivers and other classic AirPlay (RAOP) speakers.
 - **AirPlay 2 sender (experimental).** Plays to HomePods, Apple TVs and
-  other receivers that refuse classic AirPlay, using HomeKit's transient
-  pairing. Not yet tried on Apple hardware; reports are welcome.
+  other receivers that refuse classic AirPlay. An Apple TV shows a
+  four-digit code the first time; type it into the web UI once. Not yet
+  proven on Apple hardware; reports are welcome.
 - **Internet radio input.** Plays a station, a PLS, M3U or HLS playlist
   or an audio file from a URL for as long as it is on, reconnecting when
   the station drops. AAC, Ogg, Opus and FLAC go through ffmpeg, which the

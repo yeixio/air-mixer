@@ -54,5 +54,9 @@
   "scene_empty": "シーンに保存するスピーカーがありません",
   "sleep_range": "minutes は 0 から {{max}} の間で指定してください。0 でスリープタイマーをオフにします",
   "schedule_invalid": "time は 07:30 のような時刻、days は 0（日曜）から 6（土曜）の数値で指定してください",
-  "click_needs_speakers": "クリック音を鳴らすスピーカーを 1 台以上選んでください"
+  "click_needs_speakers": "クリック音を鳴らすスピーカーを 1 台以上選んでください",
+  "pairing_not_supported": "コードでペアリングできるのは AirPlay 2 スピーカーだけです",
+  "pairing_not_started": "スピーカーはもうコードを表示していません。ペアリングをやり直してください",
+  "pairing_wrong_code": "スピーカーがそのコードを受け付けませんでした",
+  "pairing_failed": "ペアリングに失敗しました: {{detail}}"
 }

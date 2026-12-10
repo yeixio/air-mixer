@@ -301,5 +301,18 @@
     "failed": "Impossible de lancer le clic",
     "delayFailed": "Impossible de changer le délai",
     "auto": "Déjà retardée automatiquement de {{ms}} ms pour s'accorder aux enceintes plus lentes. Le délai réglé ici s'y ajoute."
+  },
+  "pair": {
+    "button": "Jumeler",
+    "needed": "Cette enceinte demande un code la première fois. Jumelez-la pour lire ici.",
+    "title": "Jumeler avec {{name}}",
+    "what": "L'enceinte affiche un code à quatre chiffres sur son écran. Saisissez-le ici. Cela ne se fait qu'une fois.",
+    "asking": "Demande d'un code à l'enceinte…",
+    "code": "Code",
+    "submit": "Jumeler",
+    "again": "Afficher un nouveau code",
+    "done": "Jumelé avec {{name}}",
+    "failed": "Jumelage impossible",
+    "wrong": "Ce code n'a pas été accepté. L'enceinte en affiche un nouveau."
   }
 }

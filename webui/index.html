@@ -2146,6 +2146,25 @@
         </div>
     </div>
 
+    <!-- Pair With a Speaker Modal -->
+    <div id="pairModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('pairModal')" role="button" data-i18n-aria-label="common.close" aria-label="Close">&times;</span>
+            <h2 id="pairTitle"></h2>
+            <div class="section-doc" id="pairWhat"></div>
+            <form id="pairForm" onsubmit="submitPairing(event)">
+                <div class="form-group">
+                    <label for="pairCode" data-i18n="pair.code">Code</label>
+                    <input type="text" id="pairCode" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="8" required disabled>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-block" id="pairSubmit" data-i18n="pair.submit" disabled>Pair</button>
+                    <button type="button" class="btn btn-secondary btn-block" id="pairAgain" onclick="startPairing()" data-i18n="pair.again" disabled>Show a new code</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Add or Edit Source Modal -->
     <div id="serverModal" class="modal">
         <div class="modal-content">
@@ -3035,6 +3054,7 @@
                     <p class="speaker-note mix" hidden></p>
                     <p class="speaker-note announce" data-i18n="clients.announcement" hidden></p>
                     <p class="speaker-note warn" hidden></p>
+                    <button type="button" class="btn btn-small pair" data-i18n="pair.button" hidden></button>
                     <div class="volume-row">
                         <input type="range" min="0" max="100" step="1" data-i18n-aria-label="clients.volume">
                         <output></output>
@@ -3060,6 +3080,7 @@
                 mix: card.querySelector('.speaker-note.mix'),
                 announce: card.querySelector('.speaker-note.announce'),
                 warn: card.querySelector('.speaker-note.warn'),
+                pair: card.querySelector('button.pair'),
                 now: nowPlayingEls(card),
                 slider: card.querySelector('input[type="range"]'),
                 out: card.querySelector('output'),
@@ -3078,6 +3099,7 @@
             toggle.onchange = () => setEnabled('clients', id, toggle.checked);
             editBtn.onclick = () => showEditClientModal(id);
             deleteBtn.onclick = () => deleteItem('clients', id);
+            el.pair.onclick = () => showPairModal(id);
             translatePage(card);
             return card;
         }
@@ -3104,9 +3126,14 @@
             const src = c.enabled && sources.length === 1 && live.servers.find(s => s.name === sources[0] && s.enabled);
             showNowPlaying(el.now, src && (live.adapters[src.id] || {}).now_playing);
             el.announce.hidden = !st.announcement;
-            el.warn.hidden = !st.error;
-            el.warn.textContent = st.error || '';
-            el.warn.title = st.error || '';
+            // A speaker that wants a code first says so in plain words,
+            // next to the button that pairs with it.
+            const needsPairing = !!c.enabled && !!(live.adapters[c.id] || {}).needs_pairing;
+            const warning = needsPairing ? t('pair.needed') : (st.error || '');
+            el.warn.hidden = !warning;
+            el.warn.textContent = warning;
+            el.warn.title = needsPairing ? (st.error || '') : warning;
+            el.pair.hidden = !needsPairing;
             fillSleepSelect(el.sleep, c);
             if (document.activeElement !== el.slider) {
                 const v = Math.round((c.volume ?? 1) * 100);
@@ -3186,6 +3213,79 @@
                 if (!res.ok) throw await readError(res);
             } catch (err) {
                 showNotification('error', t('clients.volumeFailed'), apiError(err));
+            }
+            await refresh();
+        }
+
+        // ---- Pairing with a speaker that shows a code ----
+        // Apple TVs only play for a sender they were paired with. Opening
+        // the dialog makes the speaker show its code; typing it in pairs
+        // the two, once.
+
+        let pairingId = null;
+
+        function setPairingReady(ready, messageKey) {
+            document.getElementById('pairCode').disabled = !ready;
+            document.getElementById('pairSubmit').disabled = !ready;
+            document.getElementById('pairAgain').disabled = !ready;
+            const what = document.getElementById('pairWhat');
+            what.dataset.i18n = messageKey;
+            what.textContent = t(messageKey);
+        }
+
+        function showPairModal(id) {
+            const c = live.clients.find(x => x.id === id);
+            if (!c) return;
+            pairingId = id;
+            document.getElementById('pairTitle').textContent = t('pair.title', { name: cleanDeviceName(c.name) });
+            document.getElementById('pairCode').value = '';
+            document.getElementById('pairModal').style.display = 'block';
+            startPairing();
+        }
+
+        // Asks the speaker for a code. A new code replaces the last one.
+        async function startPairing(afterWrongCode = false) {
+            const id = pairingId;
+            if (!id) return;
+            setPairingReady(false, 'pair.asking');
+            try {
+                const res = await fetch(`${API_BASE}/clients/${encodeURIComponent(id)}/pairing`, { method: 'POST' });
+                if (!res.ok) throw await readError(res);
+                if (pairingId !== id) return;
+                setPairingReady(true, afterWrongCode ? 'pair.wrong' : 'pair.what');
+                const input = document.getElementById('pairCode');
+                input.value = '';
+                input.focus();
+            } catch (err) {
+                if (pairingId !== id) return;
+                showNotification('error', t('pair.failed'), apiError(err));
+                closeModal('pairModal');
+            }
+        }
+
+        async function submitPairing(event) {
+            event.preventDefault();
+            const id = pairingId;
+            if (!id) return;
+            const c = live.clients.find(x => x.id === id);
+            const code = document.getElementById('pairCode').value.trim();
+            setPairingReady(false, 'pair.asking');
+            try {
+                const res = await fetch(`${API_BASE}/clients/${encodeURIComponent(id)}/pairing`, {
+                    method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify({ code })
+                });
+                if (!res.ok) throw await readError(res);
+                closeModal('pairModal');
+                showNotification('success', t('pair.done', { name: c ? cleanDeviceName(c.name) : '' }), '');
+            } catch (err) {
+                if (pairingId !== id) return;
+                if (err && err.code === 'pairing_wrong_code') {
+                    // That code is spent; the speaker has to show another.
+                    await startPairing(true);
+                    return;
+                }
+                showNotification('error', t('pair.failed'), apiError(err));
+                closeModal('pairModal');
             }
             await refresh();
         }
@@ -4037,6 +4137,7 @@
             if (!modal) return;
             modal.style.display = 'none';
             if (modalId === 'syncModal') stopClick();
+            if (modalId === 'pairModal') pairingId = null;
             if (modalId === 'serverModal') editingServerId = null;
             if (modalId === 'clientModal') editingClientId = null;
             if (modalId === 'routeModal') editingRouteId = null;

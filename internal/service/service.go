@@ -56,6 +56,10 @@ type Service struct {
 	clickStart sync.Mutex
 	clickMu    sync.Mutex
 	click      *clicker
+
+	// pairings are the speakers showing a pairing code, by client ID.
+	pairMu   sync.Mutex
+	pairings map[string]*pendingPairing
 }
 
 // New returns a Service. Call Load to start what the database describes.
@@ -315,6 +319,7 @@ func (s *Service) UpdateClient(ctx context.Context, v *db.Client) error {
 		return err
 	}
 	v.CreatedAt, v.Volume = old.CreatedAt, old.Volume
+	v.Pairing, v.Paired = old.Pairing, old.Paired
 	if err := s.db.UpdateClient(ctx, v); err != nil {
 		return err
 	}
@@ -335,6 +340,7 @@ func (s *Service) DeleteClient(ctx context.Context, id string) error {
 	}
 	s.stopClient(id)
 	s.scheduleSleep(id, nil)
+	s.CancelPairing(id)
 	if err := s.db.DeleteClient(ctx, id); err != nil {
 		return err
 	}

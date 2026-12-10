@@ -301,5 +301,18 @@
     "failed": "Clicul nu a putut fi redat",
     "delayFailed": "Întârzierea nu a putut fi schimbată",
     "auto": "Este deja întârziat automat cu {{ms}} ms, pentru a se potrivi cu difuzoarele mai lente. Întârzierea de aici se adaugă la aceasta."
+  },
+  "pair": {
+    "button": "Asociază",
+    "needed": "Acest difuzor cere un cod prima dată. Asociază-l pentru a reda aici.",
+    "title": "Asociază cu {{name}}",
+    "what": "Difuzorul afișează pe ecran un cod din patru cifre. Scrie-l aici. Se face o singură dată.",
+    "asking": "Se cere difuzorului să afișeze un cod…",
+    "code": "Cod",
+    "submit": "Asociază",
+    "again": "Afișează un cod nou",
+    "done": "Asociat cu {{name}}",
+    "failed": "Asocierea nu a reușit",
+    "wrong": "Codul nu a fost acceptat. Difuzorul afișează unul nou."
   }
 }

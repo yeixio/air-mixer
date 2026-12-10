@@ -67,6 +67,10 @@ type ClientOptions struct {
 	// audio, for HomePods, Apple TVs and other receivers that refuse
 	// classic AirPlay. Experimental.
 	AirPlay2 bool
+	// Pairing is what pairing with the receiver by code left behind (see
+	// StartPairing). With it an AirPlay 2 session opens with pair-verify
+	// instead of transient pairing, which Apple TVs require.
+	Pairing *Pairing
 	// IdleTimeout is how long the output may be silent before its session
 	// is closed, so the speaker can sleep and other senders can use it.
 	// The session opens again when sound arrives. Defaults to a minute;

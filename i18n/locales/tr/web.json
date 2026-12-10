@@ -300,5 +300,18 @@
     "failed": "Tık sesi çalınamadı",
     "delayFailed": "Gecikme değiştirilemedi",
     "auto": "Daha yavaş hoparlörlere uyması için zaten otomatik olarak {{ms}} ms geciktiriliyor. Buradaki gecikme bunun üzerine eklenir."
+  },
+  "pair": {
+    "button": "Eşle",
+    "needed": "Bu hoparlör ilk seferde bir kod ister. Burada çalmak için onunla eşleş.",
+    "title": "{{name}} ile eşle",
+    "what": "Hoparlör ekranında dört haneli bir kod gösteriyor. Buraya yaz. Bu yalnızca bir kez yapılır.",
+    "asking": "Hoparlörden kod göstermesi isteniyor…",
+    "code": "Kod",
+    "submit": "Eşle",
+    "again": "Yeni bir kod göster",
+    "done": "{{name}} ile eşlendi",
+    "failed": "Eşlenemedi",
+    "wrong": "Bu kod kabul edilmedi. Hoparlör yeni bir kod gösteriyor."
   }
 }

@@ -299,5 +299,18 @@
     "failed": "Không thể phát tiếng tích",
     "delayFailed": "Không thể thay đổi độ trễ",
     "auto": "Đã tự động được giữ chậm {{ms}} ms để khớp với các loa chậm hơn. Độ trễ ở đây được cộng thêm vào đó."
+  },
+  "pair": {
+    "button": "Ghép đôi",
+    "needed": "Loa này yêu cầu mã ở lần đầu. Hãy ghép đôi để phát ở đây.",
+    "title": "Ghép đôi với {{name}}",
+    "what": "Loa đang hiện một mã bốn chữ số trên màn hình. Nhập mã vào đây. Chỉ cần làm một lần.",
+    "asking": "Đang yêu cầu loa hiện mã…",
+    "code": "Mã",
+    "submit": "Ghép đôi",
+    "again": "Hiện mã mới",
+    "done": "Đã ghép đôi với {{name}}",
+    "failed": "Không ghép đôi được",
+    "wrong": "Mã đó không được chấp nhận. Loa đang hiện mã mới."
   }
 }

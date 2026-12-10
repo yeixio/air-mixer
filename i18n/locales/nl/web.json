@@ -300,5 +300,18 @@
     "failed": "Kon de tik niet afspelen",
     "delayFailed": "Kon de vertraging niet wijzigen",
     "auto": "Wordt al automatisch {{ms}} ms vertraagd om gelijk te lopen met tragere luidsprekers. De vertraging hier komt daarbovenop."
+  },
+  "pair": {
+    "button": "Koppelen",
+    "needed": "Deze speaker vraagt de eerste keer om een code. Koppel hem om hier af te spelen.",
+    "title": "Koppelen met {{name}}",
+    "what": "De speaker toont een code van vier cijfers op zijn scherm. Typ die hier. Dit hoeft maar één keer.",
+    "asking": "De speaker wordt gevraagd een code te tonen…",
+    "code": "Code",
+    "submit": "Koppelen",
+    "again": "Nieuwe code tonen",
+    "done": "Gekoppeld met {{name}}",
+    "failed": "Koppelen is niet gelukt",
+    "wrong": "Die code is niet geaccepteerd. De speaker toont een nieuwe."
   }
 }

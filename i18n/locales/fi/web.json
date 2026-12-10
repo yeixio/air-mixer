@@ -300,5 +300,18 @@
     "failed": "Naksahduksen toistaminen ei onnistunut",
     "delayFailed": "Viiveen muuttaminen ei onnistunut",
     "auto": "Viivästetään jo automaattisesti {{ms}} ms, jotta se vastaa hitaampia kaiuttimia. Tässä asetettu viive lisätään siihen."
+  },
+  "pair": {
+    "button": "Muodosta pari",
+    "needed": "Tämä kaiutin pyytää koodia ensimmäisellä kerralla. Muodosta pari, jotta voit toistaa täällä.",
+    "title": "Muodosta pari: {{name}}",
+    "what": "Kaiutin näyttää nelinumeroisen koodin näytöllään. Kirjoita se tähän. Tämä tehdään vain kerran.",
+    "asking": "Pyydetään kaiutinta näyttämään koodi…",
+    "code": "Koodi",
+    "submit": "Muodosta pari",
+    "again": "Näytä uusi koodi",
+    "done": "Pari muodostettu: {{name}}",
+    "failed": "Parin muodostus ei onnistunut",
+    "wrong": "Koodia ei hyväksytty. Kaiutin näyttää uuden."
   }
 }

@@ -54,5 +54,9 @@
   "scene_empty": "Es gibt keine Lautsprecher, die in der Szene gespeichert werden könnten",
   "sleep_range": "minutes muss zwischen 0 und {{max}} liegen; 0 schaltet den Schlaf-Timer aus",
   "schedule_invalid": "time muss eine Uhrzeit wie 07:30 sein, und days müssen Zahlen von 0 (Sonntag) bis 6 (Samstag) sein",
-  "click_needs_speakers": "wähle mindestens einen Lautsprecher für das Klicken aus"
+  "click_needs_speakers": "wähle mindestens einen Lautsprecher für das Klicken aus",
+  "pairing_not_supported": "nur AirPlay-2-Lautsprecher werden mit einem Code gekoppelt",
+  "pairing_not_started": "der Lautsprecher zeigt keinen Code mehr an; starte das Koppeln erneut",
+  "pairing_wrong_code": "der Lautsprecher hat diesen Code nicht angenommen",
+  "pairing_failed": "Koppeln fehlgeschlagen: {{detail}}"
 }

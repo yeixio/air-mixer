@@ -300,5 +300,18 @@
     "failed": "Das Klicken konnte nicht abgespielt werden",
     "delayFailed": "Die Verzögerung konnte nicht geändert werden",
     "auto": "Wird bereits automatisch um {{ms}} ms verzögert, passend zu langsameren Lautsprechern. Die Verzögerung hier kommt hinzu."
+  },
+  "pair": {
+    "button": "Koppeln",
+    "needed": "Dieser Lautsprecher verlangt beim ersten Mal einen Code. Kopple ihn, um hier abzuspielen.",
+    "title": "Mit {{name}} koppeln",
+    "what": "Der Lautsprecher zeigt einen vierstelligen Code auf seinem Bildschirm. Gib ihn hier ein. Das ist nur einmal nötig.",
+    "asking": "Der Lautsprecher wird gebeten, einen Code anzuzeigen…",
+    "code": "Code",
+    "submit": "Koppeln",
+    "again": "Neuen Code anzeigen",
+    "done": "Mit {{name}} gekoppelt",
+    "failed": "Koppeln nicht möglich",
+    "wrong": "Dieser Code wurde nicht angenommen. Der Lautsprecher zeigt einen neuen."
   }
 }

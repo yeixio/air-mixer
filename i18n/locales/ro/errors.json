@@ -54,5 +54,9 @@
   "scene_empty": "Nu există boxe de salvat în scenă",
   "sleep_range": "minutes trebuie să fie între 0 și {{max}}; 0 oprește temporizatorul de somn",
   "schedule_invalid": "time trebuie să fie o oră precum 07:30, iar days numere de la 0 (duminică) la 6 (sâmbătă)",
-  "click_needs_speakers": "alege cel puțin un difuzor pe care să fie redat clicul"
+  "click_needs_speakers": "alege cel puțin un difuzor pe care să fie redat clicul",
+  "pairing_not_supported": "doar difuzoarele AirPlay 2 se asociază cu un cod",
+  "pairing_not_started": "difuzorul nu mai afișează un cod; pornește din nou asocierea",
+  "pairing_wrong_code": "difuzorul nu a acceptat codul",
+  "pairing_failed": "asocierea a eșuat: {{detail}}"
 }

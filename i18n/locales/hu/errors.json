@@ -54,5 +54,9 @@
   "scene_empty": "Nincs hangszóró, amelyet a jelenetbe lehetne menteni",
   "sleep_range": "A minutes értéke 0 és {{max}} között lehet; a 0 kikapcsolja az elalvásidőzítőt",
   "schedule_invalid": "A time értéke napszak lehet, például 07:30, a days értékei pedig 0 (vasárnap) és 6 (szombat) közötti számok",
-  "click_needs_speakers": "válasszon legalább egy hangszórót a kattogáshoz"
+  "click_needs_speakers": "válasszon legalább egy hangszórót a kattogáshoz",
+  "pairing_not_supported": "csak AirPlay 2 hangszórók párosíthatók kóddal",
+  "pairing_not_started": "a hangszóró már nem mutat kódot; indítsd újra a párosítást",
+  "pairing_wrong_code": "a hangszóró nem fogadta el a kódot",
+  "pairing_failed": "a párosítás nem sikerült: {{detail}}"
 }

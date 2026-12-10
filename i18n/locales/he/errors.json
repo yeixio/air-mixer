@@ -54,5 +54,9 @@
   "scene_empty": "אין רמקולים לשמור בסצנה",
   "sleep_range": "הערך minutes חייב להיות בין 0 ל-{{max}}; 0 מכבה את טיימר השינה",
   "schedule_invalid": "הערך time חייב להיות שעה ביום, כמו 07:30, והערך days חייב להיות מספרים מ-0 (ראשון) עד 6 (שבת)",
-  "click_needs_speakers": "יש לבחור לפחות רמקול אחד להשמעת התקתוק"
+  "click_needs_speakers": "יש לבחור לפחות רמקול אחד להשמעת התקתוק",
+  "pairing_not_supported": "רק רמקולי AirPlay 2 מצומדים באמצעות קוד",
+  "pairing_not_started": "הרמקול כבר לא מציג קוד; התחילו את הצימוד מחדש",
+  "pairing_wrong_code": "הרמקול לא קיבל את הקוד הזה",
+  "pairing_failed": "הצימוד נכשל: {{detail}}"
 }

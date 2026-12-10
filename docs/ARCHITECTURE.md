@@ -73,7 +73,15 @@ Classic AirPlay (RAOP), both directions.
   (`protocols.VolumeSetter`) when a session opens and when it changes.
 - **AirPlay 2 sender (`ClientOptions.AirPlay2`, experimental).** HomeKit
   transient pair-setup (`hap.go`: TLV8, SRP-6a over the 3072-bit group
-  with SHA-512 and PIN 3939), then the RTSP connection is framed and
+  with SHA-512 and PIN 3939), or, for a receiver that was paired with by
+  code, pair-verify with the stored keys (`pairing.go`: the same SRP with
+  the code the receiver shows, long-term Ed25519 keys swapped under the
+  session key, then a signed Curve25519 exchange on every connect). A
+  receiver that refuses transient pairing fails with
+  `protocols.ErrPairingRequired`, which the Manager does not retry.
+  `StartPairing` holds a connection open while the code is typed in; the
+  service keeps the keys in the `clients.pairing` column, outside the
+  editable config. Then the RTSP connection is framed and
   encrypted with ChaCha20-Poly1305 using HKDF-derived control keys.
   `SETUP` bodies are binary plists (`bplist.go`): one for the session
   (NTP timing, which opens the encrypted event channel) and one for a

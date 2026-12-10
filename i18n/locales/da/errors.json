@@ -54,5 +54,9 @@
   "scene_empty": "Der er ingen højttalere at gemme i scenen",
   "sleep_range": "minutes skal være mellem 0 og {{max}}; 0 slår sleeptimeren fra",
   "schedule_invalid": "time skal være et klokkeslæt som 07:30, og days skal være tal fra 0 (søndag) til 6 (lørdag)",
-  "click_needs_speakers": "vælg mindst én højttaler at afspille klikket på"
+  "click_needs_speakers": "vælg mindst én højttaler at afspille klikket på",
+  "pairing_not_supported": "kun AirPlay 2-højttalere parres med en kode",
+  "pairing_not_started": "højttaleren viser ikke længere en kode; start parringen igen",
+  "pairing_wrong_code": "højttaleren accepterede ikke den kode",
+  "pairing_failed": "parringen mislykkedes: {{detail}}"
 }

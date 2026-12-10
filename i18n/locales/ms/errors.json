@@ -54,5 +54,9 @@
   "scene_empty": "Tiada pembesar suara untuk disimpan dalam suasana",
   "sleep_range": "minutes mestilah antara 0 dan {{max}}; 0 mematikan pemasa tidur",
   "schedule_invalid": "time mestilah waktu seperti 07:30, dan days mestilah nombor dari 0 (Ahad) hingga 6 (Sabtu)",
-  "click_needs_speakers": "pilih sekurang-kurangnya satu pembesar suara untuk memainkan bunyi klik"
+  "click_needs_speakers": "pilih sekurang-kurangnya satu pembesar suara untuk memainkan bunyi klik",
+  "pairing_not_supported": "hanya pembesar suara AirPlay 2 digandingkan dengan kod",
+  "pairing_not_started": "pembesar suara tidak lagi memaparkan kod; mulakan penggandingan semula",
+  "pairing_wrong_code": "pembesar suara tidak menerima kod itu",
+  "pairing_failed": "penggandingan gagal: {{detail}}"
 }

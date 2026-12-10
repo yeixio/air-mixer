@@ -54,5 +54,9 @@
   "scene_empty": "Er zijn geen speakers om in de scène te bewaren",
   "sleep_range": "minutes moet tussen 0 en {{max}} liggen; 0 zet de slaaptimer uit",
   "schedule_invalid": "time moet een tijdstip zijn zoals 07:30, en days moeten getallen zijn van 0 (zondag) tot 6 (zaterdag)",
-  "click_needs_speakers": "kies minstens één luidspreker om de tik op af te spelen"
+  "click_needs_speakers": "kies minstens één luidspreker om de tik op af te spelen",
+  "pairing_not_supported": "alleen AirPlay 2-speakers worden met een code gekoppeld",
+  "pairing_not_started": "de speaker toont geen code meer; start het koppelen opnieuw",
+  "pairing_wrong_code": "de speaker heeft die code niet geaccepteerd",
+  "pairing_failed": "koppelen mislukt: {{detail}}"
 }

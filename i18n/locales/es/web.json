@@ -301,5 +301,18 @@
     "failed": "No se pudo reproducir el clic",
     "delayFailed": "No se pudo cambiar el retardo",
     "auto": "Ya se retrasa automáticamente {{ms}} ms para coincidir con altavoces más lentos. El retardo de aquí se suma a eso."
+  },
+  "pair": {
+    "button": "Emparejar",
+    "needed": "Este altavoz pide un código la primera vez. Emparéjalo para reproducir aquí.",
+    "title": "Emparejar con {{name}}",
+    "what": "El altavoz muestra un código de cuatro dígitos en su pantalla. Escríbelo aquí. Solo se hace una vez.",
+    "asking": "Pidiendo al altavoz que muestre un código…",
+    "code": "Código",
+    "submit": "Emparejar",
+    "again": "Mostrar un código nuevo",
+    "done": "Emparejado con {{name}}",
+    "failed": "No se pudo emparejar",
+    "wrong": "Ese código no fue aceptado. El altavoz muestra uno nuevo."
   }
 }

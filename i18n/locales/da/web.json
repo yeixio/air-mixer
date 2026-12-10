@@ -300,5 +300,18 @@
     "failed": "Kunne ikke afspille klikket",
     "delayFailed": "Kunne ikke ændre forsinkelsen",
     "auto": "Holdes allerede automatisk {{ms}} ms tilbage for at passe til langsommere højttalere. Forsinkelsen her lægges oveni."
+  },
+  "pair": {
+    "button": "Par",
+    "needed": "Denne højttaler beder om en kode første gang. Par med den for at afspille her.",
+    "title": "Par med {{name}}",
+    "what": "Højttaleren viser en firecifret kode på sin skærm. Skriv den her. Det skal kun gøres én gang.",
+    "asking": "Beder højttaleren om at vise en kode…",
+    "code": "Kode",
+    "submit": "Par",
+    "again": "Vis en ny kode",
+    "done": "Parret med {{name}}",
+    "failed": "Kunne ikke parre",
+    "wrong": "Den kode blev ikke accepteret. Højttaleren viser en ny."
   }
 }

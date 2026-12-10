@@ -301,5 +301,18 @@
     "failed": "Impossibile riprodurre il clic",
     "delayFailed": "Impossibile cambiare il ritardo",
     "auto": "Già ritardato automaticamente di {{ms}} ms per adeguarsi agli altoparlanti più lenti. Il ritardo impostato qui si aggiunge."
+  },
+  "pair": {
+    "button": "Abbina",
+    "needed": "Questo altoparlante chiede un codice la prima volta. Abbinalo per riprodurre qui.",
+    "title": "Abbina con {{name}}",
+    "what": "L'altoparlante mostra un codice di quattro cifre sullo schermo. Scrivilo qui. Si fa una volta sola.",
+    "asking": "Richiesta di un codice all'altoparlante…",
+    "code": "Codice",
+    "submit": "Abbina",
+    "again": "Mostra un nuovo codice",
+    "done": "Abbinato con {{name}}",
+    "failed": "Impossibile abbinare",
+    "wrong": "Quel codice non è stato accettato. L'altoparlante ne mostra uno nuovo."
   }
 }

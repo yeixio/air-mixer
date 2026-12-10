@@ -54,5 +54,9 @@
   "scene_empty": "沒有可儲存到場景的揚聲器",
   "sleep_range": "minutes 必須在 0 到 {{max}} 之間;0 表示關閉睡眠定時",
   "schedule_invalid": "time 必須是一天中的時間,例如 07:30;days 必須是 0(週日)到 6(週六)之間的數字",
-  "click_needs_speakers": "請至少選擇一個喇叭來播放滴答聲"
+  "click_needs_speakers": "請至少選擇一個喇叭來播放滴答聲",
+  "pairing_not_supported": "只有 AirPlay 2 揚聲器使用代碼配對",
+  "pairing_not_started": "揚聲器已不再顯示代碼；請重新開始配對",
+  "pairing_wrong_code": "揚聲器未接受該代碼",
+  "pairing_failed": "配對失敗：{{detail}}"
 }

@@ -207,11 +207,15 @@ func TestSealAudio(t *testing.T) {
 // fakeReceiver2 is an AirPlay 2 receiver with transient pairing, enough to
 // run the client against.
 type fakeReceiver2 struct {
-	t        *testing.T
-	ln       net.Listener
-	audio    *net.UDPConn
-	control  *net.UDPConn
-	refuse   bool
+	t       *testing.T
+	ln      net.Listener
+	audio   *net.UDPConn
+	control *net.UDPConn
+	refuse  bool
+	// code makes the receiver an Apple TV: it refuses transient pairing
+	// and pairs with this code instead. acc holds its side of that.
+	code     string
+	acc      *accessory
 	mu       sync.Mutex
 	methods  []string
 	session  map[string]any
@@ -249,6 +253,12 @@ func (r *fakeReceiver2) handle(raw net.Conn) {
 	conn := raw
 	br := bufio.NewReader(conn)
 	srp := newSRPServer(transientPIN)
+	var paired *accessorySession
+	r.mu.Lock()
+	if r.code != "" {
+		paired = r.acc.session(r.code)
+	}
+	r.mu.Unlock()
 	for {
 		req, err := readRequest(br)
 		if err != nil {
@@ -261,6 +271,18 @@ func (r *fakeReceiver2) handle(raw net.Conn) {
 		resp.Header.Set("CSeq", req.Header.Get("CSeq"))
 		var upgrade []byte
 		switch {
+		case paired != nil && (req.URI == "/pair-setup" || req.URI == "/pair-verify"):
+			if req.Header.Get("X-Apple-HKP") != "3" {
+				// Transient pairing: an Apple TV turns it away.
+				resp = newResponse(470)
+				resp.Header.Set("CSeq", req.Header.Get("CSeq"))
+				break
+			}
+			if req.URI == "/pair-setup" {
+				resp.Body = paired.setup(req.Body)
+			} else {
+				resp.Body, upgrade = paired.verify(req.Body)
+			}
 		case req.URI == "/pair-setup":
 			if r.refuse {
 				resp = newResponse(470)

@@ -33,9 +33,15 @@ type Client struct {
 	Volume float64 `json:"volume"`
 	// SleepAt is when the speaker's sleep timer runs out and it stops
 	// playing; nil without a timer. SetClientSleep changes it.
-	SleepAt   *time.Time `json:"sleep_at,omitempty"`
-	CreatedAt time.Time  `json:"created_at"`
-	UpdatedAt time.Time  `json:"updated_at"`
+	SleepAt *time.Time `json:"sleep_at,omitempty"`
+	// Pairing is the JSON of the keys the speaker and Air-Mixer swapped
+	// when they were paired with a code; empty when they weren't. It is
+	// a secret and never leaves the server: Paired says whether there is
+	// one. UpdateClient leaves it alone; SetClientPairing changes it.
+	Pairing   string    `json:"-"`
+	Paired    bool      `json:"paired"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
 }
 
 // Route connects a server to clients, by name.
@@ -121,12 +127,13 @@ func (db *DB) DeleteServer(ctx context.Context, id string) error {
 
 // Clients
 
-const clientCols = `id, name, protocol, address, enabled, COALESCE(config, ''), volume, sleep_at, created_at, updated_at`
+const clientCols = `id, name, protocol, address, enabled, COALESCE(config, ''), volume, sleep_at, pairing, created_at, updated_at`
 
 func scanClient(s scanner) (*Client, error) {
 	v := &Client{}
 	var sleep sql.NullTime
-	err := s.Scan(&v.ID, &v.Name, &v.Protocol, &v.Address, &v.Enabled, &v.Config, &v.Volume, &sleep, &v.CreatedAt, &v.UpdatedAt)
+	err := s.Scan(&v.ID, &v.Name, &v.Protocol, &v.Address, &v.Enabled, &v.Config, &v.Volume, &sleep, &v.Pairing, &v.CreatedAt, &v.UpdatedAt)
+	v.Paired = v.Pairing != ""
 	if sleep.Valid {
 		v.SleepAt = &sleep.Time
 	}
@@ -185,6 +192,13 @@ func (db *DB) UpdateClient(ctx context.Context, v *Client) error {
 func (db *DB) SetClientVolume(ctx context.Context, id string, volume float64) error {
 	return affectedOne(db.conn.ExecContext(ctx,
 		`UPDATE clients SET volume = ?, updated_at = ? WHERE id = ?`, volume, now(), id))
+}
+
+// SetClientPairing saves the keys from pairing a client with a code; empty
+// forgets them.
+func (db *DB) SetClientPairing(ctx context.Context, id, pairing string) error {
+	return affectedOne(db.conn.ExecContext(ctx,
+		`UPDATE clients SET pairing = ?, updated_at = ? WHERE id = ?`, pairing, now(), id))
 }
 
 // SetClientSleep saves when a client's sleep timer runs out; nil clears it.

@@ -54,5 +54,9 @@
   "scene_empty": "Det finns inga högtalare att spara i scenen",
   "sleep_range": "minutes måste vara mellan 0 och {{max}}; 0 stänger av insomningstimern",
   "schedule_invalid": "time måste vara ett klockslag som 07:30, och days måste vara tal från 0 (söndag) till 6 (lördag)",
-  "click_needs_speakers": "välj minst en högtalare att spela upp klicket på"
+  "click_needs_speakers": "välj minst en högtalare att spela upp klicket på",
+  "pairing_not_supported": "bara AirPlay 2-högtalare parkopplas med en kod",
+  "pairing_not_started": "högtalaren visar ingen kod längre; starta parkopplingen igen",
+  "pairing_wrong_code": "högtalaren godtog inte den koden",
+  "pairing_failed": "parkopplingen misslyckades: {{detail}}"
 }

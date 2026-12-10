@@ -54,5 +54,9 @@
   "scene_empty": "Det er ingen høyttalere å lagre i scenen",
   "sleep_range": "minutes må være mellom 0 og {{max}}; 0 slår av innsovningstimeren",
   "schedule_invalid": "time må være et klokkeslett som 07:30, og days må være tall fra 0 (søndag) til 6 (lørdag)",
-  "click_needs_speakers": "velg minst én høyttaler å spille av klikket på"
+  "click_needs_speakers": "velg minst én høyttaler å spille av klikket på",
+  "pairing_not_supported": "bare AirPlay 2-høyttalere kobles sammen med en kode",
+  "pairing_not_started": "høyttaleren viser ikke lenger en kode; start sammenkoblingen på nytt",
+  "pairing_wrong_code": "høyttaleren godtok ikke den koden",
+  "pairing_failed": "sammenkoblingen mislyktes: {{detail}}"
 }
