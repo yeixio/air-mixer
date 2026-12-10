@@ -49,6 +49,11 @@ server:
   # each speaker's delay alone.
   auto_align: true
 
+  # Play local and PulseAudio outputs a few tenths of a percent faster or
+  # slower when needed, so a sound card whose clock runs fast or slow
+  # stays in step instead of drifting away from the other speakers.
+  follow_devices: true
+
 matinee:
   # Matinee server to use until one is set in the web UI, such as
   # http://192.168.1.20:7171. Signing in happens in the web UI.

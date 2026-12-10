@@ -47,7 +47,7 @@ func read(t *testing.T, r io.Reader, n int) []float32 {
 
 func TestClient(t *testing.T) {
 	fp := withFakePlayer(t)
-	c := NewClient(Options{ID: "l1", Name: "Speakers", Logger: slog.New(slog.NewTextHandler(io.Discard, nil))})
+	c := NewClient(Options{FixedSpeed: true, ID: "l1", Name: "Speakers", Logger: slog.New(slog.NewTextHandler(io.Discard, nil))})
 	if c.ID() != "l1" || c.Name() != "Speakers" || c.Protocol() != "local" {
 		t.Error("identity")
 	}

@@ -46,6 +46,9 @@ type Defaults struct {
 
 	// DataDir is where adapters keep state, such as Spotify credentials.
 	DataDir string
+	// FixedSpeed turns off following the clock of local and PulseAudio
+	// devices; see audio.Playout.
+	FixedSpeed bool
 
 	// For stream and Matinee adapters.
 	Version   string
@@ -266,10 +269,10 @@ func (f *factory) Client(c *db.Client) (protocols.Client, error) {
 	case "local", "pulse":
 		delay := time.Duration(cfg.DelayMS) * time.Millisecond
 		if c.Protocol == "local" {
-			return local.NewClient(local.Options{ID: c.ID, Name: c.Name, Delay: delay, Logger: f.log}), nil
+			return local.NewClient(local.Options{ID: c.ID, Name: c.Name, Delay: delay, FixedSpeed: f.defaults.FixedSpeed, Logger: f.log}), nil
 		}
 		return pulse.NewClient(pulse.Options{
-			ID: c.ID, Name: c.Name, Server: cfg.Server, Sink: cfg.Sink, Delay: delay, Logger: f.log,
+			ID: c.ID, Name: c.Name, Server: cfg.Server, Sink: cfg.Sink, Delay: delay, FixedSpeed: f.defaults.FixedSpeed, Logger: f.log,
 		}), nil
 	case "cast":
 		addr := c.Address

@@ -74,7 +74,7 @@ func TestClient(t *testing.T) {
 	if err := send(c, 0.5, 0.5); err != nil {
 		t.Fatal(err)
 	}
-	delay := audio.Samples(time.Second)
+	delay := audio.Samples(time.Second) + audio.Samples(audio.PlayoutMargin) // and the margin the queue keeps
 	buf := make([]float32, delay+2)
 	fs.fill(buf)
 	if buf[delay-1] != 0 || buf[delay] != 0.5 {

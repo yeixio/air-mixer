@@ -201,6 +201,13 @@ held back by shows as `alignment` in `GET /api/status`. Set
 `server.auto_align: false` (`AIRMIXER_SERVER_AUTO_ALIGN=false`) to turn
 it off and line speakers up with `delay_ms` alone.
 
+`local` and `pulse` outputs also stay in step over time. A sound card's
+clock runs a little fast or slow, so they play a few tenths of a percent
+faster or slower when needed, which keeps the speaker's lag steady
+instead of letting it wander by up to half a second over an evening.
+`server.follow_devices: false` (`AIRMIXER_SERVER_FOLLOW_DEVICES=false`)
+turns that off.
+
 A `pulse` client keeps retrying while its sink is missing, for
 example while a Bluetooth speaker is off, and reconnects by itself when
 the speaker drops off and comes back.

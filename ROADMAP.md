@@ -32,13 +32,13 @@ updates for Home Assistant and exclusive routes.
 ## Then: rooms in step
 
 Done from this list: a delay for every speaker type, setting it by ear
-with a tick and a slider, a windowed-sinc resampler, and lining speakers
-up by their known latency (AirPlay, local and PulseAudio outputs).
+with a tick and a slider, a windowed-sinc resampler, lining speakers up by
+their known latency (AirPlay, local and PulseAudio outputs), and
+clock-drift compensation for local and PulseAudio outputs.
 
 | Feature | Size | Notes |
 |---------|------|-------|
 | Shared clock and synchronised start | L | Speakers are lined up by a fixed latency per type today. Still to do: schedule every output against one timeline, with AirPlay sync packets and the latency each device reports (PulseAudio and Bluetooth sinks, Snapcast, Cast), so rooms play in step to the millisecond. |
-| Clock-drift compensation | M | Resample very slightly to follow each output's real clock rate, so long sessions do not drift apart. |
 
 ## Later
 

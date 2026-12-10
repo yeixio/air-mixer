@@ -63,8 +63,11 @@ type Options struct {
 	ID, Name string
 	// Delay holds audio back before playing it, to line this output up
 	// with slower ones.
-	Delay  time.Duration
-	Logger *slog.Logger
+	Delay time.Duration
+	// FixedSpeed plays audio at exactly the speed it arrives, instead of
+	// a touch faster or slower to stay in step with the device's clock.
+	FixedSpeed bool
+	Logger     *slog.Logger
 }
 
 // Client plays audio on the local default output device.
@@ -72,6 +75,7 @@ type Client struct {
 	id, name string
 	log      *slog.Logger
 	buf      *audio.Playout
+	margin   time.Duration // audio the queue keeps on purpose
 
 	mu        sync.Mutex
 	player    player
@@ -83,11 +87,16 @@ func NewClient(o Options) *Client {
 	if o.Logger == nil {
 		o.Logger = slog.Default()
 	}
-	return &Client{
+	c := &Client{
 		id: o.ID, name: o.Name,
 		log: o.Logger.With("component", "local-client", "client", o.ID),
 		buf: audio.NewPlayout(maxBuffered, audio.Samples(o.Delay)),
 	}
+	if !o.FixedSpeed {
+		c.buf.FollowDevice()
+		c.margin = audio.PlayoutMargin
+	}
+	return c
 }
 
 func (c *Client) ID() string       { return c.id }
@@ -100,7 +109,7 @@ const deviceLatency = 50 * time.Millisecond
 
 // Latency is roughly how long the sound card takes to play what it is
 // given.
-func (c *Client) Latency() time.Duration { return deviceLatency }
+func (c *Client) Latency() time.Duration { return deviceLatency + c.margin }
 
 // Connected reports whether the device is open.
 func (c *Client) Connected() bool {

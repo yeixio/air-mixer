@@ -95,6 +95,11 @@ type ServerConfig struct {
 	// latency is known (AirPlay, local, PulseAudio). On by default; turn
 	// it off to line speakers up with their delays alone.
 	AutoAlign bool `mapstructure:"auto_align"`
+	// FollowDevices plays local and PulseAudio outputs a few tenths of a
+	// percent faster or slower when needed, to stay in step with the
+	// sound card's own clock instead of slowly drifting away from the
+	// other speakers. On by default.
+	FollowDevices bool `mapstructure:"follow_devices"`
 }
 
 // MatineeConfig holds the Matinee integration's settings.
@@ -171,6 +176,7 @@ func setDefaults(v *viper.Viper) {
 	v.SetDefault("server.public_url", "")
 	v.SetDefault("server.password", "")
 	v.SetDefault("server.auto_align", true)
+	v.SetDefault("server.follow_devices", true)
 	v.SetDefault("matinee.url", "")
 	v.SetDefault("database.path", "")
 	v.SetDefault("logging.level", "info")

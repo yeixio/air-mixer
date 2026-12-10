@@ -74,7 +74,8 @@ AirPlay 2 output, for HomePods and recent Apple TVs, is experimental.
   sink, picked by name or by a Bluetooth speaker's address, so one
   Air-Mixer can drive every Bluetooth speaker paired with its host.
 - **Speakers in step.** A wired or PulseAudio speaker that shares a
-  source with an AirPlay speaker is held back by itself to meet it.
+  source with an AirPlay speaker is held back by itself to meet it, and
+  follows its sound card's clock so it stays there all evening.
 - **Per-speaker delay.** Any speaker, whatever its type, can be held back
   by some milliseconds to line it up with speakers that play later.
   "Line up speakers" plays a tick on the speakers you pick while you move
