@@ -163,6 +163,10 @@ func headerSpelling(k string) string {
 		return "DACP-ID"
 	case "Rtp-Info":
 		return "RTP-Info"
+	case "X-Apple-Hkp":
+		// Apple TVs match this name by its exact letters and answer
+		// 470 to any other spelling.
+		return "X-Apple-HKP"
 	}
 	return k
 }
