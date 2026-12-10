@@ -9,6 +9,7 @@ package protocols
 import (
 	"context"
 	"errors"
+	"time"
 
 	"github.com/yeixio/air-mixer/internal/audio"
 )
@@ -83,6 +84,15 @@ type VolumeSetter interface {
 	// SetVolume sets the device's volume, 0 to 1. It may be called before
 	// Connect; the client then applies it when it connects.
 	SetVolume(volume float32) error
+}
+
+// Latent is a Client that knows about how long its device takes to turn
+// audio it was sent into sound. Speakers that play the same source are
+// lined up by it: the quicker ones are held back to meet the slowest.
+// Outputs that can't tell, such as Cast devices, don't implement it and
+// are lined up by hand with their delay.
+type Latent interface {
+	Latency() time.Duration
 }
 
 var (

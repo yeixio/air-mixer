@@ -1722,9 +1722,14 @@
             margin: 0;
         }
 
-        .sync-row input[type="range"] {
+        .sync-row input[type="range"],
+        .sync-row .sync-auto {
             grid-column: 1 / -1;
             width: 100%;
+        }
+
+        .sync-row .sync-auto {
+            color: var(--muted);
         }
 
         .day-picks {
@@ -2762,7 +2767,7 @@
 
         const POLL_MS = 3000;
         const JSON_HEADERS = { 'Content-Type': 'application/json' };
-        const live = { servers: [], clients: [], routes: [], scenes: [], adapters: {}, loaded: false, failed: false };
+        const live = { servers: [], clients: [], routes: [], scenes: [], adapters: {}, alignment: {}, loaded: false, failed: false };
         let flowing = new Set();     // route ids with audio moving through them
         let pollTimer = null;
         let events = null;           // the open EventSource, if any
@@ -2852,6 +2857,8 @@
         }
 
         function renderStatus(data) {
+            live.alignment = data.alignment || {};
+            renderSyncAuto();
             const el = document.getElementById('status');
             if (!el) return;
             const running = !!(data && data.router_running);
@@ -3227,11 +3234,25 @@
                     slider.value = Math.min(v, SYNC_SLIDER_MAX);
                     send(v);
                 };
-                row.append(label, ms, slider);
+                const auto = document.createElement('small');
+                auto.className = 'sync-auto';
+                row.append(label, ms, slider, auto);
                 return row;
             }));
+            renderSyncAuto();
             setClickPlaying(false);
             document.getElementById('syncModal').style.display = 'block';
+        }
+
+        // What Air-Mixer already holds each speaker back by itself, for
+        // speakers whose latency it knows; the slider's delay is on top.
+        function renderSyncAuto() {
+            for (const row of document.querySelectorAll('#syncRows .sync-row')) {
+                const ms = live.alignment[row.dataset.id] || 0;
+                const note = row.querySelector('.sync-auto');
+                note.hidden = !ms;
+                note.textContent = ms ? t('sync.auto', { ms }) : '';
+            }
         }
 
         function setClickPlaying(playing) {

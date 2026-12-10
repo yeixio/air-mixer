@@ -298,6 +298,7 @@
     "stop": "Kattogás leállítása",
     "delay": "{{name}} késleltetése ezredmásodpercben",
     "failed": "Nem sikerült lejátszani a kattogást",
-    "delayFailed": "Nem sikerült módosítani a késleltetést"
+    "delayFailed": "Nem sikerült módosítani a késleltetést",
+    "auto": "Már automatikusan {{ms}} ms-mal késleltetve van, hogy a lassabb hangszórókhoz igazodjon. Az itteni késleltetés ehhez adódik hozzá."
   }
 }

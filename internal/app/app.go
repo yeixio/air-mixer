@@ -61,6 +61,7 @@ func Run(ctx context.Context, opts Options) error {
 	defer store.Close()
 
 	r := router.New(log)
+	r.SetAutoAlign(cfg.Server.AutoAlign)
 	r.Start()
 	defer r.Stop()
 

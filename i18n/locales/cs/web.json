@@ -300,6 +300,7 @@
     "stop": "Zastavit tikání",
     "delay": "Zpoždění reproduktoru {{name}} v milisekundách",
     "failed": "Tikání se nepodařilo přehrát",
-    "delayFailed": "Zpoždění se nepodařilo změnit"
+    "delayFailed": "Zpoždění se nepodařilo změnit",
+    "auto": "Už je automaticky zpožděn o {{ms}} ms, aby odpovídal pomalejším reproduktorům. Zdejší zpoždění se k tomu přičítá."
   }
 }

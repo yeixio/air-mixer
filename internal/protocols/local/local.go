@@ -94,6 +94,14 @@ func (c *Client) ID() string       { return c.id }
 func (c *Client) Name() string     { return c.name }
 func (c *Client) Protocol() string { return "local" }
 
+// deviceLatency is about what a sound card's buffer adds; the real figure
+// depends on the machine and isn't reported.
+const deviceLatency = 50 * time.Millisecond
+
+// Latency is roughly how long the sound card takes to play what it is
+// given.
+func (c *Client) Latency() time.Duration { return deviceLatency }
+
 // Connected reports whether the device is open.
 func (c *Client) Connected() bool {
 	c.mu.Lock()

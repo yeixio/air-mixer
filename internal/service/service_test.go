@@ -84,8 +84,20 @@ func (f *fakeFactory) Client(v *db.Client) (protocols.Client, error) {
 	defer f.mu.Unlock()
 	c := &fakeClient{id: v.ID, name: v.Name, sent: make(chan []float32, 64)}
 	f.clients[v.ID] = c
+	// An address stands for a device that knows its latency: "2s".
+	if d, err := time.ParseDuration(v.Address); err == nil {
+		return latentClient{c, d}, nil
+	}
 	return c, nil
 }
+
+// latentClient is a fake output that reports a latency.
+type latentClient struct {
+	*fakeClient
+	latency time.Duration
+}
+
+func (c latentClient) Latency() time.Duration { return c.latency }
 
 func (f *fakeFactory) server(id string) *fakeServer {
 	f.mu.Lock()

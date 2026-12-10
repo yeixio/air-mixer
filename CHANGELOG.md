@@ -8,6 +8,22 @@ generated from its pull requests.
 
 ## [Unreleased]
 
+### Added
+
+- Speakers that play the same source are lined up by themselves where
+  Air-Mixer knows how late each plays: AirPlay, AirPlay 2, local and
+  PulseAudio outputs. The quicker ones are held back to meet the slowest,
+  so a wired speaker next to an AirPlay one no longer needs a two-second
+  delay typed in. `GET /api/status` shows it as `alignment`, and the
+  "Line up speakers" dialog says how much each speaker is held back.
+
+### Changed
+
+- If you had given a local or PulseAudio speaker a `delay_ms` to match an
+  AirPlay speaker, that delay now comes on top of the automatic one: set
+  it back to 0, or to the small rest that is still needed. To keep the
+  old behaviour, set `server.auto_align: false`.
+
 ## [0.1.0] - 2026-12-09
 
 The first release.

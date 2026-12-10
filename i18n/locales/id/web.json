@@ -297,6 +297,7 @@
     "stop": "Hentikan bunyi klik",
     "delay": "Jeda {{name}} dalam milidetik",
     "failed": "Tidak dapat memutar bunyi klik",
-    "delayFailed": "Tidak dapat mengubah jeda"
+    "delayFailed": "Tidak dapat mengubah jeda",
+    "auto": "Sudah ditahan otomatis {{ms}} md agar sesuai dengan speaker yang lebih lambat. Jeda di sini ditambahkan ke angka itu."
   }
 }

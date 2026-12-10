@@ -298,6 +298,7 @@
     "stop": "Stop klikket",
     "delay": "Forsinkelse for {{name}} i millisekunder",
     "failed": "Kunne ikke afspille klikket",
-    "delayFailed": "Kunne ikke ændre forsinkelsen"
+    "delayFailed": "Kunne ikke ændre forsinkelsen",
+    "auto": "Holdes allerede automatisk {{ms}} ms tilbage for at passe til langsommere højttalere. Forsinkelsen her lægges oveni."
   }
 }

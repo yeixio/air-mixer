@@ -297,6 +297,7 @@
     "stop": "Hentikan bunyi klik",
     "delay": "Lengahan {{name}} dalam milisaat",
     "failed": "Tidak dapat memainkan bunyi klik",
-    "delayFailed": "Tidak dapat menukar lengahan"
+    "delayFailed": "Tidak dapat menukar lengahan",
+    "auto": "Sudah ditahan secara automatik {{ms}} ms supaya sepadan dengan pembesar suara yang lebih perlahan. Lengahan di sini ditambah kepada itu."
   }
 }

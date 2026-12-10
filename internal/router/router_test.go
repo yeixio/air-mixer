@@ -599,3 +599,75 @@ func TestSinkDelayHoldsAudioBack(t *testing.T) {
 		t.Errorf("patio = %v, want the newer buffer second", got)
 	}
 }
+
+func TestSinksAreLinedUpByLatency(t *testing.T) {
+	r := newTestRouter(t)
+	sourceFor(r, "s1", "radio")
+	sourceFor(r, "s2", "tv")
+	sourceFor(r, "s3", "bell")
+	sinkFor(r, "air", "airplay")
+	sinkFor(r, "loc", "local")
+	sinkFor(r, "cast", "cast")
+	sinkFor(r, "den", "den")
+	r.SetSinkLatency("air", 2*time.Second, true)
+	r.SetSinkLatency("loc", 50*time.Millisecond, true)
+	r.SetSinkLatency("den", 150*time.Millisecond, true)
+	r.SetSinkDelay("loc", 30*time.Millisecond)
+	check := func(when string, want map[string]time.Duration) {
+		t.Helper()
+		for _, id := range []string{"air", "loc", "cast", "den"} {
+			if got := r.SinkAlignment(id); got != want[id] {
+				t.Errorf("%s: %s is held back %v, want %v", when, id, got, want[id])
+			}
+		}
+	}
+	check("nothing plays", nil)
+
+	// One source on three speakers: the quick one waits for the slow one,
+	// and the one whose latency nobody knows is left alone.
+	if err := r.AddRoute(route("r1", "radio", "airplay", "local", "cast")); err != nil {
+		t.Fatal(err)
+	}
+	check("grouped", map[string]time.Duration{"loc": 1950 * time.Millisecond})
+	r.mu.Lock()
+	total := time.Duration(r.sinks["loc"].delay.Load())
+	r.mu.Unlock()
+	if total != 1980*time.Millisecond {
+		t.Errorf("local is delayed %v in all, want its own 30ms on top of 1.95s", total)
+	}
+	if r.SinkDelay("loc") != 30*time.Millisecond {
+		t.Errorf("the delay it was given changed to %v", r.SinkDelay("loc"))
+	}
+
+	// A speaker on another source keeps to itself.
+	if err := r.AddRoute(route("r2", "tv", "den")); err != nil {
+		t.Fatal(err)
+	}
+	check("another source", map[string]time.Duration{"loc": 1950 * time.Millisecond})
+
+	// An announcement on everything groups nothing; a transient route
+	// that asks to align does.
+	bell := route("r3", "bell", "airplay", "den")
+	bell.Transient = true
+	if err := r.AddRoute(bell); err != nil {
+		t.Fatal(err)
+	}
+	check("announcement", map[string]time.Duration{"loc": 1950 * time.Millisecond})
+	bell.Aligns = true
+	if err := r.UpdateRoute(bell); err != nil {
+		t.Fatal(err)
+	}
+	check("aligning transient route", map[string]time.Duration{"loc": 1950 * time.Millisecond, "den": 1850 * time.Millisecond})
+	if err := r.RemoveRoute("r3"); err != nil {
+		t.Fatal(err)
+	}
+
+	// Forgetting a latency, or switching alignment off, lets go.
+	r.SetSinkLatency("air", 0, false)
+	check("slow speaker unknown", nil)
+	r.SetSinkLatency("air", 2*time.Second, true)
+	r.SetAutoAlign(false)
+	check("switched off", nil)
+	r.SetAutoAlign(true)
+	check("switched on again", map[string]time.Duration{"loc": 1950 * time.Millisecond})
+}

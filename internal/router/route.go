@@ -59,6 +59,10 @@ type Route struct {
 	// Transient marks a route created at runtime, for example by
 	// playback, that is not part of the stored configuration.
 	Transient bool `json:"transient,omitempty"`
+	// Aligns makes a transient route line its destinations up by their
+	// latencies, as stored routes do. Announcements leave it unset, so
+	// that one starting doesn't shift what the speakers are playing.
+	Aligns bool `json:"-"`
 }
 
 // RouteStatus is a route plus its live state.

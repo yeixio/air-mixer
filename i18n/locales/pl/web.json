@@ -300,6 +300,7 @@
     "stop": "Zatrzymaj tykanie",
     "delay": "Opóźnienie głośnika {{name}} w milisekundach",
     "failed": "Nie udało się odtworzyć tykania",
-    "delayFailed": "Nie udało się zmienić opóźnienia"
+    "delayFailed": "Nie udało się zmienić opóźnienia",
+    "auto": "Już automatycznie opóźniony o {{ms}} ms, aby dopasować się do wolniejszych głośników. Ustawione tu opóźnienie jest do tego dodawane."
   }
 }

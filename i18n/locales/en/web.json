@@ -298,6 +298,7 @@
     "stop": "Stop the tick",
     "delay": "Delay of {{name}} in milliseconds",
     "failed": "Couldn't play the tick",
-    "delayFailed": "Couldn't change the delay"
+    "delayFailed": "Couldn't change the delay",
+    "auto": "Already held back {{ms}} ms automatically, to match slower speakers. The delay here is added to that."
   }
 }

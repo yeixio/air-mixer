@@ -92,7 +92,11 @@ each play to their own sink, including Bluetooth speakers and sinks
 reached through a socket mounted into a container. Both queue audio in an
 `audio.Playout`, which can hold it back by a fixed `delay_ms` to line up
 speakers. For every other kind of output the router holds the audio back
-instead (`Router.SetSinkDelay`), by time, before it reaches the output. A pulse output checks every two seconds that its stream still
+instead (`Router.SetSinkDelay`), by time, before it reaches the output.
+Outputs that know their latency implement `protocols.Latent`; the router
+groups the sinks that play the same source and holds each one back by
+what the slowest known one is behind it (`Router.SetSinkLatency`), on top
+of its delay. A pulse output checks every two seconds that its stream still
 plays on its sink; when PulseAudio moves it because the sink went away,
 it closes the stream and reports `ErrConnectionLost`, and the Manager
 reconnects it once the sink is back.
