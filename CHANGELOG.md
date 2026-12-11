@@ -57,6 +57,13 @@ generated from its pull requests.
   it back to 0, or to the small rest that is still needed. To keep the
   old behaviour, set `server.auto_align: false`.
 
+### Fixed
+
+- Apple TVs refused every AirPlay 2 pairing request with "470 Connection
+  Authorization Required", so pressing "Pair" showed the code on the TV
+  and closed the dialog at once. The `X-Apple-HKP` header was sent as
+  `X-Apple-Hkp`, and an Apple TV reads that name by its exact letters.
+
 ## [0.1.0] - 2026-12-09
 
 The first release.
