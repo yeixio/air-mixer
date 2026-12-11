@@ -74,6 +74,10 @@ generated from its pull requests.
   prefers. The session's UDP ports were opened on that address without
   its interface, which the system refuses. The interface is kept now, on
   the sending side as well.
+- An AirPlay source asks the sender for the time every three seconds,
+  as an AirPort Express does; before, it never asked. The log now also
+  says when a sender sets up and starts a stream, when its audio first
+  arrives, and after which request it left.
 
 ## [0.1.0] - 2026-12-09
 

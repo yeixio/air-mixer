@@ -15,6 +15,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"syscall"
+	"time"
 	"unicode/utf8"
 
 	"github.com/libp2p/zeroconf/v2"
@@ -260,7 +261,8 @@ type session struct {
 	conn net.Conn
 	log  *slog.Logger
 
-	gain atomic.Uint32 // float32 bits, from SET_PARAMETER volume
+	gain  atomic.Uint32 // float32 bits, from SET_PARAMETER volume
+	heard atomic.Bool   // set by the first audio packet
 
 	mu        sync.Mutex
 	format    audio.Format
@@ -292,12 +294,16 @@ func (ss *session) closeUDP() {
 func (ss *session) serve() {
 	defer ss.close()
 	r := bufio.NewReader(ss.conn)
+	last := "none"
 	for {
 		req, err := readRequest(r)
 		if err != nil {
+			// Says where a sender gave up, which nothing else does.
+			ss.log.Info("sender left", "after", last, "err", err)
 			return
 		}
 		resp := ss.handle(req)
+		last = fmt.Sprintf("%s %d", req.Method, resp.StatusCode)
 		resp.Header.Set("CSeq", req.Header.Get("CSeq"))
 		resp.Header.Set("Server", "AirMixer/1.0")
 		if ch := req.Header.Get("Apple-Challenge"); ch != "" {
@@ -338,6 +344,7 @@ func (ss *session) handle(req *request) *response {
 		return ss.setup(req)
 	case "RECORD":
 		ss.srv.activate(ss)
+		ss.log.Info("sender started the stream")
 		resp := newResponse(200)
 		resp.Header.Set("Audio-Latency", "11025")
 		return resp
@@ -461,6 +468,13 @@ func (ss *session) setup(req *request) *response {
 	go ss.readAudio(audioConn, false)
 	go ss.readAudio(controlConn, true)
 	go drain(timingConn)
+	// A sender tells where it answers timing requests. iOS waits to be
+	// asked before it plays, as an AirPort Express asks it.
+	tp := transportParams(req.Header.Get("Transport"))
+	if p, err := strconv.Atoi(tp["timing_port"]); err == nil && p > 0 {
+		go askTiming(timingConn, udpOn(ss.conn.RemoteAddr().(*net.TCPAddr), p))
+	}
+	ss.log.Info("sender set up the stream", "transport", req.Header.Get("Transport"))
 
 	port := func(c *net.UDPConn) int { return c.LocalAddr().(*net.UDPAddr).Port }
 	resp := newResponse(200)
@@ -575,6 +589,25 @@ func volumeGain(db float64) float32 {
 	return float32(math.Pow(10, min(db, 0)/20))
 }
 
+// timingEvery is how often a sender is asked for the time.
+const timingEvery = 3 * time.Second
+
+// askTiming sends NTP-style timing requests to the sender until c is
+// closed. The answers are read and dropped: the receiver plays audio as
+// it arrives.
+func askTiming(c *net.UDPConn, to *net.UDPAddr) {
+	req := make([]byte, 32)
+	req[0], req[1] = 0x80, 0x80|ptTimingRequest
+	binary.BigEndian.PutUint16(req[2:4], 7)
+	for {
+		binary.BigEndian.PutUint64(req[24:32], ntpTime(time.Now()))
+		if _, err := c.WriteToUDP(req, to); err != nil && errors.Is(err, net.ErrClosed) {
+			return
+		}
+		time.Sleep(timingEvery)
+	}
+}
+
 func drain(c *net.UDPConn) {
 	buf := make([]byte, 128)
 	for {
@@ -609,6 +642,9 @@ func (ss *session) handleAudio(pkt []byte) {
 	h, payload, err := parseRTP(pkt)
 	if err != nil || h.PayloadType != ptAudio || len(payload) == 0 {
 		return
+	}
+	if ss.heard.CompareAndSwap(false, true) {
+		ss.log.Info("audio is arriving from the sender")
 	}
 
 	ss.mu.Lock()
