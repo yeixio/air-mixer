@@ -845,7 +845,9 @@ func TestLoopbackLinkLocal(t *testing.T) {
 		t.Skipf("cannot listen on %s: %v", host, err)
 	}
 	defer srv.Stop()
-	c := NewClient(ClientOptions{ID: "c", Name: "Test", Address: srv.Addr().String(), Logger: quiet})
+	// A listener's own address comes back without the zone on Linux.
+	addr := net.JoinHostPort(host, strconv.Itoa(srv.Addr().(*net.TCPAddr).Port))
+	c := NewClient(ClientOptions{ID: "c", Name: "Test", Address: addr, Logger: quiet})
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	if err := c.Connect(ctx); err != nil {
