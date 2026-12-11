@@ -814,3 +814,59 @@ func TestClientSendsAudioForItsTime(t *testing.T) {
 		t.Errorf("untimed audio left after %v, want about 100ms", d)
 	}
 }
+
+// linkLocal returns a link-local IPv6 address of this machine with its
+// zone, such as "fe80::1%lo0", or "" when it has none.
+func linkLocal() string {
+	ifs, _ := net.Interfaces()
+	for _, i := range ifs {
+		if i.Flags&net.FlagUp == 0 {
+			continue
+		}
+		addrs, _ := i.Addrs()
+		for _, a := range addrs {
+			if n, ok := a.(*net.IPNet); ok && n.IP.To4() == nil && n.IP.IsLinkLocalUnicast() {
+				return n.IP.String() + "%" + i.Name
+			}
+		}
+	}
+	return ""
+}
+
+// An iPhone connects over a link-local IPv6 address, which is only usable
+// with its interface: the UDP ports of the session have to keep it.
+func TestLoopbackLinkLocal(t *testing.T) {
+	host := linkLocal()
+	if host == "" {
+		t.Skip("no link-local IPv6 address")
+	}
+	srv := NewServer(ServerOptions{ID: "srv", Name: "Test", Address: net.JoinHostPort(host, "0"), DisableAdvertising: true, Logger: quiet})
+	if err := srv.Start(context.Background()); err != nil {
+		t.Skipf("cannot listen on %s: %v", host, err)
+	}
+	defer srv.Stop()
+	c := NewClient(ClientOptions{ID: "c", Name: "Test", Address: srv.Addr().String(), Logger: quiet})
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := c.Connect(ctx); err != nil {
+		t.Fatal(err)
+	}
+	defer c.Disconnect()
+	signal := testSignal(framesPerPkt * 16)
+	if err := c.Send(protocols.Packet{Samples: signal, Format: audio.Internal}); err != nil {
+		t.Fatal(err)
+	}
+	deadline := time.After(5 * time.Second)
+	for {
+		select {
+		case p := <-srv.Audio():
+			for _, s := range p.Samples {
+				if s != 0 {
+					return // audio arrived
+				}
+			}
+		case <-deadline:
+			t.Fatal("no audio arrived over the link-local address")
+		}
+	}
+}

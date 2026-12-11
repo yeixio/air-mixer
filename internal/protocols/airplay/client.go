@@ -214,10 +214,10 @@ func (c *Client) open(ctx context.Context) (err error) {
 		}
 	}()
 
-	local := conn.LocalAddr().(*net.TCPAddr).IP
-	remote := conn.RemoteAddr().(*net.TCPAddr).IP
+	local := conn.LocalAddr().(*net.TCPAddr)
+	remote := conn.RemoteAddr().(*net.TCPAddr)
 	sessionID := randUint32()
-	c.uri = fmt.Sprintf("rtsp://%s/%d", local, sessionID)
+	c.uri = fmt.Sprintf("rtsp://%s/%d", local.IP, sessionID)
 	c.headers = textproto.MIMEHeader{}
 	c.headers.Set("User-Agent", "AirMixer/1.0")
 	c.headers.Set("Client-Instance", hex.EncodeToString(randBytes(8)))
@@ -263,7 +263,7 @@ func (c *Client) open(ctx context.Context) (err error) {
 
 	// Local control and timing ports, then SETUP to learn the receiver's.
 	for range 2 {
-		u, err := net.ListenUDP("udp", &net.UDPAddr{IP: local})
+		u, err := net.ListenUDP("udp", udpOn(local, 0))
 		if err != nil {
 			return fmt.Errorf("airplay: open UDP port: %w", err)
 		}
@@ -284,9 +284,9 @@ func (c *Client) open(ctx context.Context) (err error) {
 		return fmt.Errorf("airplay: SETUP response has no server_port: %q", resp.Header.Get("Transport"))
 	}
 	if cp, err := strconv.Atoi(tp["control_port"]); err == nil {
-		st.remoteControl = &net.UDPAddr{IP: remote, Port: cp}
+		st.remoteControl = udpOn(remote, cp)
 	}
-	st.audio, err = net.DialUDP("udp", &net.UDPAddr{IP: local}, &net.UDPAddr{IP: remote, Port: serverPort})
+	st.audio, err = net.DialUDP("udp", udpOn(local, 0), udpOn(remote, serverPort))
 	if err != nil {
 		return fmt.Errorf("airplay: open audio socket: %w", err)
 	}
@@ -845,6 +845,13 @@ func (s *stream) serveTiming() {
 		binary.BigEndian.PutUint64(resp[24:32], ntpTime(time.Now()))
 		s.timing.WriteToUDP(resp, from)
 	}
+}
+
+// udpOn returns the UDP address on the same host as a TCP address. It
+// keeps the zone: a link-local IPv6 address, which is what an iPhone
+// connects from and to, is only usable together with its interface.
+func udpOn(a *net.TCPAddr, port int) *net.UDPAddr {
+	return &net.UDPAddr{IP: a.IP, Port: port, Zone: a.Zone}
 }
 
 func udpPort(c *net.UDPConn) int { return c.LocalAddr().(*net.UDPAddr).Port }

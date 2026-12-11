@@ -15,7 +15,6 @@ import (
 	"fmt"
 	"net"
 	"net/textproto"
-	"strconv"
 	"strings"
 	"time"
 
@@ -68,7 +67,7 @@ func pairingPost(request func(method, uri string, h textproto.MIMEHeader, body [
 	}
 }
 
-func (c *Client) connectAirPlay2(local, remote net.IP, sessionID uint32, addr string) error {
+func (c *Client) connectAirPlay2(local, remote *net.TCPAddr, sessionID uint32, addr string) error {
 	c.headers.Set("User-Agent", userAgent2)
 	c.headers.Set("X-Apple-Client-Name", c.opts.Name)
 
@@ -104,7 +103,7 @@ func (c *Client) connectAirPlay2(local, remote net.IP, sessionID uint32, addr st
 
 	// Local timing and control ports.
 	for range 2 {
-		u, err := net.ListenUDP("udp", &net.UDPAddr{IP: local})
+		u, err := net.ListenUDP("udp", udpOn(local, 0))
 		if err != nil {
 			return fmt.Errorf("airplay2: open UDP port: %w", err)
 		}
@@ -197,8 +196,8 @@ func (c *Client) connectAirPlay2(local, remote net.IP, sessionID uint32, addr st
 	if !ok1 || !ok2 || dataPort <= 0 || controlPort <= 0 {
 		return fmt.Errorf("airplay2: SETUP answered without data and control ports: %v", s0)
 	}
-	st.remoteControl = &net.UDPAddr{IP: remote, Port: int(controlPort)}
-	st.audio, err = net.DialUDP("udp", &net.UDPAddr{IP: local}, &net.UDPAddr{IP: remote, Port: int(dataPort)})
+	st.remoteControl = udpOn(remote, int(controlPort))
+	st.audio, err = net.DialUDP("udp", udpOn(local, 0), udpOn(remote, int(dataPort)))
 	if err != nil {
 		return fmt.Errorf("airplay2: open audio socket: %w", err)
 	}
@@ -240,12 +239,12 @@ func (c *Client) plistRequest(method string, body map[string]any) (map[string]an
 // openEvents connects to the receiver's event channel and answers what it
 // sends there. The channel is encrypted with the events keys, read and
 // write swapped since the receiver initiates requests on it.
-func (c *Client) openEvents(remote net.IP, port int, secret []byte) error {
+func (c *Client) openEvents(remote *net.TCPAddr, port int, secret []byte) error {
 	write, read, err := channelKeys(secret, "Events-Salt", "Events-Read-Encryption-Key", "Events-Write-Encryption-Key")
 	if err != nil {
 		return err
 	}
-	conn, err := net.DialTimeout("tcp", net.JoinHostPort(remote.String(), strconv.Itoa(port)), 5*time.Second)
+	conn, err := net.DialTimeout("tcp", (&net.TCPAddr{IP: remote.IP, Port: port, Zone: remote.Zone}).String(), 5*time.Second)
 	if err != nil {
 		return err
 	}
