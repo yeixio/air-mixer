@@ -440,10 +440,10 @@ func (ss *session) setup(req *request) *response {
 		return newResponse(455) // SETUP before ANNOUNCE
 	}
 	ss.closeUDP()
-	host := ss.conn.LocalAddr().(*net.TCPAddr).IP
+	host := ss.conn.LocalAddr().(*net.TCPAddr)
 	var conns []*net.UDPConn
 	for range 3 {
-		c, err := net.ListenUDP("udp", &net.UDPAddr{IP: host})
+		c, err := net.ListenUDP("udp", udpOn(host, 0))
 		if err != nil {
 			for _, c := range conns {
 				c.Close()

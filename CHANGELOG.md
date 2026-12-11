@@ -69,6 +69,11 @@ generated from its pull requests.
   is told; a paired Apple TV left the first `SETUP` unanswered for ten
   seconds. The two `SETUP` steps also say which one failed.
 - The "Pair" button stayed on a speaker's card after it was paired.
+- An iPhone could not play to an AirPlay source ("Unable to Connect")
+  when it reached Air-Mixer over a link-local IPv6 address, which it
+  prefers. The session's UDP ports were opened on that address without
+  its interface, which the system refuses. The interface is kept now, on
+  the sending side as well.
 
 ## [0.1.0] - 2026-12-09
 
