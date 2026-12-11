@@ -7,6 +7,7 @@ import (
 	"crypto"
 	"crypto/rsa"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"math"
@@ -870,5 +871,38 @@ func TestLoopbackLinkLocal(t *testing.T) {
 		case <-deadline:
 			t.Fatal("no audio arrived over the link-local address")
 		}
+	}
+}
+
+// iOS waits to be asked for the time, as an AirPort Express asks it,
+// before it plays.
+func TestServerAsksTheSenderForTheTime(t *testing.T) {
+	srv := startServer(t)
+	c := dialRTSP(t, srv)
+	timing, err := net.ListenUDP("udp", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer timing.Close()
+	if resp := c.do("ANNOUNCE", nil, "v=0\r\na=rtpmap:96 L16/44100/2\r\n"); resp.StatusCode != 200 {
+		t.Fatalf("ANNOUNCE = %d", resp.StatusCode)
+	}
+	h := textproto.MIMEHeader{}
+	h.Set("Transport", fmt.Sprintf("RTP/AVP/UDP;unicast;mode=record;control_port=6001;timing_port=%d", udpPort(timing)))
+	resp := c.do("SETUP", h, "")
+	if resp.StatusCode != 200 {
+		t.Fatalf("SETUP = %d", resp.StatusCode)
+	}
+	timing.SetReadDeadline(time.Now().Add(2 * time.Second))
+	buf := make([]byte, 64)
+	n, from, err := timing.ReadFromUDP(buf)
+	if err != nil {
+		t.Fatalf("no timing request: %v", err)
+	}
+	if n != 32 || buf[1]&0x7f != ptTimingRequest {
+		t.Errorf("timing request = % x", buf[:n])
+	}
+	if want := transportParams(resp.Header.Get("Transport"))["timing_port"]; strconv.Itoa(from.Port) != want {
+		t.Errorf("asked from port %d, the timing port is %s", from.Port, want)
 	}
 }
