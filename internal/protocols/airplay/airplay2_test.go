@@ -328,6 +328,12 @@ func (r *fakeReceiver2) handle(raw net.Conn) {
 				r.mu.Lock()
 				r.session = m
 				r.mu.Unlock()
+				// As an Apple TV does: ask the sender for the time and
+				// answer only once it has told.
+				if tp, _ := plistInt(m, "timingPort"); !askTime(int(tp)) {
+					r.t.Error("the timing port did not answer during the session SETUP")
+					return
+				}
 				answer = map[string]any{"eventPort": int64(r.events()), "timingPort": int64(0)}
 			}
 			resp.Body, _ = encodePlist(answer)
@@ -496,4 +502,23 @@ func TestAirPlay2PairingRefused(t *testing.T) {
 	if err := c.Connect(ctx); !errors.Is(err, ErrPairingRefused) {
 		t.Errorf("Connect = %v", err)
 	}
+}
+
+// askTime sends one timing request to the sender's timing port and
+// reports whether it was answered.
+func askTime(port int) bool {
+	u, err := net.DialUDP("udp", nil, &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: port})
+	if err != nil {
+		return false
+	}
+	defer u.Close()
+	req := make([]byte, 32)
+	req[0], req[1] = 0x80, 0x80|ptTimingRequest
+	if _, err := u.Write(req); err != nil {
+		return false
+	}
+	u.SetReadDeadline(time.Now().Add(2 * time.Second))
+	buf := make([]byte, 64)
+	n, err := u.Read(buf)
+	return err == nil && n >= 32 && buf[1]&0x7f == ptTimingResponse
 }

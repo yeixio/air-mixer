@@ -63,6 +63,12 @@ generated from its pull requests.
   Authorization Required", so pressing "Pair" showed the code on the TV
   and closed the dialog at once. The `X-Apple-HKP` header was sent as
   `X-Apple-Hkp`, and an Apple TV reads that name by its exact letters.
+- The sender's timing port is answered from before the first AirPlay 2
+  `SETUP`, not only once the whole session is up. A receiver may ask it
+  for the time while it handles that request and hold its answer until it
+  is told; a paired Apple TV left the first `SETUP` unanswered for ten
+  seconds. The two `SETUP` steps also say which one failed.
+- The "Pair" button stayed on a speaker's card after it was paired.
 
 ## [0.1.0] - 2026-12-09
 

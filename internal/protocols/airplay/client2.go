@@ -131,6 +131,13 @@ func (c *Client) connectAirPlay2(local, remote net.IP, sessionID uint32, addr st
 		control: c.udp[1],
 	}
 
+	// An Apple TV asks the timing port for the time while it handles the
+	// first SETUP and holds its answer until it has one, so the port is
+	// answered from here on, not only once the session is up.
+	st.timed = true
+	c.wg.Add(1)
+	go func() { defer c.wg.Done(); st.serveTiming() }()
+
 	deviceID := macLike(randBytes(6))
 	resp, err := c.plistRequest("SETUP", map[string]any{
 		"deviceID":                 deviceID,
@@ -146,7 +153,7 @@ func (c *Client) connectAirPlay2(local, remote net.IP, sessionID uint32, addr st
 		"timingProtocol":           "NTP",
 	})
 	if err != nil {
-		return err
+		return fmt.Errorf("airplay2: opening the session: %w", err)
 	}
 	if port, ok := plistInt(resp, "eventPort"); ok && port > 0 {
 		if err := c.openEvents(remote, int(port), secret); err != nil {
@@ -178,7 +185,7 @@ func (c *Client) connectAirPlay2(local, remote net.IP, sessionID uint32, addr st
 		}},
 	})
 	if err != nil {
-		return err
+		return fmt.Errorf("airplay2: opening the audio stream: %w", err)
 	}
 	streams, _ := resp["streams"].([]any)
 	if len(streams) == 0 {
