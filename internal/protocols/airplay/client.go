@@ -311,10 +311,14 @@ func (c *Client) start(st *stream, keepAlive func(stop <-chan struct{})) {
 	input := make(chan audio.Timed, 64)
 	stop := make(chan struct{})
 	c.stop, c.stream = stop, st
-	c.wg.Add(4)
+	c.wg.Add(3)
 	go func() { defer c.wg.Done(); st.run(input, stop) }()
 	go func() { defer c.wg.Done(); st.serveControl() }()
-	go func() { defer c.wg.Done(); st.serveTiming() }()
+	if !st.timed {
+		st.timed = true
+		c.wg.Add(1)
+		go func() { defer c.wg.Done(); st.serveTiming() }()
+	}
 	go func() { defer c.wg.Done(); keepAlive(stop) }()
 	c.lastSound.Store(time.Now().UnixNano())
 	c.mu.Lock()
@@ -657,7 +661,9 @@ type stream struct {
 	latency uint32
 
 	audio, control, timing *net.UDPConn
-	remoteControl          *net.UDPAddr
+	// timed is set once serveTiming runs.
+	timed         bool
+	remoteControl *net.UDPAddr
 
 	historyMu sync.Mutex
 	history   [historySize][]byte

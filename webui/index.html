@@ -520,6 +520,11 @@
             flex: 1;
         }
 
+        /* .btn sets a display of its own, which would show a hidden button. */
+        .btn[hidden] {
+            display: none;
+        }
+
         /* Tables sit in a bordered list, as Matinee's settings rows do. */
         .table-wrap {
             overflow-x: auto;
