@@ -37,7 +37,7 @@ RUN xx-cargo install librespot --version "$LIBRESPOT_VERSION" --locked \
 
 # shairport-sync with AirPlay 2 and nqptp, its clock, for the AirPlay 2
 # input in the "full" image. Built for the target platform under emulation.
-FROM alpine:3.22 AS shairport
+FROM alpine:3.25 AS shairport
 RUN apk add --no-cache build-base autoconf automake libtool git pkgconf linux-headers xxd \
     popt-dev libconfig-dev openssl-dev avahi-dev soxr-dev \
     libplist-dev libsodium-dev libgcrypt-dev ffmpeg-dev util-linux-dev
@@ -50,7 +50,7 @@ RUN git clone --depth=1 -b "$SHAIRPORT_SYNC_VERSION" https://github.com/mikebrad
     && ./configure --sysconfdir=/etc --with-stdout --with-avahi --with-ssl=openssl --with-soxr --with-airplay-2 \
     && make
 
-FROM alpine:3.22 AS base
+FROM alpine:3.25 AS base
 # ffmpeg decodes AAC, Ogg, Opus, FLAC and HLS for radio inputs and playback.
 RUN apk add --no-cache ca-certificates tzdata ffmpeg \
     && adduser -D -u 1000 airmixer \
