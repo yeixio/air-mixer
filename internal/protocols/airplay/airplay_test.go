@@ -477,6 +477,15 @@ func TestServerRTSP(t *testing.T) {
 	if resp := c.do("SET_PARAMETER", h, "volume: -6.020600\r\n"); resp.StatusCode != 200 {
 		t.Errorf("SET_PARAMETER = %d", resp.StatusCode)
 	}
+	h = textproto.MIMEHeader{}
+	h.Set("Content-Type", "text/parameters")
+	if resp := c.do("GET_PARAMETER", h, "volume\r\n"); resp.StatusCode != 200 ||
+		string(resp.Body) != "volume: -6.020600\r\n" || resp.Header.Get("Content-Type") != "text/parameters" {
+		t.Errorf("GET_PARAMETER volume = %d %q %q", resp.StatusCode, resp.Body, resp.Header.Get("Content-Type"))
+	}
+	if resp := c.do("GET_PARAMETER", nil, ""); resp.StatusCode != 200 || len(resp.Body) != 0 {
+		t.Errorf("empty GET_PARAMETER = %d %q", resp.StatusCode, resp.Body)
+	}
 	if resp := c.do("BOGUS", nil, ""); resp.StatusCode != 501 {
 		t.Errorf("unknown method = %d", resp.StatusCode)
 	}

@@ -269,6 +269,7 @@ type session struct {
 	log  *slog.Logger
 
 	gain  atomic.Uint32 // float32 bits, from SET_PARAMETER volume
+	db    atomic.Uint64 // float64 bits, the volume the sender last set
 	heard atomic.Bool   // set by the first audio packet
 
 	mu        sync.Mutex
@@ -385,7 +386,9 @@ func (ss *session) handle(req *request) *response {
 	case "SET_PARAMETER":
 		ss.setParameter(req)
 		return newResponse(200)
-	case "GET_PARAMETER", "PAUSE", "TEARDOWN":
+	case "GET_PARAMETER":
+		return ss.getParameter(req)
+	case "PAUSE", "TEARDOWN":
 		return newResponse(200)
 	}
 	return newResponse(501)
@@ -584,8 +587,27 @@ func (ss *session) setParameter(req *request) {
 			continue
 		}
 		ss.gain.Store(math.Float32bits(volumeGain(db)))
+		ss.db.Store(math.Float64bits(db))
 		ss.log.Debug("volume changed", "db", db)
 	}
+}
+
+// getParameter answers a sender asking for the volume, which iOS does
+// between SETUP and RECORD: an answer without it makes the iPhone hang up
+// and say "Unable to Connect". Until a sender sets one, the volume is full
+// (0 dB).
+func (ss *session) getParameter(req *request) *response {
+	ss.log.Info("sender asked for", "parameters", strings.TrimSpace(string(req.Body)))
+	resp := newResponse(200)
+	for _, line := range strings.Split(string(req.Body), "\n") {
+		if strings.TrimSpace(line) != "volume" {
+			continue
+		}
+		resp.Header.Set("Content-Type", "text/parameters")
+		resp.Body = []byte(fmt.Sprintf("volume: %.6f\r\n", math.Float64frombits(ss.db.Load())))
+		break
+	}
+	return resp
 }
 
 // dmapStrings returns the text items of a DMAP block, by their four-letter
