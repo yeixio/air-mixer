@@ -57,7 +57,17 @@ Classic AirPlay (RAOP), both directions.
   audio, control and timing), `RECORD`, `FLUSH`, `SET_PARAMETER` for
   volume, and `TEARDOWN`. Audio packets are RTP payload type 0x60,
   AES-128-CBC encrypted per packet with any trailing partial block in the
-  clear, then ALAC-decoded. One sender plays at a time; a new one takes
+  clear, then ALAC-decoded. Packets go through a jitter buffer
+  (`jitter.go`) that holds them 100 ms (`ServerOptions.JitterDelay`) past
+  the time their RTP timestamp gives them, puts them back in order, asks
+  the sender's control port for missing ones (payload type 0x55, up to
+  three times, 30 ms apart) and takes the answers (0x56) on its own
+  control port. A packet still missing when the one after it is due is
+  played as silence of its length, so the stream keeps its timing. A
+  packet that arrives after its time moves the buffer later; after two
+  seconds of packets that all wait longer than the delay it catches up.
+  `FLUSH` empties it. The session's last log line counts packets
+  recovered, lost and late. One sender plays at a time; a new one takes
   over, as on real AirPlay speakers.
 - **Sender (`Client`).** Runs the same handshake from the other side,
   then streams 352-frame ALAC packets paced against the wall clock. It
