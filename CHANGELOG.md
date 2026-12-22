@@ -65,6 +65,10 @@ generated from its pull requests.
 
 ### Fixed
 
+- iPhones connected to an Air-Mixer AirPlay source but showed "Unable
+  to Connect" on play. Between SETUP and RECORD iOS asks the receiver for
+  its volume, and an answer without one made it hang up. The receiver now
+  answers with the volume the sender last set (full until then).
 - Apple TVs refused every AirPlay 2 pairing request with "470 Connection
   Authorization Required", so pressing "Pair" showed the code on the TV
   and closed the dialog at once. The `X-Apple-HKP` header was sent as
