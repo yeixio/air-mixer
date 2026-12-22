@@ -49,6 +49,12 @@ generated from its pull requests.
 
 ### Changed
 
+- The AirPlay receiver now holds audio for 100 ms in a jitter buffer.
+  Packets that busy Wi-Fi delivers late or out of order are put back in
+  order instead of dropped, and lost ones are asked for again from the
+  sender. A packet that never comes is played as silence of its length,
+  so the stream keeps its timing. When a sender leaves, the log says how
+  many packets were recovered, lost and late.
 - AirPlay speakers play 2.1 s after the audio comes in, always; local
   outputs 90 ms and PulseAudio outputs 190 ms when on their own. Before,
   AirPlay was between 2.1 and 2.5 s and the other two 20 ms quicker.

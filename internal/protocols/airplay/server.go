@@ -40,7 +40,11 @@ type ServerOptions struct {
 	// DisableAdvertising turns off mDNS; senders must be pointed at the
 	// address directly. Used in tests.
 	DisableAdvertising bool
-	Logger             *slog.Logger
+	// JitterDelay is how long received audio is held so that packets
+	// that arrive out of order, or are sent again after being lost, still
+	// play in order. Zero means DefaultJitterDelay.
+	JitterDelay time.Duration
+	Logger      *slog.Logger
 }
 
 // Server is an AirPlay (RAOP) receiver. Senders such as iPhones and Macs see
@@ -70,6 +74,9 @@ type Server struct {
 func NewServer(opts ServerOptions) *Server {
 	if opts.Logger == nil {
 		opts.Logger = slog.Default()
+	}
+	if opts.JitterDelay <= 0 {
+		opts.JitterDelay = DefaultJitterDelay
 	}
 	return &Server{
 		opts:     opts,
@@ -269,8 +276,12 @@ type session struct {
 	decode    func([]byte) ([]float32, error)
 	cipher    *aesCipher
 	udp       []*net.UDPConn
-	lastSeq   uint16
-	haveSeq   bool
+	jitter    *jitterBuffer        // audio of the current SETUP, in order
+	kick      chan struct{}        // wakes the playout of jitter
+	stop      chan struct{}        // closed with udp
+	control   *net.UDPConn         // where retransmissions are asked for from
+	sender    *net.UDPAddr         // the sender's control port, nil if unknown
+	asked     uint16               // sequence number of retransmission requests
 	playing   protocols.NowPlaying // from SET_PARAMETER
 	closeOnce sync.Once
 }
@@ -289,6 +300,20 @@ func (ss *session) closeUDP() {
 		c.Close()
 	}
 	ss.udp = nil
+	if ss.stop != nil {
+		close(ss.stop)
+		ss.stop = nil
+	}
+}
+
+// jitterStats returns what the jitter buffer of the current SETUP did.
+func (ss *session) jitterStats() jitterStats {
+	ss.mu.Lock()
+	defer ss.mu.Unlock()
+	if ss.jitter == nil {
+		return jitterStats{}
+	}
+	return ss.jitter.stats
 }
 
 func (ss *session) serve() {
@@ -299,7 +324,9 @@ func (ss *session) serve() {
 		req, err := readRequest(r)
 		if err != nil {
 			// Says where a sender gave up, which nothing else does.
-			ss.log.Info("sender left", "after", last, "err", err)
+			st := ss.jitterStats()
+			ss.log.Info("sender left", "after", last, "err", err,
+				"recovered", st.Recovered, "lost", st.Lost, "late", st.Late)
 			return
 		}
 		resp := ss.handle(req)
@@ -350,7 +377,9 @@ func (ss *session) handle(req *request) *response {
 		return resp
 	case "FLUSH":
 		ss.mu.Lock()
-		ss.haveSeq = false
+		if ss.jitter != nil {
+			ss.jitter.reset()
+		}
 		ss.mu.Unlock()
 		return newResponse(200)
 	case "SET_PARAMETER":
@@ -460,19 +489,30 @@ func (ss *session) setup(req *request) *response {
 		}
 		conns = append(conns, c)
 	}
+	audioConn, controlConn, timingConn := conns[0], conns[1], conns[2]
+	remote := ss.conn.RemoteAddr().(*net.TCPAddr)
+	tp := transportParams(req.Header.Get("Transport"))
+	var sender *net.UDPAddr
+	if p, err := strconv.Atoi(tp["control_port"]); err == nil && p > 0 {
+		sender = udpOn(remote, p)
+	}
+
 	ss.mu.Lock()
 	ss.udp = conns
+	jb := newJitterBuffer(ss.srv.opts.JitterDelay, ss.format.SampleRate)
+	kick, stop := make(chan struct{}, 1), make(chan struct{})
+	ss.jitter, ss.kick, ss.stop = jb, kick, stop
+	ss.control, ss.sender = controlConn, sender
 	ss.mu.Unlock()
 
-	audioConn, controlConn, timingConn := conns[0], conns[1], conns[2]
+	go ss.playout(jb, kick, stop)
 	go ss.readAudio(audioConn, false)
 	go ss.readAudio(controlConn, true)
 	go drain(timingConn)
 	// A sender tells where it answers timing requests. iOS waits to be
 	// asked before it plays, as an AirPort Express asks it.
-	tp := transportParams(req.Header.Get("Transport"))
 	if p, err := strconv.Atoi(tp["timing_port"]); err == nil && p > 0 {
-		go askTiming(timingConn, udpOn(ss.conn.RemoteAddr().(*net.TCPAddr), p))
+		go askTiming(timingConn, udpOn(remote, p))
 	}
 	ss.log.Info("sender set up the stream", "transport", req.Header.Get("Transport"))
 
@@ -638,6 +678,8 @@ func (ss *session) readAudio(c *net.UDPConn, control bool) {
 	}
 }
 
+// handleAudio puts an audio packet in the jitter buffer, and asks the
+// sender again for any packets it shows went missing.
 func (ss *session) handleAudio(pkt []byte) {
 	h, payload, err := parseRTP(pkt)
 	if err != nil || h.PayloadType != ptAudio || len(payload) == 0 {
@@ -646,33 +688,100 @@ func (ss *session) handleAudio(pkt []byte) {
 	if ss.heard.CompareAndSwap(false, true) {
 		ss.log.Info("audio is arriving from the sender")
 	}
+	data := make([]byte, len(payload))
+	copy(data, payload)
 
 	ss.mu.Lock()
-	if ss.haveSeq && int16(h.Seq-ss.lastSeq) <= 0 {
+	jb, kick := ss.jitter, ss.kick
+	if jb == nil {
 		ss.mu.Unlock()
-		return // duplicate or late
-	}
-	ss.lastSeq, ss.haveSeq = h.Seq, true
-	decode, format, c := ss.decode, ss.format, ss.cipher
-	data := make([]byte, len(payload))
-	if c != nil {
-		c.decrypt(data, payload)
-	} else {
-		copy(data, payload)
-	}
-	samples, err := decode(data)
-	ss.mu.Unlock()
-	if err != nil {
-		ss.log.Debug("dropping undecodable packet", "seq", h.Seq, "err", err)
 		return
 	}
+	asks := jb.push(time.Now(), h.Seq, h.Timestamp, data)
+	ss.askAgain(asks)
+	ss.mu.Unlock()
+	select {
+	case kick <- struct{}{}:
+	default:
+	}
+}
 
-	if g := math.Float32frombits(ss.gain.Load()); g != 1 {
-		for i := range samples {
-			samples[i] *= g
+// askAgain asks the sender to send packets again, on its control port.
+// ss.mu must be held.
+func (ss *session) askAgain(asks []seqRange) {
+	if ss.sender == nil || ss.control == nil {
+		return
+	}
+	for _, a := range asks {
+		ss.log.Debug("asking the sender to resend", "first", a.First, "count", a.Count)
+		ss.asked++
+		b := []byte{0x80, 0x80 | ptRetransmitReq, byte(ss.asked >> 8), byte(ss.asked),
+			byte(a.First >> 8), byte(a.First), byte(a.Count >> 8), byte(a.Count)}
+		if _, err := ss.control.WriteToUDP(b, ss.sender); err != nil {
+			ss.log.Debug("ask to resend", "err", err)
 		}
 	}
-	ss.srv.deliver(ss, samples, format)
+}
+
+// playout releases the audio in jb as it falls due, until stop is closed.
+func (ss *session) playout(jb *jitterBuffer, kick, stop chan struct{}) {
+	timer := time.NewTimer(time.Hour)
+	defer timer.Stop()
+	for {
+		ss.mu.Lock()
+		out, asks, wake := jb.pop(time.Now())
+		ss.askAgain(asks)
+		decode, format, c := ss.decode, ss.format, ss.cipher
+		var batches [][]float32
+		for _, o := range out {
+			if o.Silence > 0 {
+				ss.log.Debug("packets lost, playing silence", "seq", o.Seq, "frames", o.Silence)
+				batches = append(batches, make([]float32, o.Silence*format.Channels))
+				continue
+			}
+			if o.Data == nil {
+				continue
+			}
+			if c != nil {
+				c.decrypt(o.Data, o.Data)
+			}
+			samples, err := decode(o.Data)
+			if err != nil {
+				ss.log.Debug("dropping undecodable packet", "seq", o.Seq, "err", err)
+				continue
+			}
+			batches = append(batches, samples)
+		}
+		ss.mu.Unlock()
+
+		g := math.Float32frombits(ss.gain.Load())
+		for _, samples := range batches {
+			if g != 1 {
+				for i := range samples {
+					samples[i] *= g
+				}
+			}
+			ss.srv.deliver(ss, samples, format)
+		}
+
+		wait := time.Hour
+		if !wake.IsZero() {
+			wait = max(time.Until(wake), 0)
+		}
+		if !timer.Stop() {
+			select {
+			case <-timer.C:
+			default:
+			}
+		}
+		timer.Reset(wait)
+		select {
+		case <-stop:
+			return
+		case <-kick:
+		case <-timer.C:
+		}
+	}
 }
 
 // resolveInterface picks the interface to advertise on. "auto" (or empty)

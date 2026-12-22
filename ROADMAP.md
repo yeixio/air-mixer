@@ -13,11 +13,11 @@ longer.
 | Feature | Size | Notes |
 |---------|------|-------|
 | First release | S | Tag v0.1.0. The release pipeline (binaries, checksums, images) is in place and has never run. |
-| Receiver jitter buffer | M | Reorder late packets and request retransmission (the sender side already answers requests), instead of dropping anything out of order. Fixes clicks on busy Wi-Fi. |
 
 Done from this list: sign-in for the API and web UI, the event stream,
 device volume and health checks for AirPlay outputs, idle release, a
-limiter in the mixer, and the receiver programs in a "full" Docker image.
+limiter in the mixer, the receiver programs in a "full" Docker image, and
+a jitter buffer in the AirPlay receiver.
 
 ## Next: a real controller
 
