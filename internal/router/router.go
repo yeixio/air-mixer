@@ -56,8 +56,8 @@ const (
 )
 
 type routeState struct {
-	route   Route
-	samples atomic.Int64
+	route    Route
+	counters routeCounters
 }
 
 type source struct {
@@ -289,9 +289,10 @@ func (r *Router) ActiveRoutes() int {
 
 func (r *Router) status(st *routeState) RouteStatus {
 	s := RouteStatus{
-		Route:         st.route.clone(),
-		ActiveDests:   []string{},
-		SamplesRouted: st.samples.Load(),
+		Route:          st.route.clone(),
+		ActiveDests:    []string{},
+		SamplesRouted:  st.counters.routed.Load(),
+		SamplesDropped: st.counters.dropped.Load(),
 	}
 	s.SourceAvailable = r.sourceByName(st.route.SourceName) != nil
 	for _, sk := range r.sinks {
@@ -587,7 +588,7 @@ func (r *Router) link(sk *sink, routeID string, src *source, volume float32) {
 	// An announcement over music must not move the music's times.
 	rt := r.routes[routeID].route
 	follows := rt.Transient && !rt.Aligns
-	sub := src.hub.subscribe(&r.routes[routeID].samples)
+	sub := src.hub.subscribe(&r.routes[routeID].counters)
 	if err := sk.mixer.AddTimedInput(routeID, sub.ch, volume, follows); err != nil {
 		src.hub.unsubscribe(sub)
 		r.log.Error("link route", "route", routeID, "sink", sk.id, "err", err)

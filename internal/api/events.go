@@ -173,6 +173,7 @@ func (a *API) snapshot(r *http.Request) []event {
 	steady := make([]routeView, len(routes))
 	for i, rt := range routes {
 		rt.SamplesRouted = 0
+		rt.SamplesDropped = 0
 		steady[i] = rt
 	}
 	add("routes", routes, steady)

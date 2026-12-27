@@ -449,13 +449,19 @@ Listing and getting add live fields:
   "active_dests": ["Kitchen"],
   "source_available": true,
   "flowing": true,
-  "samples_routed": 1764000
+  "samples_routed": 1764000,
+  "samples_dropped": 2048
 }
 ```
 
 `active` means the source and at least one speaker are connected;
 `flowing` means audio is moving through the route right now (in the list
 from `GET /api/routes` and in the `routes` event).
+
+`samples_dropped` counts samples the router could not queue because a
+destination was falling behind. Each full queue counts separately. The
+total stays with the route when a source or speaker reconnects and resets
+when the route is deleted and recreated or the server restarts.
 
 Playback (below) adds **transient** routes while it plays. They carry
 `"transient": true` and a `duck` level, are not saved, disappear when the
@@ -651,7 +657,7 @@ is named after a list and carries the same JSON as its `GET`:
 Every event is sent once when the stream opens, and again whenever its
 list changes: an output connects or fails, a route starts or stops
 playing, a volume moves, a playback starts or ends. Counters and clocks
-(`samples_routed`, a playback's `position`, the status `timestamp`) are
+(`samples_routed`, `samples_dropped`, a playback's `position`, the status `timestamp`) are
 in the data but do not cause an event by themselves. Changes arrive
 within about half a second. A comment line every 15 seconds keeps the
 connection open through proxies.
