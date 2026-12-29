@@ -102,8 +102,9 @@ AirPlay 2 output, for HomePods and recent Apple TVs, is experimental.
   doorbells and house-wide alarms.
 - **Discovery.** Finds AirPlay speakers, Google Cast devices, Sonos and
   other DLNA renderers, and Snapcast servers on your network.
-- **Web UI and REST API.** Everything the UI does is available over a
-  [documented JSON API](docs/API.md).
+- **Web UI and REST API.** The page follows live updates and retries
+  automatically if the first refresh fails. Everything the UI does is
+  available over a [documented JSON API](docs/API.md).
 - **32 languages.** The web UI and API errors come in the same languages as
   [Matinee](https://github.com/yeixio/matinee), right to left for Arabic,
   Hebrew, Persian and Urdu. It starts in the browser's language and has a

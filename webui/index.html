@@ -2881,7 +2881,7 @@
         }
 
         function renderStatus(data) {
-            live.alignment = data.alignment || {};
+            live.alignment = data?.alignment || {};
             renderSyncAuto();
             const el = document.getElementById('status');
             if (!el) return;
