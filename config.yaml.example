@@ -31,7 +31,8 @@ server:
   airplay_port: 49152
   # airplay_port_range: "49152-49199"
 
-  # Directory for the database and other state.
+  # Directory for the database and other state. The server's --data-dir
+  # flag overrides AIRMIXER_SERVER_DATA_DIR, which overrides this value.
   data_dir: "./data"
 
   # Network interface AirPlay receivers are advertised on, or "auto" to

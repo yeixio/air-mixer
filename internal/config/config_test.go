@@ -46,6 +46,44 @@ func TestFileAndEnvironment(t *testing.T) {
 	}
 }
 
+func TestDataDirPrecedence(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "config.yaml")
+	if err := os.WriteFile(file, []byte("server:\n  data_dir: from-file\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	flagDir := "from-flag"
+	for _, tc := range []struct {
+		name, env string
+		override  *string
+		want      string
+	}{
+		{"file", "", nil, "from-file"},
+		{"env over file", "from-env", nil, "from-env"},
+		{"flag over file", "", &flagDir, flagDir},
+		{"flag over env", "from-env", &flagDir, flagDir},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv("AIRMIXER_SERVER_DATA_DIR", tc.env)
+			t.Setenv("AIRMIXER_DATABASE_PATH", "")
+			cfg, err := LoadWithDataDir(file, tc.override)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if cfg.Server.DataDir != tc.want || cfg.Database.Path != filepath.Join(tc.want, "airmixer.db") {
+				t.Errorf("data directory = %q, database = %q", cfg.Server.DataDir, cfg.Database.Path)
+			}
+		})
+	}
+	t.Setenv("AIRMIXER_DATABASE_PATH", "custom.db")
+	cfg, err := LoadWithDataDir(file, &flagDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Database.Path != "custom.db" {
+		t.Errorf("explicit database path changed to %q", cfg.Database.Path)
+	}
+}
+
 func TestMissingExplicitFile(t *testing.T) {
 	if _, err := Load(filepath.Join(t.TempDir(), "nope.yaml")); err == nil {
 		t.Error("expected error for a missing explicit config file")

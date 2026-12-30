@@ -218,7 +218,12 @@ be set through an environment variable such as `AIRMIXER_SERVER_WEB_PORT`.
 See [config.yaml.example](config.yaml.example) for all settings and their
 defaults.
 
-Servers, clients and routes are stored in SQLite under `data_dir` and are
+Use `airmixer server --data-dir /var/lib/airmixer` to choose where to keep
+state. The flag overrides `AIRMIXER_SERVER_DATA_DIR`, which in turn overrides
+`server.data_dir` in the config file. The default is `./data`. SQLite uses
+`airmixer.db` in that directory unless you set `database.path`.
+
+Servers, clients and routes are stored in SQLite and are
 managed through the UI or the API. They can also be declared in the
 config file's `setup` section, which is applied on every start; that is
 how the Helm chart configures each room.
@@ -227,6 +232,7 @@ how the Helm chart configures each room.
 
 ```text
 airmixer server     Run the server (aliases: start, serve)
+      --data-dir    Directory for the database and other state
 airmixer version    Print version information
   -c, --config      Path to a config file
 ```
