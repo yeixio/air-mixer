@@ -69,6 +69,8 @@ generated from its pull requests.
 
 ### Fixed
 
+- The web UI now retries if its first refresh fails. A temporary outage
+  could leave the page stuck until you reloaded it.
 - iPhones connected to an Air-Mixer AirPlay source but showed "Unable
   to Connect" on play. Between SETUP and RECORD iOS asks the receiver for
   its volume, and an answer without one made it hang up. The receiver now
