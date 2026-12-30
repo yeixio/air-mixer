@@ -70,6 +70,6 @@ household).
 Small, self-contained tasks for a first contribution:
 
 - Add a Prometheus `/metrics` endpoint, starting with the dropped-audio
-  counters the router already keeps per subscriber.
+  counters the router already keeps per route.
 - Add config export: `GET /api/config` returning servers, clients and
   routes as one file.

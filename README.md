@@ -93,7 +93,8 @@ AirPlay 2 output, for HomePods and recent Apple TVs, is experimental.
 - **Routing and mixing.** A route sends one input to any number of
   outputs. Several routes into one output are mixed, each with its own
   volume. Routes refer to devices by name, so they survive a device being
-  removed and added again.
+  removed and added again. The [routes API](docs/API.md#routes) reports
+  how many samples were dropped when destinations fell behind.
 - **Announcements and alarms.** Play a clip, text-to-speech or a stream
   from a URL on any set of outputs, ducking or silencing the music and
   bringing it back afterwards.

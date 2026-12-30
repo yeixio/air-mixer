@@ -92,6 +92,41 @@ func TestRouteFansOutToEveryDestination(t *testing.T) {
 	}
 }
 
+func TestRouteCountsDroppedSamplesAcrossSubscriptions(t *testing.T) {
+	r := newTestRouter(t)
+	if err := r.AddRoute(route("r1", "src", "kitchen", "patio")); err != nil {
+		t.Fatal(err)
+	}
+	// Subscribe without a mixer so neither queue drains during the test.
+	// Closing the source removes both subscriptions before we read status.
+	for round := 1; round <= 2; round++ {
+		in := make(chan []float32)
+		h := newHub(in)
+		h.subscribe(&r.routes["r1"].counters)
+		h.subscribe(&r.routes["r1"].counters)
+		for range subscriberBuffer {
+			in <- []float32{0, 0}
+		}
+		in <- []float32{1, 1, 1, 1}
+		close(in)
+		<-h.done
+
+		st, err := r.Route("r1")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if want := int64(round * 2 * 4); st.SamplesDropped != want {
+			t.Errorf("SamplesDropped = %d, want %d", st.SamplesDropped, want)
+		}
+		if want := int64(round * 2 * subscriberBuffer * 2); st.SamplesRouted != want {
+			t.Errorf("SamplesRouted = %d, want %d", st.SamplesRouted, want)
+		}
+		if got := r.Routes()[0].SamplesDropped; got != st.SamplesDropped {
+			t.Errorf("list reports %d dropped samples, want %d", got, st.SamplesDropped)
+		}
+	}
+}
+
 func TestRoutesActivateInAnyRegistrationOrder(t *testing.T) {
 	r := newTestRouter(t)
 	if err := r.AddRoute(route("r1", "src", "dst")); err != nil {

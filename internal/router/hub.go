@@ -43,10 +43,16 @@ func audible(buf []float32) bool {
 	return false
 }
 
-type subscription struct {
-	ch      chan audio.Timed
-	counter *atomic.Int64 // samples delivered, shared per route
+// routeCounters outlives individual subscriptions and is shared by all
+// destinations of a route, including those on a reconnected source.
+type routeCounters struct {
+	routed  atomic.Int64
 	dropped atomic.Int64
+}
+
+type subscription struct {
+	ch       chan audio.Timed
+	counters *routeCounters
 }
 
 func newHub(in <-chan []float32) *hub {
@@ -68,9 +74,9 @@ func (h *hub) run(in <-chan []float32) {
 		for s := range h.subs {
 			select {
 			case s.ch <- timed:
-				s.counter.Add(int64(len(buf)))
+				s.counters.routed.Add(int64(len(buf)))
 			default:
-				s.dropped.Add(int64(len(buf)))
+				s.counters.dropped.Add(int64(len(buf)))
 			}
 		}
 		h.mu.Unlock()
@@ -86,8 +92,8 @@ func (h *hub) run(in <-chan []float32) {
 
 // subscribe returns a new subscription. If the source has ended, its
 // channel is already closed.
-func (h *hub) subscribe(counter *atomic.Int64) *subscription {
-	s := &subscription{ch: make(chan audio.Timed, subscriberBuffer), counter: counter}
+func (h *hub) subscribe(counters *routeCounters) *subscription {
+	s := &subscription{ch: make(chan audio.Timed, subscriberBuffer), counters: counters}
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	if h.closed {

@@ -77,6 +77,9 @@ type RouteStatus struct {
 	// SamplesRouted counts samples delivered to destinations by this
 	// route since the router started.
 	SamplesRouted int64 `json:"samples_routed"`
+	// SamplesDropped counts samples skipped across all full subscriber
+	// queues over the lifetime of this route.
+	SamplesDropped int64 `json:"samples_dropped"`
 }
 
 var (
