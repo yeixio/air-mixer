@@ -10,9 +10,10 @@ generated from its pull requests.
 
 ### Added
 
+- `airmixer server --data-dir` overrides the state directory set in the
+  environment or config file and leaves an explicit `database.path` alone.
 - Route status reports `samples_dropped` across all destinations, including
   those that have since disconnected.
-
 - Pairing with a code for AirPlay 2 speakers. An Apple TV refuses a
   sender it hasn't been paired with, whatever its "Allow Access" setting.
   Such a speaker now shows a "Pair" button: the TV displays a four-digit

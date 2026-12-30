@@ -1,5 +1,6 @@
 // Package config loads Air-Mixer's settings from defaults, an optional YAML
-// file and AIRMIXER_* environment variables, in increasing precedence.
+// file, AIRMIXER_* environment variables and command-line overrides, in
+// increasing precedence.
 package config
 
 import (
@@ -130,6 +131,12 @@ func (c *Config) Addr() string {
 // in the working directory, $HOME/.airmixer and /etc/airmixer, and a missing
 // file is not an error.
 func Load(file string) (*Config, error) {
+	return LoadWithDataDir(file, nil)
+}
+
+// LoadWithDataDir is like Load but a non-nil directory overrides
+// server.data_dir before the default database path is resolved.
+func LoadWithDataDir(file string, dataDir *string) (*Config, error) {
 	v := viper.New()
 	setDefaults(v)
 
@@ -153,6 +160,9 @@ func Load(file string) (*Config, error) {
 		}
 	}
 
+	if dataDir != nil {
+		v.Set("server.data_dir", *dataDir)
+	}
 	var cfg Config
 	if err := v.Unmarshal(&cfg); err != nil {
 		return nil, fmt.Errorf("parse config: %w", err)
