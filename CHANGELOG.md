@@ -10,6 +10,11 @@ generated from its pull requests.
 
 ### Added
 
+- `GET /api/config/export` and `POST /api/config/import` back up and
+  restore servers, clients and routes. Imports validate every record before
+  changing anything, upsert by ID, and `?replace=true` deletes stored
+  records missing from the document. Pairing keys and sleep timers are not
+  exported, and existing ones are kept on import.
 - `airmixer server --data-dir` overrides the state directory set in the
   environment or config file and leaves an explicit `database.path` alone.
 - Route status reports `samples_dropped` across all destinations, including
