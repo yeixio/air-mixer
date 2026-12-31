@@ -57,7 +57,7 @@ token gets 403 `session_required` there. Tokens can be made before a
 password is set, so other programs keep working when it is.
 
 These stay open with a password set: the web page and its files, `GET
-/health`, `GET /api/auth`, and the audio streams at `GET
+/health`, `GET /metrics`, `GET /api/auth`, and the audio streams at `GET
 /api/clients/{id}/stream`, because the Chromecasts, Sonos players and
 Matinee players that fetch them cannot sign in. A stream carries only the
 audio that speaker is playing.
@@ -638,6 +638,23 @@ report what they play yet.
 
 `GET /health` returns `{"status": "ok", "version": "..."}`, or 503 when
 the database is unavailable.
+
+## Prometheus metrics
+
+Scrape `GET /metrics` for the current server state in Prometheus text
+format (0.0.4). Like `/health`, it stays open when a password is set.
+It includes route names and adapter IDs, so restrict access to trusted
+networks.
+
+| Metric | Labels | Value |
+|--------|--------|-------|
+| `air_mixer_samples_routed_total` | `route_id`, `route_name` | Samples delivered to the route's destinations. |
+| `air_mixer_samples_dropped_total` | `route_id`, `route_name` | Samples skipped across full destination queues, including past destinations. |
+| `air_mixer_adapter_state` | `id`, `protocol`, `kind`, `state` | 1 for the adapter's current state. |
+| `air_mixer_build_info` | `version` | 1 for the running build. |
+
+Both counters reset on restart. The next scrape omits deleted routes
+and previous adapter states.
 
 ## Events
 

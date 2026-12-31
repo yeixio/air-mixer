@@ -18,7 +18,9 @@ aim to acknowledge reports within a week.
   reachable by people you don't trust, and put a TLS proxy in front
   before exposing it beyond your network: Air-Mixer itself serves plain
   HTTP. Audio streams for speakers (`/api/clients/{id}/stream`) stay open,
-  since speakers cannot sign in. See [Sign-in](docs/API.md#sign-in).
+  since speakers cannot sign in. The [metrics endpoint](docs/API.md#prometheus-metrics)
+  also stays open and includes route names and adapter IDs. See
+  [Sign-in](docs/API.md#sign-in).
 - The RSA private key in `internal/protocols/airplay/keys.go` is the AirPort
   Express key published in 2011. Every third-party AirPlay receiver uses
   it; it is public by design and not a leaked secret.

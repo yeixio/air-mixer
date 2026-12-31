@@ -35,7 +35,7 @@ func (a *API) registerAuth(mux *http.ServeMux) {
 }
 
 // open reports whether a request is answered without signing in: the web
-// page and its files, health checks, the sign-in calls themselves, and the
+// page and its files, health checks, metrics, the sign-in calls, and the
 // audio streams that speakers fetch, since a Chromecast or a Sonos player
 // cannot sign in.
 func open(r *http.Request) bool {
