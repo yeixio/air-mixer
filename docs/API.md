@@ -590,6 +590,59 @@ named in `requires` is not installed, and creating that protocol fails.
 ]
 ```
 
+## Configuration backup
+
+`GET /api/config/export` returns the stored servers, clients and routes as
+one JSON document with a format `version` (currently 1). The fields are the
+ones used by the API, minus timestamps, sleep timers and pairing: pairing
+keys never leave the server, so speakers paired with a code must be paired
+again after restoring to another machine. Scenes, sign-in tokens, the
+password and other settings are not part of the document.
+
+```json
+{
+  "version": 1,
+  "servers": [
+    {"id": "server-1", "name": "Living room", "protocol": "radio",
+     "enabled": true,
+     "config": "{\"url\":\"https://stream.example.com/live.mp3\"}"}
+  ],
+  "clients": [
+    {"id": "client-1", "name": "Kitchen", "protocol": "airplay",
+     "address": "192.168.1.20:7000", "enabled": true, "config": "",
+     "volume": 0.8}
+  ],
+  "routes": [
+    {"id": "route-1", "name": "Main", "source_name": "Living room",
+     "dest_names": ["Kitchen"], "mix_mode": "mix", "volume": 1,
+     "enabled": true, "priority": 0}
+  ]
+}
+```
+
+`POST /api/config/import` accepts the same document and answers with the
+number of records it contained, such as
+`{"servers": 1, "clients": 1, "routes": 1}`. Records are upserted by ID;
+with `?replace=true`, stored records whose IDs are missing from the
+document are deleted, and without it they stay. The whole document is
+checked first for its version, IDs, protocols and their configs, volumes
+and routes. An invalid document returns 400 and changes nothing. If an
+enabled adapter cannot be started while applying the import, the previous
+configuration and running adapters are restored.
+
+Importing keeps an existing client's pairing keys and sleep timer, and the
+creation times of existing records. Routes name their source and
+destinations, so include matching server and client names when renaming
+them; unresolved names are valid and leave a route inactive until a device
+with that name exists. The endpoints need the same sign-in as the rest of
+`/api` when a password is set.
+
+```sh
+curl http://localhost:9001/api/config/export > air-mixer.json
+curl -X POST http://localhost:9001/api/config/import?replace=true \
+  -H 'Content-Type: application/json' --data-binary @air-mixer.json
+```
+
 ## Status and health
 
 `GET /api/status`

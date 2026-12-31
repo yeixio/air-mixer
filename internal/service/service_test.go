@@ -25,26 +25,42 @@ type fakeServer struct {
 	id, name string
 	audio    chan protocols.Packet
 	startErr error
+	factory  *fakeFactory
 }
 
-func (s *fakeServer) ID() string                     { return s.id }
-func (s *fakeServer) Name() string                   { return s.name }
-func (s *fakeServer) Protocol() string               { return "fake" }
-func (s *fakeServer) Start(context.Context) error    { return s.startErr }
+func (s *fakeServer) ID() string       { return s.id }
+func (s *fakeServer) Name() string     { return s.name }
+func (s *fakeServer) Protocol() string { return "fake" }
+func (s *fakeServer) Start(context.Context) error {
+	if s.factory != nil {
+		s.factory.mu.Lock()
+		s.factory.serverStarts[s.id]++
+		s.factory.mu.Unlock()
+	}
+	return s.startErr
+}
 func (s *fakeServer) Stop() error                    { return nil }
 func (s *fakeServer) Audio() <-chan protocols.Packet { return s.audio }
 
 type fakeClient struct {
 	id, name string
 	sent     chan []float32
+	factory  *fakeFactory
 }
 
-func (c *fakeClient) ID() string                    { return c.id }
-func (c *fakeClient) Name() string                  { return c.name }
-func (c *fakeClient) Protocol() string              { return "fake" }
-func (c *fakeClient) Connect(context.Context) error { return nil }
-func (c *fakeClient) Disconnect() error             { return nil }
-func (c *fakeClient) Connected() bool               { return true }
+func (c *fakeClient) ID() string       { return c.id }
+func (c *fakeClient) Name() string     { return c.name }
+func (c *fakeClient) Protocol() string { return "fake" }
+func (c *fakeClient) Connect(context.Context) error {
+	if c.factory != nil {
+		c.factory.mu.Lock()
+		c.factory.clientConnects[c.id]++
+		c.factory.mu.Unlock()
+	}
+	return nil
+}
+func (c *fakeClient) Disconnect() error { return nil }
+func (c *fakeClient) Connected() bool   { return true }
 func (c *fakeClient) Send(p protocols.Packet) error {
 	select {
 	case c.sent <- p.Samples:
@@ -55,14 +71,21 @@ func (c *fakeClient) Send(p protocols.Packet) error {
 
 // fakeFactory builds fakes and remembers them by ID.
 type fakeFactory struct {
-	mu       sync.Mutex
-	servers  map[string]*fakeServer
-	clients  map[string]*fakeClient
-	startErr error
+	mu             sync.Mutex
+	servers        map[string]*fakeServer
+	clients        map[string]*fakeClient
+	serverStarts   map[string]int
+	clientConnects map[string]int
+	startErr       error
+	// startErrID, when set, limits startErr to that server ID.
+	startErrID string
 }
 
 func newFakeFactory() *fakeFactory {
-	return &fakeFactory{servers: map[string]*fakeServer{}, clients: map[string]*fakeClient{}}
+	return &fakeFactory{
+		servers: map[string]*fakeServer{}, clients: map[string]*fakeClient{},
+		serverStarts: map[string]int{}, clientConnects: map[string]int{},
+	}
 }
 
 func (f *fakeFactory) Server(v *db.Server) (protocols.Server, error) {
@@ -71,7 +94,11 @@ func (f *fakeFactory) Server(v *db.Server) (protocols.Server, error) {
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	s := &fakeServer{id: v.ID, name: v.Name, audio: make(chan protocols.Packet, 8), startErr: f.startErr}
+	var startErr error
+	if f.startErrID == "" || f.startErrID == v.ID {
+		startErr = f.startErr
+	}
+	s := &fakeServer{id: v.ID, name: v.Name, audio: make(chan protocols.Packet, 8), startErr: startErr, factory: f}
 	f.servers[v.ID] = s
 	return s, nil
 }
@@ -82,7 +109,7 @@ func (f *fakeFactory) Client(v *db.Client) (protocols.Client, error) {
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	c := &fakeClient{id: v.ID, name: v.Name, sent: make(chan []float32, 64)}
+	c := &fakeClient{id: v.ID, name: v.Name, sent: make(chan []float32, 64), factory: f}
 	f.clients[v.ID] = c
 	// An address stands for a device that knows its latency: "2s".
 	if d, err := time.ParseDuration(v.Address); err == nil {
@@ -109,6 +136,18 @@ func (f *fakeFactory) client(id string) *fakeClient {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	return f.clients[id]
+}
+
+func (f *fakeFactory) starts(id string) int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.serverStarts[id]
+}
+
+func (f *fakeFactory) connects(id string) int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.clientConnects[id]
 }
 
 type env struct {

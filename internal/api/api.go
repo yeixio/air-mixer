@@ -131,6 +131,8 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("GET /api/matinee/players", a.matineePlayers)
 
 	mux.HandleFunc("GET /api/protocols", a.listProtocols)
+	mux.HandleFunc("GET /api/config/export", a.exportConfig)
+	mux.HandleFunc("POST /api/config/import", a.importConfig)
 	a.registerAuth(mux)
 	mux.HandleFunc("GET /api/status", a.status)
 	mux.HandleFunc("GET /api/events", a.events)
