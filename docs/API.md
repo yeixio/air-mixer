@@ -30,8 +30,8 @@ only `error`.
 
 The API is open until a password is set, in the web UI under **Settings**
 or with `server.password` in the configuration (`AIRMIXER_SERVER_PASSWORD`).
-From then on every request under `/api` answers 401 `unauthorized` unless
-it carries one of:
+From then on, requests to `/metrics` and protected endpoints under `/api`
+answer 401 `unauthorized` unless they carry one of:
 
 - the **session cookie** a browser gets from `POST /api/auth/login`, or
 - an **API token**, for other programs: `Authorization: Bearer amx_...`.
@@ -638,6 +638,35 @@ report what they play yet.
 
 `GET /health` returns `{"status": "ok", "version": "..."}`, or 503 when
 the database is unavailable.
+
+## Prometheus metrics
+
+Scrape `GET /metrics` for the current server state in Prometheus text
+format (0.0.4). It includes route names and adapter IDs. When a password
+is set, create an [API token](#sign-in) for Prometheus and save just the
+token in a file readable by Prometheus. For a local scrape:
+
+```yaml
+scrape_configs:
+  - job_name: air-mixer
+    static_configs:
+      - targets: ["localhost:9001"]
+    authorization:
+      type: Bearer
+      credentials_file: /etc/prometheus/air-mixer.token
+```
+
+Use a TLS proxy and `scheme: https` when scraping over an untrusted network.
+
+| Metric | Labels | Value |
+|--------|--------|-------|
+| `air_mixer_samples_routed_total` | `route_id`, `route_name` | Samples delivered to the route's destinations. |
+| `air_mixer_samples_dropped_total` | `route_id`, `route_name` | Samples skipped across full destination queues, including past destinations. |
+| `air_mixer_adapter_state` | `id`, `protocol`, `kind`, `state` | 1 for the adapter's current state. |
+| `air_mixer_build_info` | `version` | 1 for the running build. |
+
+Both counters exclude temporary playback routes and reset on restart.
+The next scrape omits deleted routes and previous adapter states.
 
 ## Events
 

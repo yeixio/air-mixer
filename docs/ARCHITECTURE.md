@@ -271,7 +271,8 @@ config file's `setup` section declares.
 ### `internal/api` and `webui`
 
 A standard-library `http.ServeMux` serves the JSON API under `/api`,
-`/health`, and the embedded single-page UI for every other path. See
+`/health`, Prometheus metrics at `/metrics`, and the embedded single-page UI
+for every other path. See
 [API.md](API.md).
 
 ### `internal/db`

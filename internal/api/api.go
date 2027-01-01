@@ -141,6 +141,7 @@ func New(opts Options) http.Handler {
 	})
 
 	mux.HandleFunc("GET /health", a.health)
+	mux.HandleFunc("GET /metrics", a.metrics)
 	mux.Handle("/", webui.Handler())
 
 	return a.middleware(a.guard(mux))

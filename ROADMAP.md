@@ -56,7 +56,7 @@ each output plays a touch faster or slower to stay on it.
 | Cast and Sonos device volume, Sonos groups | M | Follow and set the device's own volume, and join Sonos players into groups. Air-Mixer scales the audio for these today, so it never overrides a volume set in the vendor's app. |
 | Bluetooth pairing from the web UI | S | List and forget paired phones, and pair Bluetooth speakers for `pulse` outputs. |
 | Spotify Connect metadata | S | Part of "Now playing": the track librespot is playing, and Spotify's volume. |
-| Metrics | S | Prometheus metrics: packets, drops, underruns and latency per adapter. |
+| Metrics | S | Extend `/metrics` with packets, retransmits, underruns and latency per adapter. |
 | Config import and export | S | Back up and restore servers, clients and routes as one file. |
 
 Not planned for now: a plugin interface for third-party adapters (the
@@ -69,7 +69,5 @@ household).
 
 Small, self-contained tasks for a first contribution:
 
-- Add a Prometheus `/metrics` endpoint, starting with the dropped-audio
-  counters the router already keeps per route.
 - Add config export: `GET /api/config` returning servers, clients and
   routes as one file.

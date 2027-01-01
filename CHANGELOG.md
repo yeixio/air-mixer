@@ -10,6 +10,9 @@ generated from its pull requests.
 
 ### Added
 
+- Prometheus can scrape `/metrics` for samples routed and dropped per
+  saved route, the current state of each adapter and the server version.
+  Scrapes require sign-in when a password is set.
 - `airmixer server --data-dir` overrides the state directory set in the
   environment or config file and leaves an explicit `database.path` alone.
 - Route status reports `samples_dropped` across all destinations, including
