@@ -30,8 +30,8 @@ only `error`.
 
 The API is open until a password is set, in the web UI under **Settings**
 or with `server.password` in the configuration (`AIRMIXER_SERVER_PASSWORD`).
-From then on every request under `/api` answers 401 `unauthorized` unless
-it carries one of:
+From then on, requests to `/metrics` and protected endpoints under `/api`
+answer 401 `unauthorized` unless they carry one of:
 
 - the **session cookie** a browser gets from `POST /api/auth/login`, or
 - an **API token**, for other programs: `Authorization: Bearer amx_...`.
@@ -57,7 +57,7 @@ token gets 403 `session_required` there. Tokens can be made before a
 password is set, so other programs keep working when it is.
 
 These stay open with a password set: the web page and its files, `GET
-/health`, `GET /metrics`, `GET /api/auth`, and the audio streams at `GET
+/health`, `GET /api/auth`, and the audio streams at `GET
 /api/clients/{id}/stream`, because the Chromecasts, Sonos players and
 Matinee players that fetch them cannot sign in. A stream carries only the
 audio that speaker is playing.
@@ -642,9 +642,21 @@ the database is unavailable.
 ## Prometheus metrics
 
 Scrape `GET /metrics` for the current server state in Prometheus text
-format (0.0.4). Like `/health`, it stays open when a password is set.
-It includes route names and adapter IDs, so restrict access to trusted
-networks.
+format (0.0.4). It includes route names and adapter IDs. When a password
+is set, create an [API token](#sign-in) for Prometheus and save just the
+token in a file readable by Prometheus. For a local scrape:
+
+```yaml
+scrape_configs:
+  - job_name: air-mixer
+    static_configs:
+      - targets: ["localhost:9001"]
+    authorization:
+      type: Bearer
+      credentials_file: /etc/prometheus/air-mixer.token
+```
+
+Use a TLS proxy and `scheme: https` when scraping over an untrusted network.
 
 | Metric | Labels | Value |
 |--------|--------|-------|
@@ -653,8 +665,8 @@ networks.
 | `air_mixer_adapter_state` | `id`, `protocol`, `kind`, `state` | 1 for the adapter's current state. |
 | `air_mixer_build_info` | `version` | 1 for the running build. |
 
-Both counters reset on restart. The next scrape omits deleted routes
-and previous adapter states.
+Both counters exclude temporary playback routes and reset on restart.
+The next scrape omits deleted routes and previous adapter states.
 
 ## Events
 

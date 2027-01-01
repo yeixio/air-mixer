@@ -21,15 +21,40 @@ func TestMetricsSampleCounts(t *testing.T) {
 	}
 }
 
+func TestMetricsSkipTransientRoutes(t *testing.T) {
+	routes := []router.RouteStatus{
+		{Route: router.Route{ID: "tmp", Name: "Playback: announcement", Transient: true}},
+		{Route: router.Route{ID: "1", Name: "Office"}},
+	}
+	body := prometheusMetrics(routes, nil, "dev")
+	if strings.Contains(body, `route_id="tmp"`) || strings.Contains(body, "announcement") {
+		t.Errorf("transient route in scrape:\n%s", body)
+	}
+	if strings.Count(body, `route_id="1"`) != 2 {
+		t.Errorf("expected both counters for the saved route:\n%s", body)
+	}
+}
+
 func TestMetricsWithSignIn(t *testing.T) {
 	s := newAuthServer(t, "password")
-	resp, err := http.Get(s.url + "/metrics")
+	s.want(http.DefaultClient, 401, "GET", "/metrics", "")
+
+	c := browser(t)
+	s.want(c, 204, "POST", "/api/auth/login", `{"password":"password"}`)
+	token := s.want(c, 201, "POST", "/api/auth/tokens", `{"name":"Prometheus"}`)
+	secret, _ := token["token"].(string)
+	req, err := http.NewRequest("GET", s.url+"/metrics", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Header.Set("Authorization", "Bearer "+secret)
+	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK || !strings.HasPrefix(resp.Header.Get("Content-Type"), "text/plain") {
-		t.Fatalf("anonymous scrape returned %s %q", resp.Status, resp.Header.Get("Content-Type"))
+		t.Fatalf("authenticated scrape returned %s %q", resp.Status, resp.Header.Get("Content-Type"))
 	}
 }
 

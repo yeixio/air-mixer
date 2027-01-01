@@ -275,7 +275,7 @@ useful on its own:
 
 - [Architecture](docs/ARCHITECTURE.md): how audio flows through the system
 - [REST API](docs/API.md)
-- [Prometheus metrics](docs/API.md#prometheus-metrics) at `/metrics` for routed and dropped samples, adapter states and build version
+- [Prometheus metrics](docs/API.md#prometheus-metrics) at `/metrics` for saved routes, adapter states and build version. Use an API token when a password is set.
 - [Home Assistant](docs/HOME_ASSISTANT.md)
 - [Kubernetes](docs/KUBERNETES.md): Helm chart and Raspberry Pi speaker rooms
 - [Translations](i18n/README.md): languages, and how to review or add text

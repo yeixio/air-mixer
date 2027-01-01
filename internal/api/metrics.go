@@ -24,13 +24,21 @@ func prometheusMetrics(routes []router.RouteStatus, adapters []protocols.Status,
 	var b strings.Builder
 	b.WriteString("# HELP air_mixer_samples_routed_total Audio samples delivered to route destinations.\n")
 	b.WriteString("# TYPE air_mixer_samples_routed_total counter\n")
+	// Playback names transient routes after titles or URLs. Keep those
+	// out of labels and avoid creating new time series per announcement.
 	for _, r := range routes {
+		if r.Transient {
+			continue
+		}
 		fmt.Fprintf(&b, "air_mixer_samples_routed_total{route_id=\"%s\",route_name=\"%s\"} %d\n",
 			metricLabel.Replace(r.ID), metricLabel.Replace(r.Name), r.SamplesRouted)
 	}
 	b.WriteString("# HELP air_mixer_samples_dropped_total Audio samples skipped across full destination queues.\n")
 	b.WriteString("# TYPE air_mixer_samples_dropped_total counter\n")
 	for _, r := range routes {
+		if r.Transient {
+			continue
+		}
 		fmt.Fprintf(&b, "air_mixer_samples_dropped_total{route_id=\"%s\",route_name=\"%s\"} %d\n",
 			metricLabel.Replace(r.ID), metricLabel.Replace(r.Name), r.SamplesDropped)
 	}
